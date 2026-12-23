@@ -7,6 +7,11 @@ on:
       - integration/semangat-rimba-apk-exe-20261223
     paths:
       - 'android/**'
+      - 'index.html'
+      - 'ikon.png'
+      - 'online.js'
+      - 'map/**'
+      - 'ui/**'
       - '.github/workflows/android-debug-build.yml'
 
 permissions:
@@ -44,6 +49,12 @@ jobs:
           test -f android/app/src/main/assets/www/online.js
           test -f android/app/src/main/assets/www/version.json
           du -sh android/app/src/main/assets/www
+      - name: Copy existing Sovereign logo as Android launcher icon
+        shell: bash
+        run: |
+          test -s ikon.png
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          cp ikon.png android/app/src/main/res/drawable-nodpi/launcher_icon.png
       - name: Build Android APK (debug, v2 signing)
         working-directory: android
         run: gradle --no-daemon --stacktrace assembleDebug
@@ -59,7 +70,7 @@ jobs:
       - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Sovereign-Pusaka-Integrated-Android-V4
+          name: Sovereign-Pusaka-Branded-Android-V5
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
           if-no-files-found: error
