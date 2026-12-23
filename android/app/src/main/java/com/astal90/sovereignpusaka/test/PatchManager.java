@@ -82,7 +82,7 @@ public final class PatchManager {
       if(!root.isDirectory()&&!root.mkdirs())throw new IOException("Patch storage unavailable");
       staging=new File(root,"stage-"+next);clean(staging);if(!staging.mkdirs())throw new IOException("No patch storage");
       JSONArray files=latest.getJSONArray("files");
-      for(int i=0;i<files.length();i++){JSONObject e=files.getJSONObject(i);String p=e.getString("p"),h=e.getString("h");
+      for(int i=0;i<files.length();i++){if(Thread.currentThread().isInterrupted())throw new IOException("Update skipped");JSONObject e=files.getJSONObject(i);String p=e.getString("p"),h=e.getString("h");
         long size=e.getLong("s");if(h.equals(base.get(p)))continue;
         File dst=new File(staging,p);if(!dst.getCanonicalPath().startsWith(staging.getCanonicalPath()+File.separator))throw new IOException("Unsafe path");
         File old=activeDir==null?null:new File(activeDir,p);
@@ -93,6 +93,7 @@ public final class PatchManager {
         }
         if(!h.equals(hash(dst)))throw new IOException("Patch checksum mismatch");
       }
+      if(Thread.currentThread().isInterrupted())throw new IOException("Update skipped");
       File complete=new File(root,"v"+next);clean(complete);
       if(!staging.renameTo(complete))throw new IOException("Unable to activate patch");staging=null;
       File pointerNew=new File(root,"active.next");
@@ -103,10 +104,12 @@ public final class PatchManager {
     finally{if(staging!=null)clean(staging);}
   }
   public WebViewAssetLoader.PathHandler overlay(){
+    final File snapshotDir=activeDir;
+    final Map<String,String> snapshotHashes=activeHashes;
     return path -> {
       if(path==null||!path.startsWith("www/"))return null;
-      String rel=path.substring(4);File dir=activeDir;
-      if(dir==null||!safe(rel)||!activeHashes.containsKey(rel))return null;
+      String rel=path.substring(4);File dir=snapshotDir;
+      if(dir==null||!safe(rel)||!snapshotHashes.containsKey(rel))return null;
       File f=new File(dir,rel);if(!f.isFile())return null;
       try{
         String ext=rel.contains(".")?rel.substring(rel.lastIndexOf('.')+1).toLowerCase(Locale.ROOT):"";
