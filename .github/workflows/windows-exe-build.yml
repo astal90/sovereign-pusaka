@@ -1,0 +1,76 @@
+name: Build Windows EXE (Sovereign Pusaka)
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/semangat-rimba-apk-exe-20261223
+    paths:
+      - 'desktop/**'
+      - 'index.html'
+      - 'online.js'
+      - 'map/**'
+      - 'ui/**'
+      - 'ikon.png'
+      - '.github/workflows/windows-exe-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Bundle verified game sources for Windows
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import shutil
+          root=Path.cwd()
+          dest=root/'desktop'/'www'
+          dest.mkdir(parents=True,exist_ok=True)
+          allowed={'.js','.css','.html','.png','.webp','.jpg','.jpeg','.json','.woff2','.wav','.mp3'}
+          direct={'map','fonts','ui'}
+          count=0
+          for item in root.iterdir():
+              if item.is_file() and item.suffix.lower() in allowed:
+                  shutil.copy2(item,dest/item.name);count+=1
+              elif item.is_dir() and item.name in direct:
+                  shutil.copytree(item,dest/item.name,dirs_exist_ok=True)
+                  count+=sum(1 for p in item.rglob('*') if p.is_file())
+          for necessary in ('index.html','online.js','online-config.js','version.json'):
+              assert (dest/necessary).is_file(),necessary
+          print('Bundled game files:',count)
+          '@ | python -
+      - name: Convert game logo to Windows icon
+        shell: pwsh
+        run: .\desktop\tools\make-icon.ps1 -SourcePng .\ikon.png -OutputIco .\desktop\build\icon.ico
+      - name: Install Electron build dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Validate desktop launcher
+        working-directory: desktop
+        run: node --check main.js
+      - name: Build Windows installer
+        working-directory: desktop
+        run: npm run pack:win
+      - name: Show build outputs and digests
+        shell: pwsh
+        run: |
+          Get-ChildItem desktop/dist -Filter *.exe | ForEach-Object {
+            Write-Host $_.FullName $_.Length
+            Get-FileHash -Algorithm SHA256 $_.FullName
+          }
+          if (-not (Get-ChildItem desktop/dist -Filter *.exe)) { throw 'No EXE produced' }
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sovereign-Pusaka-Windows-EXE-V5
+          path: desktop/dist/*.exe
+          retention-days: 7
+          if-no-files-found: error
