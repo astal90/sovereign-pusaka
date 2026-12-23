@@ -3,11 +3,11 @@ android {
     namespace 'com.astal90.sovereignpusaka.test'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.astal90.sovereignpusaka.test'
+        applicationId 'com.astal90.sovereignpusaka.mobiletrial3'
         minSdk 24
         targetSdk 35
-        versionCode 2
-        versionName '0.2.0-test'
+        versionCode 3
+        versionName '0.3.0-test'
     }
     buildTypes {
         debug { minifyEnabled false }
