@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - test/multiplayer-preflight-20261223
+      - integration/semangat-rimba-apk-exe-20261223
     paths:
       - 'android/**'
       - '.github/workflows/android-debug-build.yml'
@@ -38,7 +39,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p android/app/src/main/assets/www
-          rsync -a --exclude='/.git/' --exclude='/.github/' --exclude='/android/' --exclude='/tests/' --exclude='/docs/' --exclude='/README.md' --exclude='/README_FROM_APK.md' --exclude='/alat/' ./ android/app/src/main/assets/www/
+          rsync -a --exclude='/.git/' --exclude='/.github/' --exclude='/android/' --exclude='/desktop/' --exclude='/legacy/' --exclude='/tests/' --exclude='/docs/' --exclude='/README.md' --exclude='/README_FROM_APK.md' --exclude='/alat/' ./ android/app/src/main/assets/www/
           test -f android/app/src/main/assets/www/index.html
           test -f android/app/src/main/assets/www/online.js
           test -f android/app/src/main/assets/www/version.json
