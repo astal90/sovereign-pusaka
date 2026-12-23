@@ -1,17 +1,34 @@
 plugins { id 'com.android.application' }
 android {
+    // Release signing credentials are read from runner environment only.
+    // Never commit the private keystore to this repository.
+    def signingKeystore = System.getenv('SP_KEYSTORE_FILE')
+    if (signingKeystore) {
+        signingConfigs {
+            stableRelease {
+                storeFile file(signingKeystore)
+                storePassword System.getenv('SP_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SP_KEY_ALIAS')
+                keyPassword System.getenv('SP_KEY_PASSWORD')
+            }
+        }
+    }
     namespace 'com.astal90.sovereignpusaka.test'
     compileSdk 35
+    buildFeatures { buildConfig true }
     defaultConfig {
-        applicationId 'com.astal90.sovereignpusaka.integrationv4'
+        applicationId 'com.astal90.sovereignpusaka.autopatchpilot'
         minSdk 24
         targetSdk 35
-        versionCode 5
-        versionName '0.5.0-test'
+        versionCode 6
+        versionName '0.6.0-autopatch-pilot'
     }
     buildTypes {
         debug { minifyEnabled false }
-        release { minifyEnabled false }
+        release {
+            minifyEnabled false
+            if (System.getenv('SP_KEYSTORE_FILE')) signingConfig signingConfigs.stableRelease
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

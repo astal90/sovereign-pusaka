@@ -22,6 +22,7 @@
     },
     "files": [
       "main.js",
+      "patcher.js",
       "www/**/*",
       "build/icon.ico"
     ],

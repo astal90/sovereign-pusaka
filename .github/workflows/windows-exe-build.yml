@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integration/semangat-rimba-apk-exe-20261223
+      - feature/autopatch-v1-20261223
     paths:
       - 'desktop/**'
       - '**/*.js'
@@ -75,7 +76,7 @@ jobs:
       - name: Upload Windows EXE
         uses: actions/upload-artifact@v4
         with:
-          name: Sovereign-Pusaka-Windows-EXE-V5
+          name: Sovereign-Pusaka-AutoPatch-Pilot-Windows-V6
           path: desktop/dist/*.exe
           retention-days: 7
           if-no-files-found: error
