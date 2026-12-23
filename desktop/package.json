@@ -1,0 +1,25 @@
+{
+  "name": "sovereign-pusaka-desktop",
+  "productName": "Sovereign Pusaka",
+  "version": "0.3.0-test",
+  "private": true,
+  "description": "Desktop test wrapper for Sovereign: Pusaka",
+  "main": "main.js",
+  "author": "AstaL90",
+  "scripts": {
+    "start": "electron .",
+    "pack:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.astal90.sovereignpusaka.desktop",
+    "productName": "Sovereign Pusaka",
+    "directories": {"output": "dist"},
+    "files": ["main.js", "www/**/*"],
+    "win": {"target": ["nsis"]},
+    "nsis": {"oneClick": true}
+  }
+}
