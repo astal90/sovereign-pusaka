@@ -26,7 +26,7 @@ def inspect(apk,root,apply=False):
         for info in candidates:
             name=info.filename[len(PREFIX):]
             p=Path(name)
-            if (not name or name.startswith('/') or '\\' in name or
+            if (not name or name.startswith('/') or '\\' in name or p.as_posix()!=name or
                 any(s in ('','..','.') or s.startswith('.') for s in p.parts) or
                 info.file_size>MAX_ENTRY or p.suffix.lower() not in ALLOWED):
                 skipped.append({'file':name,'reason':'unsafe/unsupported'});continue
