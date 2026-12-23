@@ -67,9 +67,16 @@ public final class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setWebChromeClient(new WebChromeClient());
+        // Only ONE path handler is allowed for /assets/. Route patch first,
+        // then fall back to the installed APK assets for unchanged files.
+        final WebViewAssetLoader.PathHandler overlay = patches.overlay();
+        final WebViewAssetLoader.PathHandler installed =
+                new WebViewAssetLoader.AssetsPathHandler(this);
         final WebViewAssetLoader loader=new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", patches.overlay())
-                .addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/assets/", path -> {
+                    WebResourceResponse updated = overlay.handle(path);
+                    return updated != null ? updated : installed.handle(path);
+                })
                 .build();
         web.setWebViewClient(new WebViewClientCompat() {
             @Override public WebResourceResponse shouldInterceptRequest(
