@@ -5,6 +5,7 @@ on:
     branches:
       - test/multiplayer-preflight-20261223
       - integration/semangat-rimba-apk-exe-20261223
+      - feature/autopatch-v1-20261223
     paths:
       - 'android/**'
       - '**/*.js'
@@ -70,12 +71,12 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -6
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "com.astal90.sovereignpusaka.integrationv4"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "com.astal90.sovereignpusaka.autopatchpilot"
           sha256sum "$APK"
       - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Sovereign-Pusaka-Branded-Android-V5
+          name: Sovereign-Pusaka-AutoPatch-Pilot-Android-V6
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
           if-no-files-found: error
