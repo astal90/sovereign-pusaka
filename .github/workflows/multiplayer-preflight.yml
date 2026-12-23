@@ -1,0 +1,28 @@
+name: Multiplayer source preflight
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/multiplayer-preflight-20261223
+      - integration/semangat-rimba-apk-exe-20261223
+  pull_request:
+    branches:
+      - import/apk-web-20261223-185018
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  static-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source layout and manifest
+        run: |
+          node --test tests/multiplayer-preflight.test.cjs
+          node --check desktop/main.js
