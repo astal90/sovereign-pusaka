@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p android/app/src/main/assets/www
-          rsync -a --exclude='/.git/' --exclude='/.github/' --exclude='/android/' --exclude='/desktop/' --exclude='/legacy/' --exclude='/tests/' --exclude='/docs/' --exclude='/README.md' --exclude='/README_FROM_APK.md' --exclude='/alat/' ./ android/app/src/main/assets/www/
+          rsync -a --exclude='/.git/' --exclude='/.github/' --exclude='/android/' --exclude='/desktop/' --exclude='/legacy/' --exclude='/tools/' --exclude='/autopatch/' --exclude='/tests/' --exclude='/docs/' --exclude='/README.md' --exclude='/README_FROM_APK.md' --exclude='/alat/' ./ android/app/src/main/assets/www/
           test -f android/app/src/main/assets/www/index.html
           test -f android/app/src/main/assets/www/online.js
           test -f android/app/src/main/assets/www/version.json
