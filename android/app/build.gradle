@@ -3,11 +3,11 @@ android {
     namespace 'com.astal90.sovereignpusaka.test'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.astal90.sovereignpusaka.integrationv4'
+        applicationId 'com.astal90.sovereignpusaka.autopatchpilot'
         minSdk 24
         targetSdk 35
-        versionCode 5
-        versionName '0.5.0-test'
+        versionCode 6
+        versionName '0.6.0-autopatch-pilot'
     }
     buildTypes {
         debug { minifyEnabled false }
