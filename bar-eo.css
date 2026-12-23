@@ -1,0 +1,37 @@
+/* Bar bawah gaya EO (binaan ujian peribadi). Semua ukuran dalam --u: satu piksel gambar asal. x dikira dari tengah panel BP (--c), y dari bawah skrin. */
+:root{--u:min(clamp(.9px,100vw/1900,1.25px),100vw/1010);--c:50%;--barh:calc(157*var(--u))}
+#bar,#slots{left:0;right:auto;margin:0;bottom:0;width:100%;height:var(--barh);container-type:normal}
+#bar .hias{position:absolute;pointer-events:none;background:center/100% 100% no-repeat}
+#bar .rk{left:0;right:0;height:calc(11*var(--u));background:url(ui/bar-garis.webp) 0 0/calc(32*var(--u)) 100% repeat-x}#bar .rk1{bottom:calc(9*var(--u));left:calc(94*var(--u));right:calc(118*var(--u))}#bar .rk2{bottom:0;left:calc(62*var(--u));right:calc(62*var(--u))}
+#bar .rk::before{content:'';position:absolute;inset:0;z-index:-1;background:#0b090ccc}
+#bar .frm{left:calc(var(--c) - 365*var(--u));bottom:calc(23*var(--u));width:calc(865*var(--u));height:calc(64*var(--u));background-image:url(ui/bar-bingkai.webp)}
+#bar .hj{z-index:1;width:calc(90*var(--u));height:calc(22*var(--u))}
+#bar .hj.e{left:calc(14*var(--u));bottom:calc(11*var(--u));background-image:url(ui/bar-leftexppic.webp)}#bar .hj.x{left:calc(-19*var(--u));bottom:calc(1*var(--u));background-image:url(ui/bar-leftxppic.webp)}
+#bar .hj.g{right:calc(38*var(--u));bottom:calc(11*var(--u));background-image:url(ui/bar-rightgooppic.webp)}#bar .hj.r{right:calc(-19*var(--u));bottom:calc(1*var(--u));background-image:url(ui/bar-rightexppic.webp)}
+#bar .xb.exp{left:calc(94*var(--u));right:auto;top:auto;bottom:calc(12*var(--u));width:calc(var(--c) - 156*var(--u));height:calc(5*var(--u));border-radius:0;overflow:visible;font-size:max(8.5px,calc(9.5*var(--u)))}
+#bar .xb.exp i{background:url(ui/bar-exp.webp) 0 0/calc(32*var(--u)) 100% repeat-x}#bar .xb.exp span{color:#e9fbff;white-space:nowrap}
+#bar button{left:calc(var(--c) + var(--mx)*var(--u));top:auto;bottom:calc(var(--my)*var(--u));width:calc(var(--mw)*var(--u));height:calc(var(--mh)*var(--u));aspect-ratio:auto;transform:translate(-50%,50%);border-radius:50%}
+#bar button.rim{background:url(ui/bar-bulat.webp) center/100% 100% no-repeat}
+#bar button .g{position:absolute;inset:0;background:left top/100% 100% no-repeat}#bar button.rim .g{width:calc(52*var(--u));height:calc(48*var(--u));inset:0 auto auto 0}
+#bar button:hover .g{filter:brightness(1.22)}#bar button:active{transform:translate(-50%,50%) scale(.93)}#bar button:focus-visible{outline:2px solid #ffe08a}
+#bar .l{bottom:calc(-9*var(--u));font:700 max(9px,calc(12.5*var(--u)))/1 Georgia,'Times New Roman','Noto Serif',serif;color:#ffdf9a;text-shadow:0 0 1px #2a0800,0 1px 1px #000,0 0 4px #c8340a,0 0 7px #a82404}
+#bVip .l{color:#fff3a0;bottom:calc(-13*var(--u));left:66%;text-shadow:0 0 2px #000,0 0 5px #d8a010}#bPolish .l{color:#a9e4ff;bottom:calc(-4*var(--u));text-shadow:0 0 2px #001030,0 1px 1px #001030,0 0 4px #0a3a9a}
+#bar #bBp{background:url(ui/bar-bp.webp) center/100% 100% no-repeat;border-radius:14%!important}#bar #bBp .l{left:24%;bottom:auto;top:50%;transform:translate(-50%,-50%);font-weight:400;font-size:calc(27*var(--u));color:#8fe0ae;text-shadow:0 0 2px #00170c,0 1px 2px #000}
+#bPolish{left:auto!important;right:calc(65*var(--u));transform:translate(50%,50%)!important}
+#lain{position:fixed;z-index:9;left:calc(var(--c) + 417*var(--u));bottom:calc(90*var(--u));transform:translateX(-50%);display:grid;gap:2px;padding:5px;background:#120f13f2;border:1px solid #a58a62;border-radius:6px;box-shadow:0 0 0 1px #000,0 6px 18px #000c}#lain[hidden]{display:none}
+#lain button{display:flex;align-items:center;gap:8px;min-height:34px;padding:2px 14px 2px 6px;background:none;border-radius:4px;color:#ffdf9a;font-size:13px;font-weight:600;text-align:left;white-space:nowrap}#lain button:hover{background:#7a1c1488}#lain canvas{width:26px;height:26px}
+/* PC: 16 kotak kekunci dua baris di atas panel BP */
+@media(min-width:761px) and (min-height:521px){
+#slots::before{content:'';position:absolute;left:calc(50% - 160*var(--u));bottom:calc(83*var(--u));width:calc(320*var(--u));height:calc(76*var(--u));background:url(ui/bar-petak.webp) 0 0/calc(40*var(--u)) calc(38*var(--u))}
+#slots button.sg{left:calc(50% + var(--kx)*40*var(--u));top:auto;bottom:calc((83 + 19 + var(--ky)*38)*var(--u));width:calc(33*var(--u));transform:translate(-50%,50%);border-radius:calc(5*var(--u))}#slots button.sg:active{transform:translate(-50%,50%) scale(.92)}
+#slots .n{font-size:max(9px,calc(10.5*var(--u)))}#slots .k{font-size:max(8px,calc(9.5*var(--u)))}#slots .l{display:none}
+#onl{bottom:calc(72*var(--u))!important;width:min(420px,calc(50vw - 172*var(--u)))!important}}
+@media(max-width:1150px){#bPolish{display:none}}
+/* Telefon melintang: bar pendek di kiri, skill kekal dalam lengkung kanan */
+@media(max-height:520px),(max-width:760px){:root{--u:calc(min(100vw - 170px,660px)/872);--c:calc(368*var(--u));--barh:calc(88*var(--u))}
+#bar{left:3px;width:calc(872*var(--u))}#slots{left:auto;right:0;bottom:var(--lk);width:0;height:0}#bPolish,#bar .hj{display:none}#bar .rk1,#bar .rk2{left:0;right:0}#bar .xb.exp{left:0;width:calc(var(--c) - 62*var(--u))}#bar button::after{inset:-7px -4px}#bar .l{font-size:max(7px,calc(12*var(--u)));letter-spacing:-.2px;bottom:calc(-9*var(--u))}
+#lain{left:calc(3px + 785*var(--u))}#slots .l{font-size:7.5px;bottom:-2px}#onl{left:calc(50% - 30px)!important}}
+/* Telefon menegak: dua baris lima butang */
+@media(max-width:760px) and (min-height:521px){:root{--barh:112px}#bar{left:0;width:100%;grid-template-columns:repeat(5,42px);gap:8px 20px;padding:3px 0 20px}#bar .hias,#bBp{display:none}
+#bar button,#bar button.rim{left:auto;bottom:auto;width:42px;height:40px;transform:none}#bar button:not(.rim){background:none}#bar button.rim .g{width:108%;height:104%}#bar button:not(.rim) .g{inset:-3px}#bar button:active{transform:scale(.9)}#bar .l,#bVip .l{font-size:9px;left:50%;bottom:-3px}
+#bar .xb.exp{left:4px;width:calc(100% - 8px);bottom:2px;height:9px}#onl{left:4px!important}#lain{left:auto;right:8px;bottom:calc(var(--barh) + 6px);transform:none}}
