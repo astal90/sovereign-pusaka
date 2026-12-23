@@ -1,0 +1,71 @@
+name: Prepare signed Android release (manual only)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  signed-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SP_KEYSTORE_BASE64: ${{ secrets.SP_KEYSTORE_BASE64 }}
+      SP_KEYSTORE_PASSWORD: ${{ secrets.SP_KEYSTORE_PASSWORD }}
+      SP_KEY_ALIAS: ${{ secrets.SP_KEY_ALIAS }}
+      SP_KEY_PASSWORD: ${{ secrets.SP_KEY_PASSWORD }}
+      SP_KEYSTORE_FILE: ${{ github.workspace }}/android/signing/stable-release.jks
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/autopatch-v1-20261223
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Check persistent signing secrets
+        shell: bash
+        run: |
+          test -n "$SP_KEYSTORE_BASE64" || { echo "Set a stable SP_KEYSTORE_BASE64 GitHub secret first"; exit 1; }
+          test -n "$SP_KEYSTORE_PASSWORD" && test -n "$SP_KEY_ALIAS" && test -n "$SP_KEY_PASSWORD" || { echo "Configure all signing secrets"; exit 1; }
+          mkdir -p android/signing
+          printf '%s' "$SP_KEYSTORE_BASE64" | base64 --decode > "$SP_KEYSTORE_FILE"
+          test -s "$SP_KEYSTORE_FILE"
+      - name: Install Android SDK
+        shell: bash
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          test -n "$SDKMANAGER"
+          "$SDKMANAGER" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Package current reviewed web sources
+        shell: bash
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          rsync -a --exclude='/.git/' --exclude='/.github/' --exclude='/android/' --exclude='/desktop/' --exclude='/legacy/' --exclude='/tools/' --exclude='/autopatch/' --exclude='/tests/' --exclude='/docs/' --exclude='/README.md' --exclude='/README_FROM_APK.md' --exclude='/alat/' ./ android/app/src/main/assets/www/
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          cp ikon.png android/app/src/main/res/drawable-nodpi/launcher_icon.png
+      - name: Build signed release
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+      - name: Verify signature and app identity
+        shell: bash
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -6
+          sha256sum "$APK"
+      - name: Upload signed APK for owner verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sovereign-Pusaka-Stable-Signed-Release-PRIVATE-TEST
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 7
+          if-no-files-found: error
+      - name: Remove keystore file
+        if: always()
+        shell: bash
+        run: rm -f "$SP_KEYSTORE_FILE"
