@@ -22,6 +22,10 @@ jobs:
         run: node --test tests/autopatch_desktop.test.cjs
       - name: Validate Python update generator
         run: python3 -m unittest discover -s tests -p 'autopatch_manifest_test.py'
+      - name: Verify manifest generated from full imported game snapshot
+        run: |
+          python3 tools/autopatch/build_manifest.py . --version 202612240001 --output /tmp/sovereign-autopatch-test.json
+          python3 -c "import json; j=json.load(open('/tmp/sovereign-autopatch-test.json')); assert len(j['files']) >= 1000; print('Reviewed asset count:', len(j['files']))"
       - name: Validate native wrapper syntax
         run: |
           node --check desktop/main.js
