@@ -15,6 +15,7 @@ android {
     }
     namespace 'com.astal90.sovereignpusaka.test'
     compileSdk 35
+    buildFeatures { buildConfig true }
     defaultConfig {
         applicationId 'com.astal90.sovereignpusaka.autopatchpilot'
         minSdk 24
