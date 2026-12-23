@@ -6,11 +6,16 @@ on:
       - integration/semangat-rimba-apk-exe-20261223
     paths:
       - 'desktop/**'
-      - 'index.html'
-      - 'online.js'
-      - 'map/**'
-      - 'ui/**'
-      - 'ikon.png'
+      - '**/*.js'
+      - '**/*.css'
+      - '**/*.html'
+      - '**/*.png'
+      - '**/*.webp'
+      - '**/*.jpg'
+      - '**/*.json'
+      - '**/*.woff2'
+      - '**/*.wav'
+      - '**/*.mp3'
       - '.github/workflows/windows-exe-build.yml'
 
 permissions:
