@@ -1,0 +1,85 @@
+name: Publish Sovereign Game Content Patch (manual approval)
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "12-digit release version YYYYMMDDHHMM (must be greater than installed version)"
+        required: true
+        type: string
+      distribution_rights_confirmed:
+        description: "Confirm the project owner has rights to publicly distribute all included game assets"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: sovereign-game-patch-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: inputs.distribution_rights_confirmed == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout approved integration game source
+        uses: actions/checkout@v4
+        with:
+          ref: integration/semangat-rimba-apk-exe-20261223
+      - name: Verify version and stage only public game assets
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import shutil
+          from pathlib import Path
+          root=Path.cwd()
+          version=os.environ['RELEASE_VERSION']
+          if len(version)!=12 or not version.isdecimal() or not version.startswith('20'):
+            raise SystemExit('Invalid patch version')
+          dest=root/'_public_game_patch'
+          dest.mkdir(exist_ok=True)
+          exclude={'.git','.github','android','desktop','legacy','tools','tests','docs','alat','app','autopatch','node_modules'}
+          allowed={'.html','.js','.css','.json','.png','.jpg','.jpeg','.webp','.woff2','.mp3','.wav','.glb','.wasm','.bin'}
+          copied=0
+          for item in sorted(root.rglob('*')):
+            if not item.is_file() or dest in item.parents:continue
+            relative=item.relative_to(root)
+            if any(part in exclude or part.startswith('.') for part in relative.parts[:-1]):continue
+            if item.name in {'README.md','README_FROM_APK.md','package.json','package-lock.json','version.json'}:continue
+            if item.suffix.lower() not in allowed:continue
+            target=dest/relative
+            target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(item,target)
+            copied+=1
+          if copied<100:raise SystemExit('Incomplete game package: '+str(copied))
+          print('Staged public game files:',copied)
+          PY
+          python3 tools/autopatch/build_manifest.py _public_game_patch --version "$RELEASE_VERSION" --output _public_game_patch/autopatch/latest.json
+      - name: Verify staged release file hashes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,hashlib
+          root=Path('_public_game_patch')
+          manifest=json.loads((root/'autopatch/latest.json').read_text())
+          for e in manifest['files']:
+              data=(root/e['p']).read_bytes()
+              if len(data)!=e['s'] or hashlib.sha256(data).hexdigest()!=e['h']:
+                  raise SystemExit('Staged release mismatch '+e['p'])
+          print('Verified',len(manifest['files']),'patch file hashes')
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _public_game_patch
+      - id: deployment
+        uses: actions/deploy-pages@v4
