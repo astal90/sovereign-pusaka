@@ -7,11 +7,16 @@ on:
       - integration/semangat-rimba-apk-exe-20261223
     paths:
       - 'android/**'
-      - 'index.html'
-      - 'ikon.png'
-      - 'online.js'
-      - 'map/**'
-      - 'ui/**'
+      - '**/*.js'
+      - '**/*.css'
+      - '**/*.html'
+      - '**/*.png'
+      - '**/*.webp'
+      - '**/*.jpg'
+      - '**/*.json'
+      - '**/*.woff2'
+      - '**/*.wav'
+      - '**/*.mp3'
       - '.github/workflows/android-debug-build.yml'
 
 permissions:
