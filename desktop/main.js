@@ -6,6 +6,7 @@ const { app, BrowserWindow, protocol, net, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
+const { prepare, safePath } = require('./patcher');
 
 const WEB_ROOT = path.resolve(__dirname, 'www');
 const URL_ROOT = 'app://game/';
@@ -22,6 +23,7 @@ function isInsideRoot(fullPath) {
 }
 
 app.whenReady().then(async () => {
+  const patch = await prepare({userData:app.getPath('userData'),baseRoot:WEB_ROOT,appVersionCode:5});
   protocol.handle('app', request => {
     let uri;
     try { uri = new URL(request.url); } catch { return new Response('Bad request', {status: 400}); }
@@ -29,8 +31,9 @@ app.whenReady().then(async () => {
     try { pathname = decodeURIComponent(uri.pathname); }
     catch { return new Response('Bad request', {status: 400}); }
     const relativePath = pathname.replace(/^\/+/, '') || 'index.html';
-    const target = path.resolve(WEB_ROOT, relativePath);
-    if (!isInsideRoot(target) || !fs.existsSync(target) || !fs.statSync(target).isFile()) {
+    if (!safePath(relativePath)) return new Response('Bad game path', {status: 400});
+    const target = patch.pathOf(relativePath);
+    if (!target || !fs.existsSync(target) || !fs.statSync(target).isFile()) {
       return new Response('Not found', {status: 404});
     }
     return net.fetch(pathToFileURL(target).toString());
@@ -38,7 +41,7 @@ app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   const win = new BrowserWindow({
     width: 1280, height: 760, minWidth: 640, minHeight: 420,
-    title: 'Sovereign: Pusaka (Test)',
+    title: 'Sovereign: Pusaka',
     icon: path.join(WEB_ROOT, 'ikon.png'),
     backgroundColor: '#1a0e0a', autoHideMenuBar: true,
     webPreferences: {nodeIntegration: false, contextIsolation: true, sandbox: true}
