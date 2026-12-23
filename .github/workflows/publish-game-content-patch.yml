@@ -27,10 +27,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout approved integration game source
+      - name: Checkout AutoPatch release candidate source
         uses: actions/checkout@v4
         with:
-          ref: integration/semangat-rimba-apk-exe-20261223
+          ref: feature/autopatch-v1-20261223
       - name: Verify version and stage only public game assets
         shell: bash
         env:
@@ -46,6 +46,7 @@ jobs:
             raise SystemExit('Invalid patch version')
           dest=root/'_public_game_patch'
           dest.mkdir(exist_ok=True)
+          (dest/'.nojekyll').touch()
           exclude={'.git','.github','android','desktop','legacy','tools','tests','docs','alat','app','autopatch','node_modules'}
           allowed={'.html','.js','.css','.json','.png','.jpg','.jpeg','.webp','.woff2','.mp3','.wav','.glb','.wasm','.bin'}
           copied=0
