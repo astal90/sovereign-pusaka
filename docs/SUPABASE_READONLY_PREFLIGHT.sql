@@ -7,11 +7,11 @@
 select current_database() as db, current_user as running_as, now() as checked_at;
 
 -- 2) Confirm character storage and RLS:
-select c.table_schema, c.table_name, c.row_security, c.row_security_forced
-from information_schema.tables t
-join pg_catalog.pg_class c on c.relname=t.table_name
-join pg_catalog.pg_namespace n on n.oid=c.relnamespace and n.nspname=t.table_schema
-where t.table_schema='public' and t.table_name='watak' and t.table_type='BASE TABLE';
+select n.nspname as table_schema, c.relname as table_name,
+       c.relrowsecurity as row_security, c.relforcerowsecurity as row_security_forced
+from pg_catalog.pg_class c
+join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+where n.nspname='public' and c.relname='watak' and c.relkind in ('r','p');
 
 -- 3) List table columns:
 select column_name, data_type, is_nullable, column_default
