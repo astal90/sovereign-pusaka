@@ -54,11 +54,12 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -6
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "com.astal90.sovereignpusaka.integrationv4"
           sha256sum "$APK"
       - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Sovereign-Pusaka-Android-Test-v2
+          name: Sovereign-Pusaka-Integrated-Android-V4
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
           if-no-files-found: error
