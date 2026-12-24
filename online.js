@@ -598,7 +598,7 @@
     q.an = 1; q.aim = { x: p.x, y: p.y };
     if (dist(q, P) > 27) return;
     if (p.c === 'pendekar') fx.push({ ef: 'sabet', x: p.x, y: p.y, r: .8, c: p.k || '#ffe0a0', t: 0, l: .28, fl: iso(p.x - q.x, p.y - q.y)[0] >= 0 ? 1 : -1, yw: Math.atan2(p.x - q.x, p.y - q.y) });
-    else if (p.c) shots.push({ x: q.x, y: q.y, m: { x: p.x, y: p.y }, c: p.c === 'pawang' ? '#66e0cf' : '#e9d79a', f: () => {} });
+    else if (p.c) shots.push({ x: q.x, y: q.y, m: { x: p.x, y: p.y }, tg: EO_LEPAS[p.c], c: p.c === 'pawang' ? '#66e0cf' : '#e9d79a', f: () => {} });
   }
 
   // Ulang rupa skill pemain lain (atau peranti lain bagi watak sendiri): bulatan rune, aura, kesan di sasaran.
