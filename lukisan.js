@@ -45,6 +45,10 @@ function kesanAsal(z,p){const K=p.kesan;if(!K)return null;const G=new T3.Group()
    let f=ms-q.d.lewat;const lama=q.F*q.d.fi;if(f<0)n=0;else if(q.d.rehat){f%=lama+q.d.rehat;if(f>=lama)n=0}
    if(n&&!q.bh)bina(q);if(!q.bh)continue;for(const o of q.bh){o.mesh.visible=n>0;o.g.instanceCount=n;if(n)st.tri+=n*o.b.nt}if(!n)continue;st.ada+=n;st.jenis++;q.kd.needsUpdate=q.pt.needsUpdate=q.sz.needsUpdate=true;
    f/=q.d.fi;if(Math.abs(f-q.f)<.4)continue;q.f=f;for(const o of q.bh)gerak(o,f)}},{st,G,J})}
+// ---------- Portal biru ----------
+// Semua pintu zon dan gerbang teleport memakai kesan prisonshop (portal di pintu pagar Cronus), dalam setiap zon.
+// pintu dengan q[5] (jejari) ialah cahaya yang sudah ada pada lukisan: naga emas di Cronus, tiang cahaya di Market
+function pintuBiru(z,d){const K=PETA.cronus.kesan.jenis.prisonshop,k=kesanAsal(z,{s:PETA.cronus.s,kesan:{jenis:{prisonshop:{...K,off:[45,-254,0]}},letak:d.ports.filter(q=>!q[5]).map(q=>['prisonshop',q[0]+.5,q[1]+.5,.3,0,1,1,1])}}),lama=z.kemas;z.kemas=()=>{lama?.();k()};return z}
 // ---------- Zon lukisan asal (Cronus, Market) ----------
 // PETA.<zon>.d3===2: petak dan koordinat ikut sumber (1 unit = 2 petak), gambar dibina oleh bina_lukisan.py.
 // jenis setiap keping: 0 padat, 1 air bergerak di bawahnya, 2 pemandangan jauh di bawahnya, 3 air sahaja.

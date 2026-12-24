@@ -66,14 +66,14 @@
   const SITE = CFG.site || 'https://astal90.github.io/semangat-rimba/';
   const ralatAuth = e => {
     const m = (e && (e.message || e.error_description || e.msg)) || String(e);
-    if (/invalid login/i.test(m)) return 'E-mel atau kata laluan salah.';
-    if (/already registered|already exists/i.test(m)) return 'E-mel ini sudah didaftarkan. Sila log masuk.';
-    if (/not confirmed/i.test(m)) return 'E-mel belum disahkan. Buka e-mel daripada kami dan tekan pautan pengesahan.';
-    if (/rate limit|too many|security purposes/i.test(m)) return 'Terlalu banyak cubaan. Tunggu sebentar dan cuba lagi.';
-    if (/invalid.*email|email.*invalid|unable to validate/i.test(m)) return 'Alamat e-mel tidak sah.';
-    if (/same.*password|different from the old/i.test(m)) return 'Kata laluan baru mesti berbeza daripada yang lama.';
-    if (/password/i.test(m)) return 'Kata laluan mesti sekurang-kurangnya 6 aksara.';
-    if (/fetch|network|failed/i.test(m)) return 'Tiada sambungan internet. Cuba lagi.';
+    if (/invalid login/i.test(m)) return 'Wrong email or password.';
+    if (/already registered|already exists/i.test(m)) return 'This email is already registered. Please sign in.';
+    if (/not confirmed/i.test(m)) return 'Email not confirmed yet. Open our email and tap the confirmation link.';
+    if (/rate limit|too many|security purposes/i.test(m)) return 'Too many attempts. Wait a moment and try again.';
+    if (/invalid.*email|email.*invalid|unable to validate/i.test(m)) return 'Invalid email address.';
+    if (/same.*password|different from the old/i.test(m)) return 'The new password must differ from the old one.';
+    if (/password/i.test(m)) return 'The password must have at least 6 characters.';
+    if (/fetch|network|failed/i.test(m)) return 'No internet connection. Try again.';
     return m;
   };
   const emelOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
@@ -83,56 +83,56 @@
     kad.classList.add('tanpaLogo');
     if (tab === 'masuk' || tab === 'daftar') {
       const t = mk('div', 'tabs', kad);
-      const b1 = mk('button', tab === 'masuk' ? 'on' : '', t, 'Log masuk'), b2 = mk('button', tab === 'daftar' ? 'on' : '', t, 'Daftar');
+      const b1 = mk('button', tab === 'masuk' ? 'on' : '', t, 'Sign in'), b2 = mk('button', tab === 'daftar' ? 'on' : '', t, 'Register');
       b1.onclick = () => { tab = 'masuk'; skrinMasuk(); }; b2.onclick = () => { tab = 'daftar'; skrinMasuk(); };
-    } else mk('h2', '', kad, tab === 'lupa' ? 'Lupa kata laluan' : 'Kata laluan baru');
+    } else mk('h2', '', kad, tab === 'lupa' ? 'Forgot password' : 'New password');
     const f = mk('form', 'borang', kad);
     let u = null, p = null, p2 = null;
-    if (tab !== 'baru') { mk('label', '', f, 'E-mel'); u = mk('input', '', f); u.type = 'email'; u.autocomplete = 'email'; u.value = emelAkhir; u.placeholder = 'nama@gmail.com'; }
-    if (tab !== 'lupa') { mk('label', '', f, tab === 'baru' ? 'Kata laluan baru' : 'Kata laluan'); p = mk('input', '', f); p.type = 'password'; p.autocomplete = tab === 'masuk' ? 'current-password' : 'new-password'; }
-    if (tab === 'daftar' || tab === 'baru') { mk('label', '', f, 'Ulang kata laluan'); p2 = mk('input', '', f); p2.type = 'password'; p2.autocomplete = 'new-password'; }
-    const label = { masuk: 'Log masuk', daftar: 'Daftar akaun', lupa: 'Hantar e-mel reset', baru: 'Simpan kata laluan' }[tab];
+    if (tab !== 'baru') { mk('label', '', f, 'Email'); u = mk('input', '', f); u.type = 'email'; u.autocomplete = 'email'; u.value = emelAkhir; u.placeholder = 'name@example.com'; }
+    if (tab !== 'lupa') { mk('label', '', f, tab === 'baru' ? 'New password' : 'Password'); p = mk('input', '', f); p.type = 'password'; p.autocomplete = tab === 'masuk' ? 'current-password' : 'new-password'; }
+    if (tab === 'daftar' || tab === 'baru') { mk('label', '', f, 'Repeat password'); p2 = mk('input', '', f); p2.type = 'password'; p2.autocomplete = 'new-password'; }
+    const label = { masuk: 'Sign in', daftar: 'Create account', lupa: 'Send reset email', baru: 'Save password' }[tab];
     const go = mk('button', 'utama', f, label); go.type = 'submit';
     const er = mk('div', 'ralat' + (ok ? ' baik' : ''), f, msg || '');
     const bawah = mk('div', 'bawah', kad);
-    if (tab === 'masuk') { const l = mk('button', 'lain', bawah, 'Lupa kata laluan?'); l.onclick = () => { emelAkhir = u.value.trim(); tab = 'lupa'; skrinMasuk(); }; }
-    if (tab === 'lupa') { const l = mk('button', 'lain', bawah, 'Kembali ke log masuk'); l.onclick = () => { tab = 'masuk'; skrinMasuk(); }; }
-    if (tab !== 'baru') { const off = mk('button', 'lain', bawah, 'Main tanpa akaun'); off.onclick = () => { box.hidden = true; ONL.mode = ''; }; }
+    if (tab === 'masuk') { const l = mk('button', 'lain', bawah, 'Forgot password?'); l.onclick = () => { emelAkhir = u.value.trim(); tab = 'lupa'; skrinMasuk(); }; }
+    if (tab === 'lupa') { const l = mk('button', 'lain', bawah, 'Back to sign in'); l.onclick = () => { tab = 'masuk'; skrinMasuk(); }; }
+    if (tab !== 'baru') { const off = mk('button', 'lain', bawah, 'Play without an account'); off.onclick = () => { box.hidden = true; ONL.mode = ''; }; }
     let resend = null;
     const tunjukResend = em => {
       if (resend) return;
-      resend = mk('button', 'lain', bawah, 'Hantar semula e-mel pengesahan');
+      resend = mk('button', 'lain', bawah, 'Resend confirmation email');
       resend.onclick = async () => {
         resend.disabled = true;
         const { error } = await sb.auth.resend({ type: 'signup', email: em, options: { emailRedirectTo: SITE } });
-        er.className = 'ralat' + (error ? '' : ' baik'); er.textContent = error ? ralatAuth(error) : 'E-mel pengesahan dihantar semula ke ' + em + '.';
+        er.className = 'ralat' + (error ? '' : ' baik'); er.textContent = error ? ralatAuth(error) : 'Confirmation email sent again to ' + em + '.';
         setTimeout(() => { resend.disabled = false; }, 30000);
       };
     };
     f.onsubmit = async ev => {
       ev.preventDefault(); er.className = 'ralat'; er.textContent = '';
       const em = u ? u.value.trim().toLowerCase() : '';
-      if (u && !emelOk(em)) { er.textContent = 'Masukkan alamat e-mel yang betul.'; return; }
-      if (p && p.value.length < 6) { er.textContent = 'Kata laluan mesti sekurang-kurangnya 6 aksara.'; return; }
-      if (p2 && p2.value !== p.value) { er.textContent = 'Kata laluan tidak sama.'; return; }
+      if (u && !emelOk(em)) { er.textContent = 'Enter a valid email address.'; return; }
+      if (p && p.value.length < 6) { er.textContent = 'The password must have at least 6 characters.'; return; }
+      if (p2 && p2.value !== p.value) { er.textContent = 'The passwords do not match.'; return; }
       if (u) emelAkhir = em;
-      go.disabled = true; go.textContent = 'Sebentar...';
+      go.disabled = true; go.textContent = 'One moment...';
       try {
         if (tab === 'lupa') {
           const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: SITE });
           if (error) throw error;
-          tab = 'masuk'; return skrinMasuk('Jika e-mel ini berdaftar, pautan reset kata laluan sudah dihantar. Semak peti masuk (dan folder Spam).', 1);
+          tab = 'masuk'; return skrinMasuk('If this email is registered, a password reset link has been sent. Check your inbox (and Spam folder).', 1);
         }
         if (tab === 'baru') {
           const { error } = await sb.auth.updateUser({ password: p.value });
           if (error) throw error;
-          tab = 'masuk'; toast('Kata laluan baru disimpan.'); return skrinWatak();
+          tab = 'masuk'; toast('New password saved.'); return skrinWatak();
         }
         const r = tab === 'daftar'
           ? await sb.auth.signUp({ email: em, password: p.value, options: { emailRedirectTo: SITE } })
           : await sb.auth.signInWithPassword({ email: em, password: p.value });
         if (r.error) throw r.error;
-        if (!r.data.session) { tab = 'masuk'; return skrinMasuk('Akaun didaftarkan! Kami sudah hantar e-mel pengesahan ke ' + em + '. Tekan pautan dalam e-mel itu, kemudian log masuk di sini.', 1); }
+        if (!r.data.session) { tab = 'masuk'; return skrinMasuk('Account created! We sent a confirmation email to ' + em + '. Tap the link in that email, then sign in here.', 1); }
         await skrinWatak();
       } catch (e) {
         er.textContent = ralatAuth(e); go.disabled = false; go.textContent = label;
@@ -141,9 +141,9 @@
     };
     setTimeout(() => (u && !u.value ? u : p || u).focus(), 50);
   }
-  sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { tab = 'baru'; skrinMasuk('Masukkan kata laluan baru anda.', 1); } });
+  sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { tab = 'baru'; skrinMasuk('Enter your new password.', 1); } });
 
-  const kelas = d => (CLS[d.cls] ? CLS[d.cls].n : d.cls) + ', ' + (d.sex === 'p' ? 'perempuan' : 'lelaki') + ', level ' + (d.lv || 1);
+  const kelas = d => (CLS[d.cls] ? CLS[d.cls].n : d.cls) + ', ' + (d.sex === 'p' ? 'female' : 'male') + ', level ' + (d.lv || 1);
 
   async function skrinWatak(msg) {
     box.hidden = false; kad.innerHTML = '';
@@ -152,32 +152,32 @@
     if (!s) return skrinMasuk();
     ONL.user = s.user;
     const akaun = s.user.email || '';
-    mk('h2', '', kad, 'Pilih watak');
+    mk('h2', '', kad, 'Choose a character');
     const er = mk('div', 'ralat');
-    const senarai = mk('div', '', kad, 'Memuatkan...');
+    const senarai = mk('div', '', kad, 'Loading...');
     const { data, error } = await sb.from('watak').select('id,nama,data,dikemas').order('dikemas', { ascending: false });
     senarai.textContent = '';
-    if (error) { er.textContent = 'Tak dapat baca watak: ' + error.message; kad.append(er); }
+    if (error) { er.textContent = 'Could not load characters: ' + error.message; kad.append(er); }
     const rows = data || [];
     for (const w of rows) {
       const loc = bacaLokal(w.id); if (loc && (loc._t || 0) > (w.data._t || 0)) w.data = loc;
       const r = mk('div', 'watak', senarai), info = mk('div', '', r);
       mk('b', '', info, w.nama); mk('small', '', info, kelas(w.data));
-      const pd = mk('button', 'padam', r, 'Padam');
+      const pd = mk('button', 'padam', r, 'Delete');
       pd.onclick = async () => {
-        if (pd.dataset.pasti !== '1') { pd.dataset.pasti = '1'; pd.textContent = 'Pasti?'; return; }
+        if (pd.dataset.pasti !== '1') { pd.dataset.pasti = '1'; pd.textContent = 'Sure?'; return; }
         pd.disabled = true;
         const { error } = await sb.from('watak').delete().eq('id', w.id);
         if (error) { er.textContent = error.message; return; }
         try { localStorage.removeItem('rimba-w-' + w.id); } catch (e) {}
         skrinWatak();
       };
-      const m = mk('button', '', r, 'Main'); m.onclick = () => mainWatak(w);
+      const m = mk('button', '', r, 'Play'); m.onclick = () => mainWatak(w);
     }
-    if (!error && !rows.length) mk('p', '', senarai, 'Belum ada watak. Cipta yang pertama!');
-    if (rows.length < MAXW && !error) { const c = mk('button', 'utama', kad, '+ Cipta watak baru'); c.onclick = skrinCipta; }
+    if (!error && !rows.length) mk('p', '', senarai, 'No characters yet. Create your first one!');
+    if (rows.length < MAXW && !error) { const c = mk('button', 'utama', kad, '+ Create a new character'); c.onclick = skrinCipta; }
     er.textContent = msg || er.textContent; kad.append(er);
-    const lk = mk('button', 'lain', kad, 'Log keluar (' + akaun + ')');
+    const lk = mk('button', 'lain', kad, 'Sign out (' + akaun + ')');
     lk.onclick = async () => { await sb.auth.signOut(); skrinMasuk(); };
   }
 
@@ -188,11 +188,11 @@
     $('cont').hidden = true;
     if (!namaBox) {
       namaBox = mk('div'); namaBox.id = 'namaWatak';
-      mk('label', '', namaBox, 'Nama watak');
+      mk('label', '', namaBox, 'Character name');
       const b = mk('div', 'baris', namaBox);
-      namaIn = mk('input', '', b); namaIn.maxLength = 14; namaIn.placeholder = '3 hingga 14 aksara';
-      const bk = mk('button', '', b, 'Kembali'); bk.onclick = () => { ONL.mode = ''; skrinWatak(); };
-      namaEr = mk('div', 'ralat', namaBox, 'Pilih jantina, tulis nama, kemudian tekan kelas.');
+      namaIn = mk('input', '', b); namaIn.maxLength = 14; namaIn.placeholder = '3 to 14 characters';
+      const bk = mk('button', '', b, 'Back'); bk.onclick = () => { ONL.mode = ''; skrinWatak(); };
+      namaEr = mk('div', 'ralat', namaBox, 'Choose a gender, enter a name, then tap a class.');
       $('sexes').before(namaBox);
     }
     namaBox.hidden = false; namaIn.value = ''; try { DRAWS.forEach(f => f()); } catch (e) {} setTimeout(() => namaIn.focus(), 50);
@@ -200,13 +200,13 @@
 
   async function cipta(s) {
     const nama = namaIn.value.trim().replace(/\s+/g, ' ');
-    if (!/^[A-Za-z0-9_ ]{3,14}$/.test(nama)) { namaEr.textContent = 'Nama 3 hingga 14 aksara: huruf, nombor, ruang atau _.'; namaIn.focus(); return; }
-    namaEr.textContent = 'Mencipta watak...';
+    if (!/^[A-Za-z0-9_ ]{3,14}$/.test(nama)) { namaEr.textContent = 'Names have 3 to 14 characters: letters, numbers, spaces or _.'; namaIn.focus(); return; }
+    namaEr.textContent = 'Creating character...';
     const data = { ...s, _t: Date.now() };
     const { data: row, error } = await sb.from('watak').insert({ nama, data }).select('id,nama,data').single();
     if (error) {
-      namaEr.textContent = error.code === '23505' ? 'Nama "' + nama + '" sudah digunakan pemain lain.' :
-        /row-level|policy/i.test(error.message) ? 'Had ' + MAXW + ' watak untuk satu akaun.' : 'Gagal: ' + error.message;
+      namaEr.textContent = error.code === '23505' ? 'The name "' + nama + '" is already used by another player.' :
+        /row-level|policy/i.test(error.message) ? 'Limit of ' + MAXW + ' characters per account.' : 'Failed: ' + error.message;
       return;
     }
     namaBox.hidden = true; ONL.mode = '';
@@ -224,8 +224,8 @@
     ONL.aktif = true;
     _begin(d || w.data);
     simpanAwan(true);
-    panelOnline(); sertaiDunia();
-    toast('Selamat datang, ' + w.nama + '!');
+    panelOnline(); sertaiDunia(); if (typeof balMuat === 'function') { balMuat(); balPemilik(); }
+    toast('Welcome, ' + w.nama + '!');
   }
 
   // ---------- Satu watak, banyak peranti ----------
@@ -269,9 +269,9 @@
     if (!cerminEl) {
       cerminEl = mk('div'); cerminEl.id = 'cermin'; document.body.append(cerminEl);
       const k = mk('div', 'kad', cerminEl);
-      mk('p', '', k, 'Watak ini sedang dimainkan di peranti lain. Di sini anda nampak pergerakannya, tetapi tak boleh mengawalnya.');
-      const b = mk('button', '', k, 'Main di peranti ini'); b.onclick = ambilSemula;
-      const t = mk('button', 'lain', k, 'Tukar watak'); t.onclick = () => location.reload();
+      mk('p', '', k, 'This character is being played on another device. You can watch it here, but you cannot control it.');
+      const b = mk('button', '', k, 'Play on this device'); b.onclick = ambilSemula;
+      const t = mk('button', 'lain', k, 'Change character'); t.onclick = () => location.reload();
     }
     cerminEl.hidden = false; cerminEl.querySelector('button').disabled = false;
   }
@@ -279,11 +279,11 @@
     const b = cerminEl.querySelector('button'); b.disabled = true;
     let d = await mohon();
     if (!d) { try { const { data } = await sb.from('watak').select('data').eq('id', ONL.w.id).single(); d = data && data.data; } catch (e) {} }
-    if (!d) { b.disabled = false; toast('Tak dapat mengambil alih. Cuba lagi.'); return; }
+    if (!d) { b.disabled = false; toast('Could not take over. Try again.'); return; }
     cerminEl.hidden = true; ONL.aktif = true;
     if (ONL.ch) { sb.removeChannel(ONL.ch); ONL.ch = null; ONL.zone = null; }
     _begin(d);
-    toast('Anda mengawal watak ini di peranti ini.');
+    toast('You now control this character on this device.');
   }
   // Peranti cermin mengikut apa yang peranti aktif buat.
   function ikutCermin(p) {
@@ -384,19 +384,19 @@
     ch.on('presence', { event: 'join' }, ({ key }) => { if (key !== ONL.w.id) { S.want = now() + 0.6; setTimeout(() => { for (const d of drops) if (d.own === ONL.w.id && !d.off) send('d', dropMsg(d)); }, 900); } });
     ch.on('broadcast', { event: 'g' }, ({ payload: p }) => terimaGerak(p));
     ch.on('broadcast', { event: 'd' }, ({ payload: p }) => terimaDrop(p));
-    ch.on('broadcast', { event: 'ambil' }, ({ payload: p }) => { for (const d of drops) if (d.id === p.id) { d.off = 1; if (P.loot === d) { P.loot = null; toast(p.n + ' sudah kutip barang itu'); } } });
+    ch.on('broadcast', { event: 'ambil' }, ({ payload: p }) => { for (const d of drops) if (d.id === p.id) { d.off = 1; if (P.loot === d) { P.loot = null; toast(p.n + ' already picked up that item'); } } });
     ch.on('broadcast', { event: 'a' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) pukulJauh(q, p); });
     ch.on('broadcast', { event: 'sk' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) skillJauh(q, p, q.skv || (q.skv = [])); });
     ch.on('broadcast', { event: 'j' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) { q.jmp = { x0: q.x, y0: q.y, x1: p.x1, y1: p.y1, t: 0, l: p.l, h: p.h }; q.path = []; } });
     ch.on('broadcast', { event: 'h' }, ({ payload: p }) => terimaPukul(p));
-    ch.on('broadcast', { event: 'k' }, ({ payload: p }) => logMsg(null, p.k + ' menumbangkan ' + p.v + '!', 'sis'));
+    ch.on('broadcast', { event: 'k' }, ({ payload: p }) => logMsg(null, p.k + ' defeated ' + p.v + '!', 'sis'));
     ch.on('broadcast', { event: 'c' }, ({ payload: p }) => logMsg(String(p.n).slice(0, 14), String(p.t).slice(0, 120)));
     ch.subscribe(st => {
       if (st === 'SUBSCRIBED' && ONL.ch === ch) {
         ONL.joined = true; S.meta = JSON.stringify(meta());
         if (ONL.aktif) ch.track({ ...meta(), x: +P.x.toFixed(1), y: +P.y.toFixed(1) });
         S.want = now() + 0.3;
-        logMsg(null, 'Anda masuk ' + Z[id].n + '.', 'sis');
+        logMsg(null, 'You entered ' + Z[id].n + '.', 'sis');
       }
     });
   }
@@ -425,7 +425,7 @@
     S.want = now();
     if (P.dead) {
       send('k', { k: p.n, v: ONL.w.nama });
-      logMsg(null, 'Anda ditumbangkan oleh ' + p.n + '.', 'sis');
+      logMsg(null, 'You were defeated by ' + p.n + '.', 'sis');
     }
   }
 
@@ -649,12 +649,12 @@
     if (!ONL.w || !playing || !P || P.dead || e.target !== cv) return;
     const c = at(e), q = pilih(c); if (!q) return;
     if (!pvpOk(q)) {
-      if (e.button === 0) toast(q.n + ' · ' + (CLS[q.c] ? CLS[q.c].n : '') + ' Lv' + q.lv + (Z[z].aman ? ' (kawasan selamat)' : !ONL.pvp ? ' (tukar ke mod PK untuk bertarung)' : !q.pv ? ' (pemain ini dalam mod Aman)' : ''));
+      if (e.button === 0) toast(q.n + ' · ' + (CLS[q.c] ? CLS[q.c].n : '') + ' Lv' + q.lv + (Z[z].aman ? ' (safe area)' : !ONL.pvp ? ' (switch to PK Mode to fight)' : !q.pv ? ' (this player is in Peace Mode)' : ''));
       return;
     }
     e.stopImmediatePropagation(); e.preventDefault();
     shut(); goal = null; P.talk = null; setAuto(0);
-    if (e.button === 2) { P.target = q; if (dist(q, P) > 8) { toast('Sasaran terlalu jauh'); return; } if (!P.jmp) { P.path = []; skill(sel, q); } return; }
+    if (e.button === 2) { P.target = q; if (dist(q, P) > 8) { toast('Target is too far away'); return; } if (!P.jmp) { P.path = []; skill(sel, q); } return; }
     if (e.button) return;
     P.target = q; P.path = [];
   }, true);
@@ -694,14 +694,14 @@
     onl = mk('div'); onl.id = 'onl'; document.body.append(onl);
     logEl = mk('div', '', onl); logEl.id = 'log';
     const sem = mk('form', '', onl); sem.id = 'sembang';
-    inp = mk('input', '', sem); inp.maxLength = 120; inp.placeholder = 'Tulis mesej, tekan Enter';
-    mk('button', '', sem, 'Hantar').type = 'submit';
-    const siarB = mk('button', 'siar', sem, 'Siar ' + SIAR_HARGA); siarB.type = 'button'; siarB.title = 'Siarkan kepada semua pemain dalam dunia (' + SIAR_HARGA + ' emas)';
-    siarB.onclick = () => { const t = inp.value.trim().slice(0, 100); if (!t) { toast('Tulis mesej dahulu'); inp.focus(); return; } if (siar(t)) { inp.value = ''; bukaSembang(false); } };
+    inp = mk('input', '', sem); inp.maxLength = 120; inp.placeholder = 'Type a message, press Enter';
+    mk('button', '', sem, 'Send').type = 'submit';
+    const siarB = mk('button', 'siar', sem, 'Broadcast ' + SIAR_HARGA); siarB.type = 'button'; siarB.title = 'Broadcast to every player in the world (' + SIAR_HARGA + ' gold)';
+    siarB.onclick = () => { const t = inp.value.trim().slice(0, 100); if (!t) { toast('Type a message first'); inp.focus(); return; } if (siar(t)) { inp.value = ''; bukaSembang(false); } };
     const atas = mk('div', 'atas', onl);
     $('bChat').onclick = () => bukaSembang(!onl.classList.contains('buka'));
     // Mod serangan dipilih dalam tetingkap PK Mode (ui-eo.js)
-    ONL.setPvp = v => { ONL.pvp = !!v; toast(v ? 'Mod PK. Cronus dan Market tetap kawasan selamat.' : 'Mod Aman.'); if (!v && P.target && P.target.rp) P.target = null; S.metaT = 0; modIkon(); };
+    ONL.setPvp = v => { ONL.pvp = !!v; toast(v ? 'PK Mode. Cronus and Market stay safe areas.' : 'Peace Mode.'); if (!v && P.target && P.target.rp) P.target = null; S.metaT = 0; modIkon(); };
     window.tukarWatak = async () => { save(); await simpanAwan(true); location.reload(); };
     bilEl = mk('span', 'bil', atas);
     sem.onsubmit = e => {
@@ -725,14 +725,14 @@
   }
   function siar(t) {
     if (!ONL.dunia) return false;
-    if (now() - siarAkhir < 15) { toast('Tunggu sebentar sebelum siar lagi'); return false; }
-    if (P.gold < SIAR_HARGA) { toast('Siaran perlukan ' + SIAR_HARGA + ' emas'); return false; }
+    if (now() - siarAkhir < 15) { toast('Wait a moment before broadcasting again'); return false; }
+    if (P.gold < SIAR_HARGA) { toast('A broadcast costs ' + SIAR_HARGA + ' gold'); return false; }
     P.gold -= SIAR_HARGA; siarAkhir = now(); save();
     ONL.dunia.send({ type: 'broadcast', event: 'siar', payload: { n: ONL.w.nama, t } });
     tunjukSiar(ONL.w.nama, t); return true;
   }
   function tunjukSiar(n, t) {
-    logMsg(null, '[Siaran] ' + n + ': ' + t, 'siar');
+    logMsg(null, '[Broadcast] ' + n + ': ' + t, 'siar');
     siarQ.push(n + ': ' + t); if (!banner) mainBanner();
   }
   function mainBanner() {
@@ -744,7 +744,7 @@
   }
 
   function bukaSembang(on) { onl.classList.toggle('buka', on); if (on) { for (const k in keys) delete keys[k]; inp.focus(); logEl.scrollTop = logEl.scrollHeight; } else inp.blur(); }
-  function bilangan() { if (bilEl) bilEl.textContent = (ONL.rem.size + 1) + ' pemain di sini'; }
+  function bilangan() { if (bilEl) bilEl.textContent = (ONL.rem.size + 1) + ' players here'; }
   function logMsg(n, t, cls) {
     if (!logEl) return;
     const p = mk('p', cls || '', logEl);
@@ -756,5 +756,5 @@
   // ---------- Mula ----------
   addEventListener('beforeunload', () => { if (ONL.w) save(); });
   const pulih = /type=recovery/.test(location.hash + location.search);
-  sb.auth.getSession().then(r => pulih ? (tab = 'baru', skrinMasuk('Masukkan kata laluan baru anda.', 1)) : r.data.session ? skrinWatak() : skrinMasuk()).catch(() => skrinMasuk('Tiada sambungan ke server. Anda boleh main tanpa akaun.'));
+  sb.auth.getSession().then(r => pulih ? (tab = 'baru', skrinMasuk('Enter your new password.', 1)) : r.data.session ? skrinWatak() : skrinMasuk()).catch(() => skrinMasuk('No connection to the server. You can play without an account.'));
 })();

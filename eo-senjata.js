@@ -1,0 +1,12 @@
+// Senjata 3D asal EO di tangan watak (binaan ujian). Data: senjata-eo.js (alat/senjata_eo.py), dimuat sebelum fail ini.
+// Pedang dan tongkat duduk pada titik v_r_weapon rangka EO, jadi ia mengikut gerakan tangan setiap bingkai. Busur memakai tulang dan klip busur EO (eoAks dalam index.html).
+const eoSjMesh=id=>typeof EO_SJ!=='undefined'&&Object.hasOwn(EO_SJ.peta,id)?EO_SJ.peta[id]:0;
+const eoWpId=()=>{const i=P?.it?.eo&&eo().eq.weapon,b=i&&Math.floor(i.id/10)*10;return b&&eoSjMesh(b)?b:0},eoLook=()=>{const i=eoWpId();return i?{ew:i}:{}};
+const eoSjG={};
+function eoSjBahan(k){const t=new T3.TextureLoader().load('senjata/'+k+'.webp');t.flipY=false;t.encoding=T3.sRGBEncoding;t.wrapS=t.wrapT=T3.RepeatWrapping;t.anisotropy=4;return new T3.MeshStandardMaterial({map:t,metalness:.12,roughness:.62,alphaTest:.35,side:T3.DoubleSide,color:new T3.Color(1,.97,.93),emissive:new T3.Color(.1,.1,.1),emissiveMap:t})}
+function eoWpn(id){const k=eoSjMesh(id);if(!k||EO_SJ.m[k].busur)return null;let G=eoSjG[k];if(!G){const H=EO_SJ.m[k],raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,f=(a,q)=>Float32Array.from(a,v=>v/q),g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(f(new Int16Array(raw(H.pos)),32000/H.sc),3));g.setAttribute('normal',new T3.BufferAttribute(f(new Int8Array(raw(H.nor)),127),3));g.setAttribute('uv',new T3.BufferAttribute(f(new Int16Array(raw(H.uv)),32000/H.us),2));g.setIndex(new T3.BufferAttribute(new Uint16Array(raw(H.i)),1));G=eoSjG[k]={g,m:eoSjBahan(k)}}
+ const m=new T3.Mesh(G.g,G.m);m.castShadow=true;m.name='eo-senjata';m.userData={eo:1,s:1,t:k/1e4|0};return m}
+// D: data gerakan (EOG), o.pole: tongkat. Titik (0,0,0) mesh ialah genggaman asal EO.
+function eoPegang(r,M,D,m,o,gq){const by=r.hero.by,s=EO_SJ.S[r.hero.sx==='p'?'F':'M'];r.hand.visible=false;m.visible=gq<.5;
+ if(M.ride>.5){const tk=m.userData.t===44,p=tk?by.Spine2:by.Hips;if(m.parent!==p)p.add(m);m.scale.setScalar(s);if(tk){m.position.set(.03,-.12,-.17);m.rotation.set(0,0,.55)}else{m.position.set(-.2,.06,-.02);m.rotation.set(-2.45,0,.18)}return}
+ if(m.parent!==by.v_r_weapon)by.v_r_weapon.add(m);m.position.set(0,0,0);m.scale.setScalar(s);m.quaternion.copy(D.pedang)}
