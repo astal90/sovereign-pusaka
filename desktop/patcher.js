@@ -9,7 +9,7 @@ const HOST='https://astal90.github.io/sovereign-pusaka/';
 const EXT=new Set(['html','js','json','css','webp','jpg','jpeg','png','woff2','mp3','wav','glb','wasm','bin']);
 function safePath(s) {
   return typeof s==='string' && s.length<=240 &&
-    /^[A-Za-z0-9_./-]+$/.test(s) &&
+    /^[A-Za-z0-9_./+-]+$/.test(s) &&
     s.split('/').every(x=>x && x!=='.' && x!=='..' && !x.startsWith('.')) &&
     EXT.has(s.substring(s.lastIndexOf('.')+1).toLowerCase());
 }
