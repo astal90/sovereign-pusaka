@@ -17,11 +17,11 @@ android {
     compileSdk 35
     buildFeatures { buildConfig true }
     defaultConfig {
-        applicationId 'com.astal90.sovereignpusaka.autopatchpilot'
+        applicationId 'com.astal90.sovereignpusaka'
         minSdk 24
         targetSdk 35
-        versionCode 6
-        versionName '0.6.0-autopatch-pilot'
+        versionCode 1
+        versionName '1.0.0'
     }
     buildTypes {
         debug { minifyEnabled false }
