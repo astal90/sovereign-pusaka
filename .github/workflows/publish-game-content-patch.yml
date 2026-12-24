@@ -30,7 +30,7 @@ jobs:
       - name: Checkout AutoPatch release candidate source
         uses: actions/checkout@v4
         with:
-          ref: feature/autopatch-v1-20261223
+          ref: update/apk-20261224-0124
       - name: Verify version and stage only public game assets
         shell: bash
         env:
@@ -44,6 +44,10 @@ jobs:
           version=os.environ['RELEASE_VERSION']
           if len(version)!=12 or not version.isdecimal() or not version.startswith('20'):
             raise SystemExit('Invalid patch version')
+          from json import loads
+          embedded=loads((root/'version.json').read_text())
+          if int(embedded['v']) != int(version):
+            raise SystemExit('Manifest version must match reviewed APK game version exactly: '+str(embedded['v']))
           dest=root/'_public_game_patch'
           dest.mkdir(exist_ok=True)
           (dest/'.nojekyll').touch()
@@ -78,7 +82,8 @@ jobs:
                   raise SystemExit('Staged release mismatch '+e['p'])
           print('Verified',len(manifest['files']),'patch file hashes')
           PY
-      - uses: actions/configure-pages@v5
+      - name: Configure verified game patch Pages source
+        uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _public_game_patch
