@@ -1,9 +1,9 @@
 {
   "name": "sovereign-pusaka-desktop",
-  "productName": "Sovereign: Pusaka",
+  "productName": "Sovereign Pusaka",
   "version": "1.0.0",
   "private": true,
-  "description": "Sovereign: Pusaka portable desktop game",
+  "description": "Sovereign Pusaka",
   "main": "main.js",
   "author": "AstaL90",
   "scripts": {
@@ -32,7 +32,7 @@
       ],
       "icon": "build/icon.ico",
       "signAndEditExecutable": false,
-      "artifactName": "Sovereign-Pusaka-Portable-V1.exe"
+      "artifactName": "Sovereign Pusaka.exe"
     }
   }
 }
