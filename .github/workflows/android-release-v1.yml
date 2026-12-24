@@ -55,15 +55,15 @@ jobs:
           test -s "$APK"
           test -s "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar"
           mkdir -p release-out
-          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -p -f 4 "$APK" release-out/Sovereign-Pusaka-Release-V1-aligned-UNSIGNED.apk
-          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 release-out/Sovereign-Pusaka-Release-V1-aligned-UNSIGNED.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging release-out/Sovereign-Pusaka-Release-V1-aligned-UNSIGNED.apk | head -7
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging release-out/Sovereign-Pusaka-Release-V1-aligned-UNSIGNED.apk | grep "package: name='com.astal90.sovereignpusaka' versionCode='100' versionName='1.0.0'"
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -p -f 4 "$APK" release-out/Sovereign-Pusaka-Release-V1.1-aligned-UNSIGNED.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 release-out/Sovereign-Pusaka-Release-V1.1-aligned-UNSIGNED.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging release-out/Sovereign-Pusaka-Release-V1.1-aligned-UNSIGNED.apk | head -7
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging release-out/Sovereign-Pusaka-Release-V1.1-aligned-UNSIGNED.apk | grep "package: name='com.astal90.sovereignpusaka' versionCode='101' versionName='1.0.1'"
           cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" release-out/apksigner.jar
           sha256sum release-out/* | tee release-out/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Sovereign-Pusaka-Release-V1-OFFLINE-SIGNING
+          name: Sovereign-Pusaka-Release-V1.1-OFFLINE-SIGNING
           path: release-out/*
           retention-days: 3
           if-no-files-found: error
