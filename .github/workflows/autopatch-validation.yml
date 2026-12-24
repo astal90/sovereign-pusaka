@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/autopatch-v1-20261223
+      - update/apk-20261224-0124
   pull_request:
     branches:
       - integration/semangat-rimba-apk-exe-20261223
