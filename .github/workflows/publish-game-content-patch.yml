@@ -37,11 +37,11 @@ jobs:
       - name: Checkout AutoPatch release candidate source
         uses: actions/checkout@v4
         with:
-          ref: publisher/202612241419
+          ref: publisher/202612241844
       - name: Verify version and stage only public game assets
         shell: bash
         env:
-          RELEASE_VERSION: ${{ github.event_name == 'push' && '202612241419' || inputs.release_version }}
+          RELEASE_VERSION: ${{ github.event_name == 'push' && '202612241844' || inputs.release_version }}
         run: |
           python3 - <<'PY'
           import os
