@@ -20,7 +20,7 @@ public final class PatchManager {
   volatile Map<String,String> activeHashes=new HashMap<>();
   public PatchManager(Context c){ctx=c.getApplicationContext();root=new File(ctx.getFilesDir(),"game-patches");loadActive();}
   static boolean safe(String p){
-    if(p==null||p.length()>240||p.startsWith("/")||p.contains("\\")||p.contains("//")||!p.matches("[A-Za-z0-9_./-]+"))return false;
+    if(p==null||p.length()>240||p.startsWith("/")||p.contains("\\")||p.contains("//")||!p.matches("[A-Za-z0-9_./+-]+"))return false;
     for(String s:p.split("/"))if(s.isEmpty()||s.startsWith(".")||s.equals(".."))return false;
     return true;
   }
