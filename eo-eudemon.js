@@ -17,7 +17,7 @@ const euRak=()=>Object.keys(EOE).map(k=>{const h=euHarga(k);return{k:'t:'+k,n:PE
 // ---------- Ikon: potret dan telur asal klien ----------
 const EU_GBR={};function euGbr(f,ok){let g=EU_GBR[f];if(!g){g=EU_GBR[f]=new Image();g.src='ui/'+f+'.webp'}g.complete&&g.naturalWidth?ok(g):g.addEventListener('load',()=>ok(g),{once:true})}
 function euIkon(c,k){const[t,id,st]=k.split(':');if(t!=='t'&&t!=='p'||!Object.hasOwn(EOE,id))return 0;const i=t==='t'?EOE[id][4]:EOE[id][2][Math.min(3,Math.max(1,+st||1))-1],n=t==='t'?32:96;
- if(i<0){if(t==='t')return 0;const L=euRupa(id,+st),h=EOR[L][0],S=2/Math.max(h,1.2);ikon3d(c,k,()=>{const r=animal(id,+st);aAnimal(r,.4,0);return{r,o:{s:S,y:h*S*.6,d:4.6,yaw:.5},tex:EUM[L]?.t||{}}});return 1}
+ if(i<0){if(t==='t')return euIkon(c,'p:'+id+':1');const L=euRupa(id,+st),h=EOR[L][0],S=2/Math.max(h,1.2);ikon3d(c,k,()=>{const r=animal(id,+st);aAnimal(r,.4,0);return{r,o:{s:S,y:h*S*.6,d:4.6,yaw:.5},tex:EUM[L]?.t||{}}});return 1}
  c.dataset.eu=k;euGbr(t==='t'?'eud-telur':'eud-muka',g=>{if(c.dataset.eu!==k)return;const x=c.getContext('2d'),w=c.width,h=c.height,m=t==='t'?.12*w:0;x.clearRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(g,i%10*n,(i/10|0)*n,n,n,m,m,w-2*m,h-2*m)});return 1}
 // ---------- Bentuk atribut ikut spesies ----------
 // Had kadar tumbuh klien: [HP awal, Min P-Atk, Max P-Atk, Min M-Atk, Max M-Atk, P-Def, M-Def]. Di sini ia hanya memberi BENTUK (fizikal atau sihir, tahan atau tidak), bukan formula asal.
@@ -27,14 +27,15 @@ const euW={};function euBentuk(k){if(euW[k])return euW[k];const c=EOE[k]?.[3];if
 const euU={};function euUtama(k){return euU[k]??=[[0],[1,2],[3],[4,5],[6]].flatMap((l,i)=>EOE[k]?.[6]?.[i]==='1'?l:[])}
 const euJenis=k=>{const w=euBentuk(k),p=w[2],m=w[5];return p>m*1.5?'Physical':m>p*1.5?'Magic':'Physical and magic'};
 // ---------- Model ----------
-const EUM={},EU_TUNGGU=[];
-function eoEudMuat(id,n=0){if(EUM[id]&&!n)return;EUM[id]=1;const s=document.createElement('script');s.src='eud/'+id+'.js';s.onload=()=>s.remove();s.onerror=()=>{s.remove();if(n<4)setTimeout(()=>eoEudMuat(id,n+1),3e3*(n+1))};document.head.append(s)}
+// Kunci angka = Eudemon (eud/), kunci 'm<rupa>' = monster dan tunggangan (mon/)
+const EUM={},EU_TUNGGU=[],euFail=id=>typeof id==='string'&&id[0]==='m'?'mon/'+id.slice(1):'eud/'+id;
+function eoEudMuat(id,n=0){if(EUM[id]&&!n)return;EUM[id]=1;const s=document.createElement('script');s.src=euFail(id)+'.js';s.onload=()=>s.remove();s.onerror=()=>{s.remove();if(n<4)setTimeout(()=>eoEudMuat(id,n+1),3e3*(n+1))};document.head.append(s)}
 function eoEudTiba(id,H){const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,f=(a,q)=>Float32Array.from(a,v=>v*q),g=new T3.BufferGeometry(),set=(n,a,s,z)=>g.setAttribute(n,new T3.BufferAttribute(a,s,z)),n=H.n,j=new Uint8Array(raw(H.j)),w=new Uint8Array(raw(H.w)),J=new Uint8Array(n*4),W=new Uint8Array(n*4);
  for(let i=0;i<n;i++){J[i*4]=j[i*2];J[i*4+1]=j[i*2+1];W[i*4]=w[i*2];W[i*4+1]=w[i*2+1]}
  set('position',f(new Int16Array(raw(H.pos)),H.ps/32000),3);set('normal',f(new Int8Array(raw(H.nor)),1/127),3);set('uv',f(new Uint16Array(raw(H.uv)),(H.us||1)/65535),2);set('skinIndex',J,4);set('skinWeight',W,4,true);g.setIndex(new T3.BufferAttribute(new Uint16Array(raw(H.i)),1));
- const t=new T3.TextureLoader().load('eud/'+id+'.webp',()=>{for(const r of EU_TUNGGU.splice(0))r()});t.flipY=false;t.encoding=T3.sRGBEncoding;t.anisotropy=4;if(H.us)t.wrapS=t.wrapT=T3.RepeatWrapping;
+ const t=new T3.TextureLoader().load(euFail(id)+'.webp',()=>{for(const r of EU_TUNGGU.splice(0))r()});t.flipY=false;t.encoding=T3.sRGBEncoding;t.anisotropy=4;if(H.us)t.wrapS=t.wrapT=T3.RepeatWrapping;
  const c={};for(const k in H.c){const q=H.c[k];c[k]={n:q.n,t:q.t,s:q.s/32000,q:new Int16Array(raw(q.q)),p:new Int16Array(raw(q.p)),z:q.z&&new Uint16Array(raw(q.z))}}
- id=+id;EUM[id]={g,t,c,nb:H.nb,m:new T3.MeshStandardMaterial({map:t,roughness:.8,side:T3.DoubleSide,alphaTest:.5,emissive:new T3.Color(.16,.16,.16),emissiveMap:t})};euRigTunggu.forEach(r=>r.eud===id&&euPasang(r));for(const r of[...euRigTunggu])if(r.mesh)euRigTunggu.delete(r)}
+ if(id[0]!=='m')id=+id;EUM[id]={g,t,c,nb:H.nb,m:new T3.MeshStandardMaterial({map:t,roughness:.8,side:T3.DoubleSide,...(H.al?{alphaTest:.1,transparent:true}:{alphaTest:.5}),emissive:new T3.Color(.16,.16,.16),emissiveMap:t})};euRigTunggu.forEach(r=>r.eud===id&&euPasang(r));for(const r of[...euRigTunggu])if(r.mesh)euRigTunggu.delete(r)}
 const euRigTunggu=new Set();
 function euPasang(r){const G=EUM[r.eud];if(!G?.g||r.mesh)return;const B=Array.from({length:G.nb},()=>new T3.Bone()),q=new T3.SkinnedMesh(G.g,G.m);for(const b of B)q.add(b);q.bind(new T3.Skeleton(B,B.map(()=>new T3.Matrix4())),new T3.Matrix4());q.frustumCulled=false;q.castShadow=true;r.body.add(q);r.mesh=q;r.B=B;r.Q=new Float32Array(G.nb*8);r.Q0=new Float32Array(G.nb*8);r.kl='';euGerak(r,0,'i',0)}
 function euRig(k,s,u){const o=new T3.Group(),body=new T3.Group(),L=euRupa(k,s),r={o,body,eud:L,st:s,pm:k,B:[]},h=Math.min(EOR[L][0],3);o.add(body);if(u&&UNSUR[u]){const c=glowS(UNSUR[u].c,h*1.4,.26);c.position.y=h*.42;c.renderOrder=-1;body.add(c)}

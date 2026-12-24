@@ -24,7 +24,7 @@ function kesanAsal(z,p){const K=p.kesan;if(!K)return null;const G=new T3.Group()
    else{const v=b64(b.v,Int16Array);o.src=new Float32Array(v.length);for(let i=0;i<v.length;i++)o.src[i]=v[i]*b.k;o.v=new Float32Array(b.nv*3);o.a=new Float32Array(b.nv).fill(1);o.s=new Float32Array(b.nv*2);o.uv=b64(b.uv,Float32Array);if(b.st||b.x)o.uv0=o.uv.slice();if(b.m)o.m=b64(b.m,Float32Array);g.setIndex(new T3.BufferAttribute(b64(b.i,Uint16Array),1))}
    for(const[nm,a,w]of[['titik','v',3],['al','a',1],['sudut','s',2],['uv','uv',2]]){const t=new T3.BufferAttribute(o[a],w);t.setUsage(T3.DynamicDrawUsage);g.setAttribute(nm,t)}
    g.setAttribute('kd',q.kd);g.setAttribute('pt',q.pt);g.setAttribute('sz',q.sz);
-   const pejal=b.c==='biasa'&&b.j!=='zarah'&&!b.a&&b.nt>100,M={uniforms:{m:{value:tek(b.t)},had:{value:pejal?.35:.004},s:{value:p.s},sk:{value:b.sk},dl:{value:pokok?1:.04},kanan:{value:CR},jauh:{value:jauh},atasL:{value:CU},mata:{value:CDIR},of:{value:new T3.Vector2(d.off[0],-d.off[1]*.5)}},vertexShader:KV,fragmentShader:KF(b.c),transparent:true,depthWrite:pejal,side:b.j==='zarah'?T3.DoubleSide:T3.FrontSide};
+   const pejal=b.c==='biasa'&&b.j!=='zarah'&&!b.a&&b.nt>100,M={uniforms:{m:{value:tek(b.t)},had:{value:pejal?.35:.004},s:{value:p.s},sk:{value:b.sk},dl:{value:pokok?1:.04},kanan:{value:CR},jauh:{value:jauh},atasL:{value:CU},mata:{value:CDIR},of:{value:new T3.Vector2(d.off[0]+(b.of?.[0]||0),-d.off[1]*.5+(b.of?.[1]||0))}},vertexShader:KV,fragmentShader:KF(b.c),transparent:true,depthWrite:pejal,side:b.j==='zarah'?T3.DoubleSide:T3.FrontSide};
    if(b.c==='biasa')M.blending=T3.NormalBlending;else{M.blending=T3.CustomBlending;M.blendSrc=b.c==='tambah'?T3.SrcAlphaFactor:b.c==='darab'?T3.DstColorFactor:T3.OneFactor;M.blendDst=T3.OneFactor}
    const m=new T3.Mesh(g,new T3.ShaderMaterial(M));m.frustumCulled=false;m.visible=false;m.renderOrder=(k.includes('cloud')?6:k.includes('surf')?0:pokok?1:2)+no*.01;G.add(m);o.mesh=m;o.g=g;return o})};
  const J=[];for(const k in K.jenis){const d=K.jenis[k],I=L[k].sort((a,b)=>a[1]+a[2]-b[1]-b[2]),n=I.length,B=typeof d.b==='string'?K.jenis[d.b].b:d.b,at=w=>{const t=new T3.InstancedBufferAttribute(new Float32Array(n*w),w);t.setUsage(T3.DynamicDrawUsage);return t};
@@ -68,7 +68,26 @@ function tuguHidup(z,p){const[x,y,l,a,w,h]=p.tugu,C=new T3.Vector3(x,0,y).addSca
  const N=26,A=new Float32Array(N*3),B=new Float32Array(N);for(let i=0;i<N;i++){const s=i*2.399,r=1.2+3.4*((i*.618)%1);A.set([x+Math.cos(s)*r,.3,y+Math.sin(s)*r],i*3);B[i]=(i*.381)%1}
  const b=new T3.BufferGeometry();b.setAttribute('position',new T3.BufferAttribute(A,3));b.setAttribute('f',new T3.BufferAttribute(B,1));b.boundingSphere=new T3.Sphere(new T3.Vector3(x,3,y),7);
  const o=new T3.Points(b,new T3.ShaderMaterial({uniforms:{t:uk.t,s:{value:1}},vertexShader:'attribute float f;uniform float t,s;varying float a;void main(){float k=fract(t*.09+f);a=smoothstep(0.,.2,k)*smoothstep(1.,.5,k);vec3 p=position;p.y+=k*7.;p.x+=sin(t*.8+f*30.)*.25;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=s*(.7+.6*fract(f*7.));}',fragmentShader:'varying float a;void main(){float d=length(gl_PointCoord-.5)*2.,g=max(0.,1.-d);gl_FragColor=vec4(vec3(.35,.9,1.)*g*g*a,1.);}',...tambah}));o.renderOrder=3;z.G3.add(o);
- return()=>{uk.t.value=T%600;o.material.uniforms.s.value=RD.domElement.height/(CAM.top-CAM.bottom)*.24}}
+ // kristal terapung: empat di atas mangkuk, sepuluh serpihan mengelilingi kolam. Bentuk dan cahayanya buatan sendiri.
+ const kg=new T3.OctahedronGeometry(1,0),kr=[],kn=p.mangkuk.length,KJ=10,KM=kn+KJ;for(let i=0;i<KM;i++)kr.push((i*.618)%1);
+ const kk=new T3.InstancedMesh(kg,new T3.ShaderMaterial({uniforms:{t:uk.t,e:{value:CDIR}},vertexShader:'varying vec3 n;varying vec3 l;varying float s;uniform float t;void main(){mat4 m=modelMatrix*instanceMatrix;n=normalize(mat3(m)*(normal*vec3(1.,.09,1.)));l=position;s=fract(m[3].x*3.7+m[3].z*1.3);gl_Position=projectionMatrix*viewMatrix*m*vec4(position,1.);}',
+  fragmentShader:'varying vec3 n;varying vec3 l;varying float s;uniform float t;uniform vec3 e;void main(){vec3 N=normalize(n);float d=max(0.,dot(N,normalize(vec3(-.3,.45,1.)))),f=pow(1.-abs(dot(N,e)),2.),g=.5+.5*sin(t*2.+s*6.28),k=smoothstep(.10,.0,abs(l.y-(fract(t*.22+s)*2.6-1.3)));vec3 c=mix(vec3(.05,.22,.62),vec3(.20,.78,1.),d)+vec3(.35,.8,1.)*f*.55+vec3(.1,.45,.6)*(1.-abs(l.y))*(.35+.4*g)+vec3(.7,.95,1.)*k*.55;gl_FragColor=vec4(c,.93);}',transparent:true}),KM);kk.frustumCulled=false;kk.renderOrder=2.5;z.G3.add(kk);
+ // riak bercahaya pada air empat mangkuk
+ const rg=new T3.CircleGeometry(.68,28).rotateX(-Math.PI/2),rm=new T3.ShaderMaterial({uniforms:{t:uk.t},vertexShader:'varying vec2 q;void main(){q=position.xz/.68;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 q;uniform float t;void main(){float r=length(q),w=pow(.5+.5*sin(r*15.-t*3.2),6.)*(1.-r);gl_FragColor=vec4(vec3(.25,.8,.95)*(w*.75+(1.-r)*(1.-r)*(.35+.2*sin(t*2.))),1.);}',...tambah});
+ for(const[a,b]of p.mangkuk){const q=new T3.Mesh(rg,rm);q.position.set(x+a,1.02,y+b).addScaledVector(CDIR,.95);q.renderOrder=2.2;z.G3.add(q)}
+ const kd=new T3.Object3D(),dekat=new T3.Vector3(x,0,y);
+ return()=>{const t=uk.t.value=T%600;o.material.uniforms.s.value=RD.domElement.height/(CAM.top-CAM.bottom)*.24;if(!(kk.visible=dekat.distanceToSquared(look3)<900))return;
+  for(let i=0;i<KM;i++){const f=kr[i]*6.28;if(i<kn){kd.position.set(x+p.mangkuk[i][0],2.3+Math.sin(t*1.3+f)*.12,y+p.mangkuk[i][1]);kd.scale.set(.19,.74,.19);kd.rotation.set(0,t*.7+f,0)}
+   else{const s=(i-kn)/KJ*6.283+t*.10,r=4.75+.5*Math.sin(f*3.),k=.10+.07*kr[i];kd.position.set(x+Math.cos(s)*r,.8+kr[i]*.9+Math.sin(t*1.1+f)*.16,y+Math.sin(s)*r);kd.scale.set(k,k*2.6,k);kd.rotation.set(.35*Math.sin(f),t*.9+f,.45*Math.cos(f))}
+   kd.updateMatrix();kk.setMatrixAt(i,kd.matrix)}kk.instanceMatrix.needsUpdate=true}}
+// Dalam bulatan tugu, kamera mengundur dan naik supaya tugu, kolam dan pemain nampak sekali, di atas bar bawah.
+// TG: atas dan bawah tugu, kiri dan kanan dalam unit skrin dari pusatnya. dekatZ ditambah pada zoom, PAN pada kamera.
+let dekatZ=0;const PAN=new T3.Vector3();
+function kameraTugu(){PAN.set(0,0,0);let zt=0;const g=playing&&PETA[Z3.id]?.tugu;if(g){const p=PETA[Z3.id],r=Math.hypot(P.x-g[0],P.y-g[1]),k=Math.max(0,Math.min(1,(14.5-r)/5)),w=k*k*(3-2*k);
+  if(w>0){const tegak=VW<VH,fz=tegak?.5:.37,A=-g[3]/p.s+.3,B=-(g[3]+g[5])/p.s-.1,kiri=g[2]/p.s-.2,kanan=-kiri+.6,a=VW/VH,dx=P.x-g[0],dy=P.y-g[1],pu=(dx-dy)*SQ,pv=(dx+dy)*CU.x,h0=zoom*fz,
+    h=Math.max(h0,Math.min(tegak?10.4:8.7,Math.max((A-Math.min(B,pv-.2))/1.62,(kanan-kiri)/2/a))),lu=look3.x-g[0],lv=look3.z-g[1],u=(lu-lv)*SQ,v=(lu+lv)*CU.x+look3.y*CU.y,
+    v2=Math.min(A-h,Math.min(B,pv-.2)+.62*h),b=h*a,u2=Math.max(pu-b*.82,Math.min(pu+b*.82,Math.max(kanan-b,Math.min(kiri+b,u))));
+   zt=(h-h0)/fz*w;PAN.addScaledVector(CR,(u2-u)*w).addScaledVector(CU,(v2-v)*w)}}dekatZ=zt}
 // ---------- Zon lukisan asal (Cronus, Market) ----------
 // PETA.<zon>.d3===2: petak dan koordinat ikut sumber (1 unit = 2 petak), gambar dibina oleh bina_lukisan.py.
 // jenis setiap keping: 0 padat, 1 air bergerak di bawahnya, 2 pemandangan jauh di bawahnya, 3 air sahaja.

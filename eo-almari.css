@@ -1,0 +1,24 @@
+/* Wardrobe (0.13): bingkai asal klien 1024x588; pada skrin tegak susunan 600x1060 dengan bingkai yang sama sebagai jalur atas */
+#panel.win.almari{--a:1.7415;--w:min(calc(100vw - 6px),calc((100vh - 6px)*var(--a)),1024px)}
+#panel.win.almari.tegak{--a:.566;--w:min(calc(100vw - 6px),calc((100vh - 6px)*var(--a)),600px)}
+#panel.almari .dlm{color:#efe3c4}
+#panel.almari.tegak .dlm{background-image:none!important;background:#1d1410;border:2px solid #b98a3c;border-radius:10px;box-sizing:border-box}
+.almari .jd{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#ffe08a;letter-spacing:2px}
+.almari .dlm>.xx{background:url(ui/eo-x.webp) center/72% 70% no-repeat}
+.almari .alp{touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 78%,#5d4a3666,#0b080799 72%);border:1px solid #7a5a2c88;border-radius:6px;box-sizing:border-box}
+.win.almari .alb{background:linear-gradient(#6d4a26,#3a2412);border:1px solid #b98a3c;color:#ffe9b8;border-radius:5px;font-size:max(10px,1.25cqw);font-weight:700;line-height:1.05;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win.almari .alb.on{background:linear-gradient(#d29a3c,#8a5418);color:#fff6da}.win.almari .alb:disabled{opacity:.45}
+.win.almari .alk{display:block;background:#2a1b10cc;border:1px solid #7a5a2c;border-radius:5px;overflow:hidden}.win.almari .alk.on{border-color:#ffd76a;box-shadow:0 0 6px #ffc54a99;background:#6a3c14}
+.almari .alk i{position:absolute;left:2%;top:0;width:44%;height:100%;overflow:hidden;background:url(ui/eo-almari-kat.webp) 0 0/408% 1100%}
+.almari .alk span{position:absolute;left:46%;right:1%;top:0;bottom:0;display:flex;align-items:center;font-size:max(8.5px,1.1cqw);font-weight:700;color:#f6e3b0;line-height:1;text-align:left}
+.almari .aln{display:flex;align-items:center;font-size:max(10px,1.3cqw);font-weight:700;color:#ffe08a}
+.win.almari .als{background:#17100bd9;border:1px solid #6a4e28;border-radius:5px;color:#f1e4c4;overflow:hidden}.win.almari .als canvas{position:absolute;left:50%;top:4%;height:64%;aspect-ratio:1;transform:translateX(-50%)}
+.almari .als span{position:absolute;left:2px;right:2px;bottom:1px;height:30%;font-size:max(8px,1.05cqw);line-height:1.05;overflow:hidden;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.win.almari .als.on{border-color:#ffd76a;box-shadow:inset 0 0 0 1px #ffd76a}.win.almari .als.blm canvas{opacity:.75}.win.almari .als.tm canvas{opacity:.45;filter:grayscale(.6)}.win.almari .als.tm span{color:#b3a68a}
+.almari .als i{position:absolute;right:3px;top:0;color:#7dff8a;font-style:normal;font-weight:800;font-size:15px}
+.almari .alx{display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;color:#d8c69c}
+.almari .alg{display:grid;place-items:center;font-size:max(10px,1.2cqw)}
+.almari .ali{background:#17100bd9;border:1px solid #6a4e28;border-radius:6px;box-sizing:border-box;padding:6px 10px;overflow:auto;font-size:max(11px,1.3cqw);line-height:1.25}.almari .ali b{color:#ffe08a;margin-right:8px}.almari .ali small{display:block;font-size:max(10px,1.15cqw);color:#dccfae}
+.almari .ali .act{position:absolute;right:10px;top:8px;display:flex;gap:6px}.almari .ali .act .alb{min-height:30px;padding:0 14px}.almari .ali .alw{color:#ffd76a;font-weight:700;margin-top:3px}
+.almari.tegak .alb,.almari.tegak .aln{font-size:max(9.5px,2.3cqw)!important}.almari.tegak .alk span,.almari.tegak .als span{font-size:max(8.5px,2cqw)}.almari.tegak .ali,.almari.tegak .ali small{font-size:max(10px,2.3cqw)}
+.mkp{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.mkp .eb{flex:1 1 70px;min-height:30px}

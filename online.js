@@ -8,9 +8,11 @@
 
   const MAXW = 3, PVPK = 0.5;
   const sb = window.supabase.createClient(CFG.url, CFG.key, {
+    global: { headers: KAWAL.header },
     auth: { persistSession: true, storageKey: 'rimba-auth' },
     realtime: { params: { eventsPerSecond: 10 } }
   });
+  KAWAL.pasang(sb); // versi minimum dan maintenance: kawalan.js
   const ONL = window.ONL = { sb, w: null, ch: null, zone: null, rem: new Map(), pvp: false, mode: '' };
   const now = () => performance.now() / 1000;
   const mk = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.append(e); return e; };
@@ -295,7 +297,7 @@
       for (let i = 0; i + 1 < (p.p || []).length; i += 2) pts.push({ x: p.p[i], y: p.p[i + 1] });
       if (Math.hypot(p.x - P.x, p.y - P.y) > 3 || !pts.length) { if (!pts.length && Math.hypot(p.x - P.x, p.y - P.y) < 3) pts.push({ x: p.x, y: p.y }); else { P.x = p.x; P.y = p.y; } }
       P.path = pts; P.jmp = null;
-      P.ride = MT[p.r] ? 1 : 0; if (P.ride) P.mount = p.r;
+      P.ride = Object.hasOwn(MT, p.r) ? 1 : 0; if (P.ride) P.mount = p.r;
       if (p.d && !P.dead) { P.dead = 1; P.deadT = 0; } else if (!p.d && P.dead) { P.dead = 0; deadUI && deadUI(0); }
       if (p.lv) { P.lv = p.lv; P.xp = p.xp; P.gold = p.gold; P.hp = p.hp; P.mp = p.mp; }
     } else if (p.ev === 'a') { P.an = 1; P.aim = { x: p.x, y: p.y }; pukulJauh(P, p); }
@@ -337,6 +339,7 @@
 
   // ---------- Rangkaian ----------
   const S = { dest: '', last: 0, mv: 0, ride: '', dead: 0, hp: 100, lastA: 0, want: 0, meta: '', metaT: 0 };
+  ONL.hantar = (ev, p) => send(ev, p);
   function send(ev, payload) {
     if (!ONL.aktif) return;
     if (ONL.ch && ONL.joined) ONL.ch.send({ type: 'broadcast', event: ev, payload });
@@ -349,7 +352,7 @@
       // Kunci lama (pt, mg, kp) dihantar kosong supaya versi lama yang masih terbuka tak cuba melukis model yang ia tak kenal.
       pt: [], mg: '', kp: '',
       pr: pets.filter(q => P.merge?.d !== q.d).map(q => [q.d.k, stage(q.d), q.d.u, namaPet(q.d), bintang(q.d)]),
-      gb: P.merge ? P.merge.d.u : '', pk: KUTIP[P.kutip] && !P.dead ? P.kutip : ''
+      gb: P.merge ? P.merge.d.u : '', pk: ''
     };
   }
 
@@ -366,13 +369,14 @@
         const m = st[k][st[k].length - 1]; if (!m) continue;
         ada.add(k); let q = ONL.rem.get(k);
         if (!q) { q = { rp: k, k: 'pemain', x: m.x || 23.5, y: m.y || 24.5, path: [], spd: 3.5, h: 100, hp: 100, max: 100, an: 0, t: Math.random() * 9, ride: '', dead: 0 }; ONL.rem.set(k, q); }
-        q.n = m.n; q.lv = m.lv; q.c = m.c; q.o = m.o; q.pv = m.pv; q.pt = (m.pr || []).filter(v => PET[v[0]]); q.mg = m.gb || ''; q.kp = m.pk || '';
+        q.n = m.n; q.lv = m.lv; q.c = m.c; q.o = m.o; q.pv = m.pv; q.pt = (m.pr || []).filter(v => PET[v[0]]); q.mg = m.gb || ''; q.kp = '';
       }
       for (const [k, q] of ONL.rem) if (!ada.has(k)) { buang(q); ONL.rem.delete(k); }
       bilangan();
     });
     ch.on('presence', { event: 'join' }, ({ key }) => { if (key !== ONL.w.id) { S.want = now() + 0.6; setTimeout(() => { for (const d of drops) if (d.own === ONL.w.id && !d.off) send('d', dropMsg(d)); }, 900); } });
     ch.on('broadcast', { event: 'g' }, ({ payload: p }) => terimaGerak(p));
+    ch.on('broadcast', { event: 'mh' }, ({ payload: p }) => { if (id === 'cronus') monKhabar(p); });
     ch.on('broadcast', { event: 'd' }, ({ payload: p }) => terimaDrop(p));
     ch.on('broadcast', { event: 'ambil' }, ({ payload: p }) => { for (const d of drops) if (d.id === p.id) { d.off = 1; if (P.loot === d) { P.loot = null; toast(p.n + ' already picked up that item'); } } });
     ch.on('broadcast', { event: 'a' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) pukulJauh(q, p); });
@@ -539,11 +543,6 @@
       const r = rig('j' + k + st + u, f, () => animal(k, st, u));
       place(r, f.x, f.y, 0, 0, dt); r.o.scale.setScalar(skalaPet(r)); aAnimal(r, f.t, f.mv, 0);
     });
-    if (q.kp && KUTIP[q.kp] && q.r && q.r.o.visible && !q.dead) {
-      const f = q.kpf && q.kpf.k === q.kp ? q.kpf : (q.kpf = { k: q.kp, x: q.x + .6, y: q.y + .6, t: 0, mv: 0 });
-      ikut(f, q, .8, -.7, dt);
-      const r = rig('j' + q.kp, f, () => animal(q.kp)); place(r, f.x, f.y, 0, 0, dt); r.o.scale.setScalar(skalaPet(r)); aAnimal(r, f.t, f.mv);
-    }
   }
   function ikut(f, q, ox, oy, dt) {
     f.t += dt; f.mv = 0;
@@ -556,7 +555,7 @@
     if (!q.o) return;
     const near = Math.abs(q.x - P.x) + Math.abs(q.y - P.y) < 27;
     const key = JSON.stringify(q.o);
-    if (!q.r || q.key !== key) {
+    if (!q.r || q.key !== key || eoRupaTiba(q.r)) {
       if (q.r) SC.remove(q.r.o);
       q.r = human(q.o); q.key = key; q.r.px = q.x; q.r.py = q.y; q.r.yaw = 0.785; SC.add(q.r.o);
     }
@@ -564,12 +563,12 @@
     if (q.m) q.m.o.visible = near && !!q.ride;
     if (!near) return;
     const face = q.an > 0 && q.aim ? q.aim : 0, J = q.jmp, up = J ? Math.sin(Math.PI * Math.min(1, J.t / J.l)) * J.h / 52 : 0;
-    if (q.ride && MT[q.ride]) {
+    if (q.ride && Object.hasOwn(MT, q.ride)) {
       if (!q.m || q.mk !== q.ride) { if (q.m) SC.remove(q.m.o); q.m = animal(q.ride, 1); q.mk = q.ride; q.m.px = q.x; q.m.py = q.y; q.m.yaw = 0.785; SC.add(q.m.o); }
       RIDE_LEG = [.46, -.78, .3, .1];
-      const mt = MT[q.ride], m = q.m; m.o.visible = true; m.o.scale.setScalar(1.12 * BW);
+      const mt = MT[q.ride], m = q.m; m.o.visible = true; m.o.scale.setScalar(TG * BW / 1.8);
       place(m, q.x, q.y, 0, 0, dt, 10); aAnimal(m, q.t, q.mv);
-      place(r, q.x, q.y, (mt[4] / 100 + (m.fly ? (m.body.position.y - m.y0) : 0)) * BW, 0, dt, 10); r.yaw = m.yaw; r.o.rotation.y = m.yaw;
+      place(r, q.x, q.y, (mt[4] / 100 + (m.fly ? (m.body.position.y - m.y0) : 0)) * BW, 0, dt, 10); r.yaw = m.yaw; r.o.rotation.y = m.yaw; tungAnjak(r, m, q.ride);
     } else {
       if (q.m) q.m.o.visible = false;
       place(r, q.x, q.y, up, face, dt, 18);
@@ -659,7 +658,7 @@
     if (ONL.w && !ONL.aktif) return 0;
     const t0 = aim || P.target, ok = _skill(i, aim);
     if (!ok || !ONL.w) return ok;
-    { const a = P.aim || t0 || P; S.sk = true; send('sk', { i: ONL.w.id, s: i, c: P.cls, tx: +a.x.toFixed(2), ty: +a.y.toFixed(2), m: +skm(i).toFixed(2) }); }
+    { const a = P.aim || t0 || P; S.sk = true; send('sk', { i: ONL.w.id, s: i, c: P.cls, tx: +a.x.toFixed(2), ty: +a.y.toFixed(2), m: 1 }); }
     // Pemain lain dalam kawasan atau yang disasar menerima jumlah kuasa skill sekali; pihak penerima dan PVPK mengehadkannya.
     const s = CLS[P.cls].sk[i], o = s[5], j = s[4], q = t0 && t0.rp ? t0 : null, a0 = q || t0 || P;
     if (!o.pc && !o.fl) return ok;

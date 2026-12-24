@@ -8,7 +8,7 @@ const EN={
  armor:{baju:['Woven Armor','Scale Armor','Root Armor'],azimat:['Dew Locket','Ember Locket','Moon Locket']},
  skill:{pendekar:['Wind Slash','Earth Stomp','War Cry','Kris Storm'],pawang:['Ember Orb','Dew Drop','Root Grip','Star Rain'],rimbawan:['Twin Arrows','Thorn Trap','Wind Step','Arrow Rain']},
  zon:{cronus:'Cronus',market:'Market',kota:'Pusaka City',rimba:'Misty Jungle',gurun:'Ember Desert',paya:'Dark Swamp',ais:'Ice Land',api:'Volcano'},
- benda:{akar:['Root Wood','Magic material for eudemon composing at Granny Kebayan'],pot:['Red Potion','Restores 40% HP and MP'],restu:['Blessing','Revive on the spot where you fell']},
+
  pet:Object.fromEntries(Object.keys(EOE).map(k=>[k,EOE[k][0]]))};
 const enPet=q=>q.n||EN.pet[q.k]||PET[q.k].n,enTelur=e=>(EN.pet[e.k]||PET[e.k].n)+' Egg',enItem=i=>(i.slot==='senjata'?'Weapon':EN.armor[i.slot][Math.min(2,i.lv/6|0)])+' ('+EN.rar[i.r]+')'+(i.p?' +'+i.p:''),
  enStat=i=>({senjata:'Attack +',baju:'Defense +',azimat:'HP +'})[i.slot]+itemVal(i),enNo=v=>Math.floor(v).toLocaleString('en-US'),tiadaEO=()=>toast('Not available in this game yet');
@@ -34,7 +34,7 @@ function begUI(){open='bag';const{btn,teks,tb,img,kad,kanvas,gbr}=eoWin('eobeg',
  const tambah=(i,tanda,aksi)=>{const e=P.eq[i.slot],df=itemVal(i)-(e&&!tanda?itemVal(e):0);brg.push({k:kunciItem(i),nama:enItem(i),w:RAR[i.r][1],e:tanda,n:i.p?'+'+i.p:'',b:[EN.slot[i.slot]+(tanda?', '+tanda.toLowerCase():''),enStat(i)+(!tanda&&e&&df>0?' (better by +'+df+')':''),''],a:aksi})};
  for(const t in SLOT)if(P.eq[t]&&!CUS.on)tambah(P.eq[t],'Equipped',[]);
  if(P.eq2)tambah(P.eq2,'Second weapon',[['Switch weapon',()=>{swap();lagi()}]]);
- for(const[id,k]of BENDA){const v=P.it[id]||0;if(v>0)(id==='akar'?mat:brg).push({k,nama:EN.benda[id][0],n:v,b:[EN.benda[id][1],'Quantity: '+v],a:id==='pot'?[['Use',()=>{potion();lagi()}]]:[]})}
+
  const murah=P.bag.filter(i=>i.r<2);eoBeg(brg,mat,lagi);
  for(const i of P.bag)tambah(i,'',[['Equip',()=>{const e=P.eq[i.slot];buang(i);if(e)P.bag.push(e);P.eq[i.slot]=i;lagi()}],...(i.slot==='senjata'?[['Set as second',()=>{buang(i);if(P.eq2)P.bag.push(P.eq2);P.eq2=i;lagi()},0,1]]:[]),['Sell for '+enNo(itemVal(i)*3)+' gold',()=>{buang(i);P.gold+=itemVal(i)*3;lagi()},0,1],...(i.r<2&&murah.length>1?[['Sell all Common and Fine ('+murah.length+')',()=>{for(const m of murah)P.gold+=itemVal(m)*3;P.bag=P.bag.filter(m=>m.r>1);lagi()},0,1]]:[])]);
  const tab=[['Item '+(P.bag.length+eo().bag.length)+'/'+EO_CFG.beg,brg],['Quest',[]],['MAT '+mat.reduce((a,v)=>a+(+v.n||0),0),mat],['D.Fire',[]],['Curio',[]]],isi=bgT===1?[]:tab[bgT][1],ms=Math.max(1,Math.ceil(isi.length/40));bgH=Math.min(bgH,ms-1);

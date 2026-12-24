@@ -4,10 +4,9 @@
 const PET={};
 const STAGE=['Small','Adult','Legendary'],EVOLVE=[20,40];            // level untuk evolve ke Adult dan ke Legendary
 let TETAS=5*60e3;const TETAS_MAX=6,TELUR_MAX=24,PET_MAX=16,BINTANG=5;let BINTANG_KUASA=.12; // masa tetas (ms) dan had
-let KOMPOS_LV=20,KOMPOS_TAMBAH=1,KOMPOS_AKAR=1.2,AKAR_HARGA=500;   // kompos: level minimum kedua-dua pet, bintang yang ditambah biasa dan dengan Akar Kayu
-const AKAR_JATUH=[.03,.15,1];                                        // peluang monster menjatuhkan Akar Kayu: biasa, Ketua, Raja Akar
+let KOMPOS_LV=20,KOMPOS_TAMBAH=1;   // kompos: level minimum kedua-dua pet dan bintang yang ditambah
 const NAMA_PET=12;                                                   // panjang nama pet
-const PET_KELUAR=2;let ROH_HARGA=5000;                                   // had panggil biasa; Azimat Tiga Roh menambahnya kepada 3
+const PET_KELUAR=2;                                                  // had panggil biasa; menjadi 3 pada level pet.slot3Lv
 const UNSUR={api:{n:'Fire',c:'#ff6a3a'},air:{n:'Water',c:'#4aa8ff'},angin:{n:'Wind',c:'#4fe0b8'},tanah:{n:'Earth',c:'#d09a5a'},petir:{n:'Thunder',c:'#b884ff'}};
 let PETIR=.05,UNSUR_KUAT=1.15;                                     // peluang unsur Petir; kuasa tambahan di map yang sepadan
 const MAP_UNSUR={cronus:'angin',market:'tanah',kota:'angin',rimba:'angin',gurun:'tanah',paya:'air',ais:'air',api:'api'};
@@ -22,7 +21,7 @@ const bolehKompos=(a,b)=>a!==b&&a.k===b.k&&a.lv>=KOMPOS_LV&&b.lv>=KOMPOS_LV&&(a.
 const namaPet=q=>q.n||PET[q.k].n;
 // Bintang boleh ada pecahan (Akar Kayu menambah lebih daripada satu); nama hanya menunjukkan bintang penuh
 let petBintang=q=>q.s||0,bintang=q=>Math.floor((q.s||0)+1e-6),tandaBintang=q=>bintang(q)?' ★'+bintang(q):'',perpuluhan=v=>String(Math.round(v*10)/10);
-const hadPet=()=>P.slot3?3:PET_KELUAR;
+const hadPet=()=>P.slot3||P.lv>=bal('pet.slot3Lv')?3:PET_KELUAR;
 const unsurRawak=()=>Math.random()<PETIR?'petir':['api','air','angin','tanah'][Math.random()*4|0];
 const idBaru=()=>Date.now()+Math.random();
 // ID kekal setiap pet: 'P-' dan 12 aksara rawak (60 bit), jadi tak berulang antara pemain. Tak berubah selepas evolve, tukar nama atau tukar peranti.
@@ -30,8 +29,8 @@ const idPet=()=>'P-'+[...crypto.getRandomValues(new Uint8Array(12))].map(v=>'012
 function idLama(){const ada=new Set();for(const q of P.pets){if(typeof q.id==='string'&&/^P-/.test(q.id)&&!ada.has(q.id)){ada.add(q.id);continue}const l=q.id;q.id=idPet();ada.add(q.id);const i=P.on.indexOf(l);if(i>=0)P.on[i]=q.id}}
 const bersihNama=v=>String(v??'').replace(/[^\p{L}\p{N} _'.-]/gu,'').replace(/\s+/g,' ').trim().slice(0,NAMA_PET);
 // Tinggi pet berbanding tinggi watak (TG*BW), jadi pet ikut membesar bila watak dibesarkan. Rakun lebih kecil di PC sahaja.
-const NISBAH={},RAKUN_PC=.7,layarPC=()=>innerWidth>760&&innerHeight>520;
-let skalaPet=r=>r.pm==='rakun'?layarPC()?RAKUN_PC:1:NISBAH[r.pm]?NISBAH[r.pm]*TG*BW/PMODEL[r.pm].s:1;
+const NISBAH={},layarPC=()=>innerWidth>760&&innerHeight>520;
+let skalaPet=r=>NISBAH[r.pm]?NISBAH[r.pm]*TG*BW/PMODEL[r.pm].s:1;
 let tinggiPet=(k,st)=>NISBAH[k+st]?NISBAH[k+st]*TG*BW+(st===3?.12:0):PMODEL[k+st]?.s||1;
 // Nama dan bintang di atas kepala pet yang dipanggil
 function tagPet(x,y,k,st,u,n,s){const a=pr(x,floorY(x,y)+tinggiPet(k,st)+.12,y);if(a[2]&&a[0]>-80&&a[0]<VW+80)tag(a[0],a[1],n+(s?' ★'+s:''),UNSUR[u]?.c||'#fff4e0',layarPC()?13:11)}
@@ -40,8 +39,7 @@ function labelPet(){for(const q of pets)if(P.merge?.d!==q.d)tagPet(q.x,q.y,q.d.k
 // b: tulang [induk,x,y,z] (kedudukan mutlak, tinggi model = 1). w: berat setiap tulang bagi satu titik. s: tinggi dalam dunia. ik: kamera ikon.
 const _ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const PMODEL={
- rakun:{v:()=>typeof PET_RAKUN!=='undefined'&&PET_RAKUN,s:.66,ik:{y:.33,d:3,yaw:.85,ex:.8},b:[[-1,0,0,0],[0,0,.45,.15],[1,0,.62,.42],[1,0,.36,-.24],[1,.13,.33,.42],[1,-.13,.33,.42],[1,.13,.33,-.1],[1,-.13,.33,-.1]],
-  w:(x,y,z)=>{const tl=(1-_ss(-.3,-.2,z))*(z<-.3?1:1-_ss(.38,.44,y)),lg=(1-_ss(.2,.34,y))*(1-tl),hd=_ss(.32,.46,z)*_ss(.5,.62,y),k=_ss(-.03,.03,x),f=z>.17?4:6;return[[3,tl],[f,lg*k],[f+1,lg*(1-k)],[2,hd],[1,Math.max(0,1-tl-lg-hd)]]}}};
+};
 const _pg={};
 function petModel(k){if(_pg[k]!==undefined)return _pg[k];const M=PMODEL[k],H=M&&M.v();if(!H)return _pg[k]=null;
  const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,f=(a,q)=>Float32Array.from(a,v=>v/q),g=new T3.BufferGeometry(),set=(n,a,s)=>g.setAttribute(n,new T3.BufferAttribute(a,s));
@@ -57,10 +55,9 @@ function petRig(k,u){const G=petModel(k);if(!G)return null;const M=PMODEL[k],o=n
  const q=new T3.SkinnedMesh(G.g,G.m);q.add(B[0]);q.bind(new T3.Skeleton(B));q.frustumCulled=false;q.castShadow=true;q.scale.setScalar(M.s);body.add(q);
  if(u&&UNSUR[u]){const c=glowS(UNSUR[u].c,M.s*1.5,.3);c.position.y=M.s*.42;c.renderOrder=-1;body.add(c)}   // cahaya unsur di belakang badan
  return{o,body,pm:k,B,tex:G.t}}
-// k: nama spesies, 'telur', 'rakun' atau 'harimau'; s: peringkat pet; u: unsur
-function animal(k,s=1,u){const r=k==='harimau'?tigerRig():petRig(PMODEL[k]?k:k+s,u);if(r)return r;const o=new T3.Group(),body=new T3.Group();o.add(body);return{o,body,B:[]}}
-function aAnimal(r,t,mov,atk=0){if(r.tiger)return tigerAnim(r,t,mov,atk);const B=r.B,b=r.body,S=Math.sin,w=mov?1:0,br=S(t*2);
- if(r.pm==='rakun'){const f=t*13,a=w*S(f)*.6;b.position.y=w*Math.abs(Math.cos(f))*.03;B[1].rotation.set(w*S(f*2)*.03+atk*.2,0,0);B[2].rotation.set(w*S(f*2)*.05+S(t*1.6)*.05,w?0:S(t*.7)*.4,S(t*1.1)*.04);B[3].rotation.set(-w*.15+S(t*2)*.05,S(t*(mov?6:2.4))*.35,0);B[4].rotation.x=a;B[5].rotation.x=-a;B[6].rotation.x=-a;B[7].rotation.x=a}}
+// k: id spesies; s: peringkat pet; u: unsur
+function animal(k,s=1,u){const r=petRig(PMODEL[k]?k:k+s,u);if(r)return r;const o=new T3.Group(),body=new T3.Group();o.add(body);return{o,body,B:[]}}
+let aAnimal=()=>{}; // eo-eudemon.js
 // ---------- Tetasan (ikut jam sebenar, jadi terus berjalan walaupun game ditutup) ----------
 function mulaTetas(e){if(P.tetas.length>=TETAS_MAX){toast('All hatching slots are in use');return}P.telur.splice(P.telur.indexOf(e),1);P.tetas.push({...e,siap:Date.now()+TETAS});beep(420,.3,'sine',.06,840);save()}
 function semakTetas(){if(!P.tetas.length||window.ONL?.w&&!ONL.aktif)return;let jadi=0;for(const e of[...P.tetas])if(Date.now()>=e.siap&&P.pets.length<PET_MAX){P.tetas.splice(P.tetas.indexOf(e),1);const q={id:idPet(),k:e.k,u:unsurRawak(),lv:1,xp:0,s:0,ev:0};petLahir(q);P.pets.push(q);jadi=q;quest('hatch',q.k)}
@@ -70,43 +67,17 @@ const bakiTetas=e=>{const s=Math.max(0,Math.ceil((e.siap-Date.now())/1000));retu
 function evolve(q){if(!bolehEvolve(q))return 0;q.ev=(q.ev||0)+1;const p=pets.find(p=>p.d===q)||P;burst(p.x,p.y,UNSUR[q.u].c,50,50);fx.push({ring:1,x:p.x,y:p.y,r:3,c:UNSUR[q.u].c,t:0,l:.9});beep(330,.8,'sine',.1,1400);quest('evolve',q.k);return 1}
 function evolveSatu(q){if(evolve(q)){toast(namaPet(q)+' evolved to '+STAGE[q.ev]+'!');save();petbar();petUI()}}
 function evolveSemua(){let n=0;for(const q of P.pets)while(evolve(q))n++;toast(n?n+' evolution(s) completed!':'No eudemon can evolve yet. Adult needs level '+EVOLVE[0]+', Legendary needs level '+EVOLVE[1]+'.');if(n){save();petbar();petUI()}}
-// q pet utama, o pet kedua (akan hilang), akar: guna satu Akar Kayu
-const tambahKompos=(q,akar)=>Math.min(BINTANG,Math.round((q.s+(akar?KOMPOS_AKAR:KOMPOS_TAMBAH))*10)/10);
-function kompos(q,o,akar){if(!P.pets.includes(q)||!P.pets.includes(o)||q.s>=BINTANG||!bolehKompos(q,o)||P.on.includes(o.id)||akar&&!(P.it.akar>0))return 0;q.s=tambahKompos(q,akar);if(akar)P.it.akar--;P.pets.splice(P.pets.indexOf(o),1);burst(P.x,P.y,UNSUR[q.u].c,40,50);beep(400,.6,'sine',.08,1400);toast(namaPet(q)+' is now ★'+perpuluhan(q.s)+'!');save();petbar();return 1}
+// Compose: eo-kompos.js
 // ---------- Simpanan lama ----------
 // Pet dan tunggangan asal sudah dibuang. Harganya dipulangkan sebagai emas sekali sahaja; senarai asal disimpan dalam petsLama dan mountsLama.
 const MOUNT_LAMA={seladang:250,rusa:1300,kuau:4200,pari:0},PET_LAMA=150,TALI_LAMA=60;
 function buangPetAsal(){euTukarLama();let e=0;const l=P.pets.filter(q=>!PET[q.k]),m=P.mounts.filter(k=>!MT[k]);if(l.length){P.petsLama=[...(P.petsLama||[]),...l];P.pets=P.pets.filter(q=>PET[q.k]);e+=l.length*PET_LAMA}
  if(m.length){P.mountsLama=[...(P.mountsLama||[]),...m];P.mounts=P.mounts.filter(k=>MT[k]);e+=m.reduce((a,k)=>a+(MOUNT_LAMA[k]||0),0)}if(!MT[P.mount])P.mount=P.mounts[0]||null;
- if(P.it.net){e+=P.it.net*TALI_LAMA;P.it.net=0}P.on=P.on.filter(i=>P.pets.some(q=>q.id===i));if(P.kutip&&!KUTIP[P.kutip])P.kutip='rakun';P.gold+=e;return e}
+ if(P.it.net){e+=P.it.net*TALI_LAMA;P.it.net=0}P.on=P.on.filter(i=>P.pets.some(q=>q.id===i));P.gold+=e;return e}
 // ---------- Bingkai kompos di Nenek Kebayan (ui/kompos.webp, 1122 x 1402) ----------
-let kpA=null,kpB=null,kpAkar=0,kpSusun=0;
-function pergiNenek(){const n=Z[UTAMA].npcs.find(n=>n[0]==='nenek');goal={z:UTAMA,x:n[2]+.5,y:n[3]+1.7,npc:'nenek'};setAuto(0);P.target=null;if(P.mounts.length)P.ride=1;travel()}
-function komposUI(baru){open='kompos';if(baru){kpA=kpB=null;kpAkar=P.it.akar>0?1:0}
- const pn=$('panel'),ada=pn.classList.contains('kompos'),lama=ada?pn.scrollTop:0,{d,di,btn,teks}=tetingkap('kompos','kompos',1122,1402);pn.scrollTop=lama;
- const cari=i=>P.pets.find(q=>q.id===i),A=cari(kpA);if(!A)kpA=kpB=null;let B=cari(kpB);if(B&&(!bolehKompos(A,B)||P.on.includes(B.id))){B=null;kpB=null}if(!(P.it.akar>0))kpAkar=0;
- const urut=(a,b)=>(kpSusun?b.lv-a.lv:a.lv-b.lv)||a.s-b.s,calon=P.pets.filter(q=>A?bolehKompos(A,q)&&!P.on.includes(q.id):q.lv>=KOMPOS_LV&&q.s<BINTANG).sort(urut),gambar=(c,q)=>ikonKe(c,'p:'+q.k+':'+stage(q));
- btn(994,118,82,82,'Close',shut);
- for(const[x,y,w,h,n]of[[90,262,480,68,'Main Attribute'],[581,262,457,68,'Sub-Attribute'],[96,343,231,56,'Initial'],[339,343,221,56,'Luck'],[572,343,242,56,'Compose Luck'],[825,343,212,56,'1D']])btn(x,y,w,h,n,belum);
- // kiri: pet utama
- if(A){const b=btn(96,440,390,405,'Change the main eudemon',()=>{kpA=kpB=null;komposUI()},'sl utm'),c=uiEl('canvas','',b);c.width=c.height=256;gambar(c,A);teks(110,462,362,44,namaPet(A),'knm').style.color=UNSUR[A.u].c;teks(110,782,362,44,'★'+perpuluhan(A.s)+'  (Lv.'+A.lv+')','knm')}
- else teks(120,560,342,160,'Choose the main eudemon below','kpt');
- // kanan: syarat pet kedua
- const L=(y,s,ok)=>{const e=teks(560,y,450,48,s,'ksy');if(ok!==undefined)e.classList.add(ok?'ok':'tk')};
- teks(560,478,450,64,'Second eudemon','kpt');L(558,'Kind: '+(A?PET[A.k].n:'same as the main eudemon'),B?1:undefined);L(608,'Level: '+KOMPOS_LV+' or higher',B?1:undefined);L(658,'Element: '+(A?A.u==='petir'?'any':UNSUR[A.u].n+(' or Thunder'):'same, or Thunder'),B?1:undefined);
- L(724,A?'★'+perpuluhan(A.s)+'  →  ★'+perpuluhan(tambahKompos(A,kpAkar)):'');
- const sb=btn(860,808,180,46,'Sort by level',()=>{kpSusun=kpSusun?0:1;komposUI()},'ksn');sb.setAttribute('aria-pressed',!!kpSusun);uiEl('i','',sb,kpSusun?'✓':'');uiEl('span','',sb,'High Lv');
- // jalur tengah: pet kedua dan bahan ajaib
- teks(98,884,660,74,B?'Use: '+namaPet(B)+' '+UNSUR[B.u].n+tandaBintang(B)+' (Lv.'+B.lv+')':'Use: ','kgn');
- const akar=()=>{if(!(P.it.akar>0)){toast('No Root Wood left. Buy it from Mother Suri or defeat monsters.');return}kpAkar=kpAkar?0:1;komposUI()},ab=btn(785,886,72,72,'Use Root Wood',akar,'sl akr'+(kpAkar?' on':'')),ac=uiEl('canvas','',ab);ac.width=ac.height=128;ikonKe(ac,'akar');ab.setAttribute('aria-pressed',!!kpAkar);uiEl('span','n',ab,P.it.akar||0);
- const at=btn(867,900,184,46,'Root Wood',akar,'kak'+(kpAkar?' on':''));at.textContent=kpAkar?'Root Wood ✓':'Root Wood';
- // bawah: senarai pilihan
- const l=di(uiEl('div','klt',d),84,990,960,238);
- for(const q of calon){const b=uiEl('button','kpp'+(q.id===kpB?' on':''),l);b.title=namaPet(q)+' '+UNSUR[q.u].n+' level '+q.lv;b.onclick=()=>{const t=l.scrollTop;if(A)kpB=q.id===kpB?null:q.id;else kpA=q.id;komposUI();if(A)pn.querySelector('.klt').scrollTop=t};const c=uiEl('canvas','',b);c.width=c.height=112;gambar(c,q);uiEl('b','',b,namaPet(q)).style.color=UNSUR[q.u].c;uiEl('small','',b,UNSUR[q.u].n+' Lv'+q.lv+tandaBintang(q))}
- if(!calon.length)uiEl('p','',l,A?'No second eudemon meets the requirements. Rest a summoned eudemon before using it.':'The main eudemon must be level '+KOMPOS_LV+' or higher and below ★'+BINTANG+'.');
- btn(410,1258,302,80,'Compose',()=>{if(!A||!B){toast(A?'Choose the second eudemon first':'Choose the main eudemon first');return}
-  butir('p:'+B.k+':'+stage(B),'Compose now?',UNSUR[A.u].c,[namaPet(B)+' '+UNSUR[B.u].n+' (Lv.'+B.lv+(B.s?', ★'+perpuluhan(B.s):'')+') will be gone for good.',namaPet(A)+' becomes ★'+perpuluhan(tambahKompos(A,kpAkar))+(kpAkar?', and one Root Wood is used.':'.')],[['Yes, compose',()=>{if(kompos(A,B,kpAkar)){kpB=null;if(A.s>=BINTANG)kpA=null}komposUI()}]]);
-  const b=$('butir'),v=Math.min(pn.clientHeight||1e4,innerHeight);b.style.inset='0 0 auto';b.style.top=Math.max(4,pn.scrollTop+(v-b.offsetHeight)/2)+'px'})}
+let kpA=null,kpB=null,kpSusun=0;
+function pergiNenek(){const n=Z[UTAMA].npcs.find(n=>n[0]==='nenek');goal={z:UTAMA,x:n[2]+.5,y:n[3]+1.7,npc:'nenek'};setAuto(0);P.target=null;if(P.mount)P.ride=1;travel()}
+let komposUI=()=>{}; // eo-kompos.js
 // Dipanggil oleh hud(): kemas kini kiraan detik pada bingkai yang sedang dibuka
 function petDetik(){semakTetas();if(open==='pet'||open==='hatch')for(const s of $('panel').querySelectorAll('[data-siap]')){const v=bakiTetas({siap:+s.dataset.siap});if(s.textContent!==v)s.textContent=v}}
 // Butang E: panggil pet terkuat yang boleh dipanggil, atau simpan semua

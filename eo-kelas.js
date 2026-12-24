@@ -30,13 +30,13 @@ const EOKS={
 const EOKX={mangsa:'It adds EXP from kills, and the server does not count that yet.',pemain:'It only works on other players.',tunggangan:'It summons a mount that is not in the game yet.',Resurrector:'It needs the eudemon Resurrector, which is not in the game yet.',Lancelot:'It needs the eudemon Lancelot, which is not in the game yet.',nekro:'It needs Necro Status, which is not in the game yet.'};
 // CLS untuk index.html. sk: [nama, level, MP, cooldown, jenis, pilihan]; pilihan.id = id skill EO, xp = skill XP, pc = jumlah peratus, fl = kuasa tetap
 function eoBinaCLS(){const o={};for(const k in EOKL){const[n,d,hp,mp,atk,def,rng,spd,c,c2,jauh]=EOKL[k];
- const sk=Object.keys(EOK).filter(i=>EOK[i][1]===k&&EOKS[i]).sort((a,b)=>EOK[a][2]-EOK[b][2]||a-b).map(i=>{const q=EOK[i],[cd,j,p]=EOKS[i];return[q[0],q[2],q[4]?0:q[3],cd,j,{id:+i,xp:q[4],pc:q[5],fl:q[6]>5?q[6]:0,ik:q[8],col:c,e:'eo_'+k+(q[4]?'_x':['kuat','suis','sorok','totem','taunt','jiwa','dash'].includes(j)?'_b':'_a'),...p}]});
+ const sk=Object.keys(EOK).filter(i=>EOK[i][1]===k&&EOKS[i]).sort((a,b)=>EOK[a][2]-EOK[b][2]||a-b).map(i=>{const q=EOK[i],[cd,j,p]=EOKS[i];return[q[0],q[2],q[4]?0:q[3],cd,j,{id:+i,xp:q[4],pc:q[5],fl:q[6]>5?q[6]:0,ik:q[8],tk:q[9],col:c,e:'eo_'+k+(q[4]?'_x':['kuat','suis','sorok','totem','taunt','jiwa','dash'].includes(j)?'_b':'_a'),...p}]});
  o[k]={n,d,hp,mp,atk,def,rng,spd,mel:!jauh,col:c,c2,look:{c,c2,d:'#33283a',zirah:1,jubah:'#2a2030',hat:0,w:0},sk}}
  return o}
 const EO_KSENJATA={pendekar:410000,pawang:440000,rimbawan:460000,paladin:490000,vampire:450000,necromancer:430000,shadowknight:480000,swordmaster:411000,starguardian:412000};
 // ---------- Gerakan ikut senjata, dimuat bila diperlukan. Di sini kerana bingkai pertama game dilukis sebelum eo-tempur.js dimuat. ----------
 const EO_SET={410:'410',411:'411',412:'440',420:'410',430:'430',440:'440',450:'450',460:'460',480:'480',490:'490'},EOAN={};
-function eoAnimTiba(set,D){for(const[k,s]of[['M','l'],['F','p']]){const E=eoData(s);if(!E)continue;const raw=s=>new Int16Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);for(const n in D[k]){const c=D[k][n];E.c[n]={n:c.n,T:c.T,d:c.d,k:c.k,q:raw(c.q),p:raw(c.p)}}}EOAN[set]=2}
+function eoAnimTiba(set,D){for(const[k,s]of[['M','l'],['F','p'],['S','S'],['T','T']]){const E=D[k]&&eoData(s);if(!E)continue;const raw=s=>new Int16Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);for(const n in D[k]){const c=D[k][n];E.c[n]={n:c.n,T:c.T,d:c.d,k:c.k,q:raw(c.q),p:raw(c.p)}}}EOAN[set]=2}
 function eoAnimMuat(set,n=0){if(EOAN[set]&&!n||set==='000')return;EOAN[set]=1;const s=document.createElement('script');s.src='anim/'+set+'.js';s.onload=()=>s.remove();s.onerror=()=>{s.remove();if(n<4)setTimeout(()=>eoAnimMuat(set,n+1),3e3*(n+1))};document.head.append(s)}
 // klip set senjata; semasa ia masih dimuat, atau jika klien tiada klip itu, klip tangan kosong dipakai
 function eoKlip(D,S,k){const c=D.c[S+'.'+k];if(c)return c;eoAnimMuat(S);return D.c['000.'+k]}
