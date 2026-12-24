@@ -688,7 +688,7 @@
   };
 
   // ---------- Panel sembang dan PvP ----------
-  let onl = null, logEl = null, bilEl = null, pvpB = null, inp = null;
+  let onl = null, logEl = null, bilEl = null, inp = null;
   function panelOnline() {
     if (onl) return;
     onl = mk('div'); onl.id = 'onl'; document.body.append(onl);
@@ -700,8 +700,8 @@
     siarB.onclick = () => { const t = inp.value.trim().slice(0, 100); if (!t) { toast('Tulis mesej dahulu'); inp.focus(); return; } if (siar(t)) { inp.value = ''; bukaSembang(false); } };
     const atas = mk('div', 'atas', onl);
     $('bChat').onclick = () => bukaSembang(!onl.classList.contains('buka'));
-    pvpB = $('mod'); pvpB.title = 'Mod serangan: AMAN (tak bertarung dengan pemain) atau PK (boleh bertarung dengan pemain lain yang juga mod PK, di luar Kota Pusaka)';
-    pvpB.onclick = () => { ONL.pvp = !ONL.pvp; pvpB.classList.toggle('pk', ONL.pvp); pvpB.textContent = ONL.pvp ? 'PK' : 'AMAN'; toast(ONL.pvp ? 'Mod PK. Cronus dan Market tetap kawasan selamat.' : 'Mod Aman.'); if (!ONL.pvp && P.target && P.target.rp) P.target = null; S.metaT = 0; };
+    // Mod serangan dipilih dalam tetingkap PK Mode (ui-eo.js)
+    ONL.setPvp = v => { ONL.pvp = !!v; toast(v ? 'Mod PK. Cronus dan Market tetap kawasan selamat.' : 'Mod Aman.'); if (!v && P.target && P.target.rp) P.target = null; S.metaT = 0; modIkon(); };
     window.tukarWatak = async () => { save(); await simpanAwan(true); location.reload(); };
     bilEl = mk('span', 'bil', atas);
     sem.onsubmit = e => {

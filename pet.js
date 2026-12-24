@@ -80,8 +80,8 @@ function aAnimal(r,t,mov,atk=0){if(r.tiger)return tigerAnim(r,t,mov,atk);const B
 // ---------- Tetasan (ikut jam sebenar, jadi terus berjalan walaupun game ditutup) ----------
 function mulaTetas(e){if(P.tetas.length>=TETAS_MAX){toast('Tempat tetas penuh');return}P.telur.splice(P.telur.indexOf(e),1);P.tetas.push({...e,siap:Date.now()+TETAS});beep(420,.3,'sine',.06,840);save()}
 function semakTetas(){if(!P.tetas.length||window.ONL?.w&&!ONL.aktif)return;let jadi=0;for(const e of[...P.tetas])if(Date.now()>=e.siap&&P.pets.length<PET_MAX){P.tetas.splice(P.tetas.indexOf(e),1);const q={id:idPet(),k:e.k,u:unsurRawak(),lv:1,xp:0,s:0,ev:0};P.pets.push(q);jadi=q;quest('hatch',q.k)}
- if(jadi){toast('Telur menetas! '+namaPet(jadi)+' unsur '+UNSUR[jadi.u].n+(jadi.u==='petir'?', yang paling jarang!':' kini milik anda.'));beep(500,.6,'sine',.09,1500);burst(P.x,P.y,UNSUR[jadi.u].c,36);save();petbar();if(open==='pet'&&!$('butir'))petUI()}}
-const bakiTetas=e=>{const s=Math.max(0,Math.ceil((e.siap-Date.now())/1000));return s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Penuh'};
+ if(jadi){toast('Telur menetas! '+namaPet(jadi)+' unsur '+UNSUR[jadi.u].n+(jadi.u==='petir'?', yang paling jarang!':' kini milik anda.'));beep(500,.6,'sine',.09,1500);burst(P.x,P.y,UNSUR[jadi.u].c,36);save();petbar();if(!$('butir')){if(open==='pet')petUI();if(open==='hatch'&&!/INPUT|SELECT/.test(document.activeElement?.tagName))tetasUI()}}}
+const bakiTetas=e=>{const s=Math.max(0,Math.ceil((e.siap-Date.now())/1000));return s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Full'};
 // ---------- Evolve dan kompos ----------
 function evolve(q){if(!bolehEvolve(q))return 0;q.ev=(q.ev||0)+1;const p=pets.find(p=>p.d===q)||P;burst(p.x,p.y,UNSUR[q.u].c,50,50);fx.push({ring:1,x:p.x,y:p.y,r:3,c:UNSUR[q.u].c,t:0,l:.9});beep(330,.8,'sine',.1,1400);quest('evolve',q.k);return 1}
 function evolveSatu(q){if(evolve(q)){toast(namaPet(q)+' berevolusi menjadi '+STAGE[q.ev]+'!');save();petbar();petUI()}}
@@ -95,43 +95,6 @@ const MOUNT_LAMA={seladang:250,rusa:1300,kuau:4200,pari:0},PET_LAMA=150,TALI_LAM
 function buangPetAsal(){let e=0;const l=P.pets.filter(q=>!PET[q.k]),m=P.mounts.filter(k=>!MT[k]);if(l.length){P.petsLama=[...(P.petsLama||[]),...l];P.pets=P.pets.filter(q=>PET[q.k]);e+=l.length*PET_LAMA}
  if(m.length){P.mountsLama=[...(P.mountsLama||[]),...m];P.mounts=P.mounts.filter(k=>MT[k]);e+=m.reduce((a,k)=>a+(MOUNT_LAMA[k]||0),0)}if(!MT[P.mount])P.mount=P.mounts[0]||null;
  if(P.it.net){e+=P.it.net*TALI_LAMA;P.it.net=0}P.on=P.on.filter(i=>P.pets.some(q=>q.id===i));if(P.kutip&&!KUTIP[P.kutip])P.kutip='rakun';P.gold+=e;return e}
-// ---------- Bingkai pet (ui/pet.webp, 1076 x 1461) ----------
-let ptPilih=null,ptH=0,ptT=0;const PTY=[121,335.5,549.5,763];
-function petUI(){open='pet';const lama=$('panel').classList.contains('petw')?$('panel').scrollTop:0,{d,di,btn,teks}=tetingkap('petw','pet',1076,1461),pn=$('panel');pn.scrollTop=lama;
- // kad butiran sentiasa di tengah bahagian yang nampak
- const kad=(...a)=>{butir(...a);const b=$('butir'),v=Math.min(pn.clientHeight||1e4,innerHeight);b.style.inset='0 0 auto';b.style.top=Math.max(4,pn.scrollTop+(v-b.offsetHeight)/2)+'px'};
- const tukarNama=q=>{kad('p:'+q.k+':'+stage(q),'Tukar nama pet',UNSUR[q.u].c,['Paling panjang '+NAMA_PET+' aksara. Kosongkan untuk guna nama asal, '+PET[q.k].n+'.'],[['Simpan',simpan]]);const i=document.createElement('input');i.className='nmpet';i.maxLength=NAMA_PET;i.value=namaPet(q);i.setAttribute('aria-label','Nama pet');
-  function simpan(){const v=bersihNama(i.value);if(!v||v===PET[q.k].n)delete q.n;else q.n=v;save();petbar();petUI()}
-  for(const n of['keydown','keyup'])i.addEventListener(n,e=>{e.stopPropagation();if(n==='keydown'&&e.key==='Enter')simpan();if(e.key==='Escape')$('butir')?.remove()});$('butir').querySelector('.act').before(i);i.focus();i.select()},susun=[...P.pets].sort((a,b)=>P.on.includes(b.id)-P.on.includes(a.id)||(b.ev||0)-(a.ev||0)||b.lv-a.lv),ms=Math.max(1,Math.ceil(susun.length/4));ptH=Math.min(ptH,ms-1);if(!P.pets.some(q=>q.id===ptPilih))ptPilih=susun[0]?.id??null;
- const kini=()=>P.pets.find(q=>q.id===ptPilih),pilih=f=>()=>{const q=kini();q?f(q):toast('Belum ada pet. Tetaskan telur dahulu.')};
- teks(345,18,370,66,'Pet','tjk');
- btn(750,20,68,62,'Bantuan',()=>kad('p:telur:1','Tentang pet','',['Tekan telur di kanan bawah untuk mula menetas ('+TETAS/60e3+' minit). Telur yang sedang ditetas ada di kiri bawah.','Evolve: Adult pada level '+EVOLVE[0]+', Legendary pada level '+EVOLVE[1]+'.','Kompos dibuat dengan Nenek Kebayan di Cronus. Perlu dua pet yang sama, kedua-duanya level '+KOMPOS_LV+' ke atas.','Unsur kuat di map: '+Object.keys(MAP_UNSUR).map(k=>UNSUR[MAP_UNSUR[k]].n+' di '+Z[k].n).join(', ')+'. Petir kuat di semua map.','Boleh panggil '+hadPet()+' pet serentak, tetapi bukan dua pet yang sama jenis.'],[]));
- btn(834,20,68,62,'Tutup',shut);
- susun.slice(ptH*4,ptH*4+4).forEach((q,j)=>{const y=PTY[j],on=P.on.includes(q.id),n=namaPet(q),pos=Object.keys(UNSUR).indexOf(q.u);
-  const u=di(uiEl('div','uns',d),72,y+6,75,111);u.style.backgroundPosition=pos*25+'% 0';uiEl('span','',u,UNSUR[q.u].n);if(bintang(q))teks(72,y+130,75,72,bintang(q),'bin');
-  const s=btn(163,y-3,779,199,'Pilih '+n,()=>{ptPilih=q.id;petUI()},'brs'+(q.id===ptPilih?' on':''));s.setAttribute('aria-pressed',q.id===ptPilih);
-  const c=di(uiEl('canvas','pic',d),193,y+18,150,156);c.width=150;c.height=156;const e=document.createElement('canvas');e.width=e.height=156;ikonKe(e,'p:'+q.k+':'+stage(q));const lukis=(i=0)=>{if(!c.isConnected)return;c.getContext('2d').clearRect(0,0,150,156);c.getContext('2d').drawImage(e,-3,0);if(i<30&&!ikonC['p:'+q.k+':'+stage(q)])setTimeout(lukis,200,i+1)};lukis();
-  const nb=btn(372,y+16,300,52,'Tukar nama '+n,()=>tukarNama(q),'pnm');nb.textContent=n+tandaBintang(q);nb.style.color=UNSUR[q.u].c;
-  btn(688,y+13,60,58,'Kompos '+n,()=>kad('p:'+q.k+':'+stage(q),'Kompos '+n,UNSUR[q.u].c,['Jumpa Nenek Kebayan di Cronus untuk kompos.','Perlu dua '+PET[q.k].n+' level '+KOMPOS_LV+' ke atas, unsur '+(q.u==='petir'?'apa-apa':UNSUR[q.u].n+' atau Petir')+'.'],[['Pergi jumpa Nenek Kebayan',()=>{shut();pergiNenek()}]]));
-  const sm=btn(762,y+13,117,58,(on?'Simpan ':'Panggil ')+n,()=>{summon(q);petUI()},on?'smp':'');if(on)sm.textContent='Simpan';
-  teks(372,y+80,370,34,STAGE[stage(q)-1]+'  ·  Level '+q.lv,'pin');teks(372,y+112,400,34,'Kuasa '+Math.round(petPow(q))+(petKuat(q)?'  ▲ kuat di map ini':''),'pin');
-  const x=uiEl('i','',teks(372,y+151,330,16,'','pxp'));x.style.width=Math.min(100,q.xp/need(q.lv)*143)+'%';
-  if(bolehEvolve(q)){const b=btn(735,y+118,150,52,'Evolve '+n,()=>evolveSatu(q),'evo');b.textContent='Evolve'}else if((q.ev||0)<EVOLVE.length)teks(715,y+124,180,40,'Evolve Lv'+EVOLVE[q.ev||0],'pin kn')});
- btn(957,114,44,52,'Pet sebelum',()=>{ptH=Math.max(0,ptH-1);petUI()});btn(957,900,44,52,'Pet seterusnya',()=>{ptH=Math.min(ms-1,ptH+1);petUI()});
- if(ms>1){const b=di(uiEl('div','tatal',d),966,172+ptH*720/ms,26,720/ms-6);b.title='Muka '+(ptH+1)+' daripada '+ms}
- teks(882,970,94,38,P.on.length+'/'+hadPet(),'bil').title='Pet yang sedang dipanggil';
- // kiri: sedang ditetas; kanan: telur
- const kotak=(x0,j)=>[x0+(j%3)*115.5,1037+(j/3|0)*117,101,98],telur=b=>{const c=uiEl('canvas','',b);c.width=c.height=128;ikonKe(c,'p:telur:1')};
- P.tetas.forEach((e,j)=>{const b=btn(...kotak(138,j),PET[e.k].telur+' sedang ditetas',()=>kad('p:telur:1',PET[e.k].telur,'',[Date.now()<e.siap?'Akan menetas dalam '+bakiTetas(e)+'. Boleh tutup game, masanya tetap berjalan.':'Sudah siap, tetapi tempat pet penuh ('+PET_MAX+'). Kompos atau lepaskan satu pet dahulu.'],[]),'sl tts');telur(b);const s=uiEl('span','n',b,bakiTetas(e));s.dataset.siap=e.siap});
- const mt=Math.max(1,Math.ceil(P.telur.length/6));ptT=Math.min(ptT,mt-1);
- P.telur.slice(ptT*6,ptT*6+6).forEach((e,j)=>{const b=btn(...kotak(612,j),PET[e.k].telur,()=>kad('p:telur:1',PET[e.k].telur,'',['Menetas dalam '+TETAS/60e3+' minit. Unsurnya rawak: Api, Air, Angin, Tanah, atau Petir yang jarang.',P.tetas.length>=TETAS_MAX?'Tempat tetas penuh.':''],[['Tetaskan',()=>{mulaTetas(e);petUI()},P.tetas.length>=TETAS_MAX]]),'sl');telur(b)});
- btn(966,1040,38,46,'Telur sebelum',()=>{ptT=Math.max(0,ptT-1);petUI()});btn(966,1208,38,46,'Telur seterusnya',()=>{ptT=Math.min(mt-1,ptT+1);petUI()});
- btn(486,1040,105,205,'Batch Hatch',belum);
- btn(90,1287,178,74,'Detail',pilih(q=>{const h=80+q.lv*25;kad('p:'+q.k+':'+stage(q),namaPet(q)+tandaBintang(q),UNSUR[q.u].c,[STAGE[stage(q)-1]+', level '+q.lv+(q.s?', ★'+perpuluhan(q.s):'')+'. Kuasa '+Math.round(petPow(q))+'.','Unsur '+UNSUR[q.u].n+': kuasa +'+Math.round(UNSUR_KUAT*100-100)+'% di '+(q.u==='petir'?'semua map':Object.keys(MAP_UNSUR).filter(k=>MAP_UNSUR[k]===q.u).map(k=>Z[k].n).join(', '))+'.',(q.ev||0)<EVOLVE.length?'Evolve menjadi '+STAGE[(q.ev||0)+1]+' pada level '+EVOLVE[q.ev||0]+'.':'Peringkat tertinggi.','Pet boleh naik sampai 2 level di atas level anda.','ID: '+q.id],
-  [['Makan: '+nombor(h)+' emas',()=>{if(P.gold<h||q.lv>=P.lv+2)return;P.gold-=h;petXp(q,need(q.lv)*.36);petbar();save();petUI()},P.gold<h||q.lv>=P.lv+2],['Tukar nama',()=>tukarNama(q),0,1]])}));
- btn(276,1287,162,74,'Skill',belum);btn(443,1287,170,74,'Loyalty',belum);
- btn(620,1287,164,74,'Lepaskan pet',pilih(q=>kad('p:'+q.k+':'+stage(q),'Lepaskan '+namaPet(q)+'?',UNSUR[q.u].c,[STAGE[stage(q)-1]+', level '+q.lv+(q.s?', ★'+perpuluhan(q.s):'')+'. Pet ini akan hilang terus dan tak boleh dikembalikan.'],[['Ya, lepaskan',()=>{P.on=P.on.filter(i=>i!==q.id);P.pets.splice(P.pets.indexOf(q),1);syncPets();save();petUI()}]])));
- btn(792,1287,196,74,'Evolve All',evolveSemua);}
 // ---------- Bingkai kompos di Nenek Kebayan (ui/kompos.webp, 1122 x 1402) ----------
 let kpA=null,kpB=null,kpAkar=0,kpSusun=0;
 function pergiNenek(){const n=Z[UTAMA].npcs.find(n=>n[0]==='nenek');goal={z:UTAMA,x:n[2]+.5,y:n[3]+1.7,npc:'nenek'};setAuto(0);P.target=null;if(P.mounts.length)P.ride=1;travel()}
@@ -161,7 +124,7 @@ function komposUI(baru){open='kompos';if(baru){kpA=kpB=null;kpAkar=P.it.akar>0?1
   butir('p:'+B.k+':'+stage(B),'Kompos sekarang?',UNSUR[A.u].c,[namaPet(B)+' '+UNSUR[B.u].n+' (Lv.'+B.lv+(B.s?', ★'+perpuluhan(B.s):'')+') akan hilang terus.',namaPet(A)+' menjadi ★'+perpuluhan(tambahKompos(A,kpAkar))+(kpAkar?', dan satu Akar Kayu digunakan.':'.')],[['Ya, kompos',()=>{if(kompos(A,B,kpAkar)){kpB=null;if(A.s>=BINTANG)kpA=null}komposUI()}]]);
   const b=$('butir'),v=Math.min(pn.clientHeight||1e4,innerHeight);b.style.inset='0 0 auto';b.style.top=Math.max(4,pn.scrollTop+(v-b.offsetHeight)/2)+'px'})}
 // Dipanggil oleh hud(): kemas kini kiraan detik pada bingkai yang sedang dibuka
-function petDetik(){semakTetas();if(open==='pet')for(const s of $('panel').querySelectorAll('[data-siap]')){const v=bakiTetas({siap:+s.dataset.siap});if(s.textContent!==v)s.textContent=v}}
+function petDetik(){semakTetas();if(open==='pet'||open==='hatch')for(const s of $('panel').querySelectorAll('[data-siap]')){const v=bakiTetas({siap:+s.dataset.siap});if(s.textContent!==v)s.textContent=v}}
 // Butang E: panggil pet terkuat yang boleh dipanggil, atau simpan semua
 function panggilPet(){if(P.dead)return;if(P.on.length){P.on=P.merge?[P.merge.d.id]:[];syncPets();save();return}
  for(const q of[...P.pets].sort((a,b)=>petPow(b)-petPow(a)))if(P.on.length<hadPet()&&!P.on.some(i=>P.pets.find(p=>p.id===i).k===q.k))P.on.push(q.id);if(!P.on.length){toast('Belum ada pet. Beli telur di kedai Mak Suri.');return}syncPets();save()}

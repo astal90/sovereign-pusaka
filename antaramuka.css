@@ -70,23 +70,7 @@
 .win .krs .e{font-size:max(10px,1.6cqw)}
 .krb{display:flex;flex-direction:column;gap:.5cqw;overflow:hidden}.krb b{color:var(--gold);font-size:max(12px,2.3cqw);line-height:1.1}.krb small{font-size:max(9.5px,1.75cqw);line-height:1.25;color:#e6d8c0}.krb .act{margin-top:.6cqw;gap:6px;flex:none}.krb .st{margin-top:auto;color:#bba98a;font-size:max(8.5px,1.45cqw)}
 /* bingkai pet */
-#panel.win.petw{--a:.7365;--w:min(calc(100vw - 6px),calc((100vh - 6px)*var(--a)),430px)}
-.petw .tjk{display:grid;place-items:center;font-size:4.2cqw;font-weight:700;color:#ffe6a8;text-shadow:0 2px 3px #000}
-.petw .uns{background:url(ui/pet-unsur.webp) 0 0/500% 100%}.petw .uns span{position:absolute;left:0;right:0;top:62%;text-align:center;font-size:max(8.5px,2.25cqw);font-weight:700;line-height:1.1;color:#fff0c0;text-shadow:0 0 3px #000,0 1px 2px #000}
-.petw .bin{display:grid;place-items:center;font-size:max(9px,2.6cqw);font-weight:800;line-height:1;color:#3a1c00;text-shadow:0 0 3px #fff,0 0 3px #fff}
-.win.petw .dlm>.brs{border-radius:2.2cqw}.win.petw .dlm>.brs:hover{background:none}.win.petw .dlm>.brs.on{box-shadow:0 0 0 .45cqw #fff3c4,0 0 2.4cqw #ffcf6a}
-.petw .pic,.petw .pin,.petw .pxp,.petw .uns,.petw .bin{pointer-events:none}
-.petw .pnm{text-align:left;display:flex;align-items:center;font-size:max(9.5px,2.9cqw);font-weight:700;line-height:1;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px #000}
-.petw .pin{display:flex;align-items:center;font-size:max(8.5px,2.45cqw);font-weight:700;line-height:1;color:#3a1c00;white-space:pre}.petw .pin.kn{justify-content:center;opacity:.75}
-.petw .pxp{border-radius:9px;background:#3a1c00;overflow:hidden}.petw .pxp i{display:block;height:100%;background:linear-gradient(#a8f07a,#3f8f2c)}
-.win.petw .dlm>.smp{background:linear-gradient(#6f62b0,#372c6c);color:#fff;font-size:max(8px,2.35cqw);font-weight:700;border-radius:1.4cqw}.win.petw .dlm>.evo{background:linear-gradient(#ffe68a,#d9861c);box-shadow:0 0 0 1px #6a3200,0 0 1.6cqw #fff3b0;color:#4a1c00;font-size:max(9px,2.6cqw);font-weight:800;border-radius:1.4cqw}
-.petw .bil{display:grid;place-items:center;font-size:max(9px,2.8cqw);font-weight:700;line-height:1;color:#ffe6a8}.petw .tatal{background:linear-gradient(90deg,#8a5a1c,#ffd98a,#8a5a1c);border-radius:9px}
-.win.petw .sl .n{left:0;right:0;bottom:4%;text-align:center;font-size:max(9px,2.5cqw)}.petw .tts canvas{animation:goyang 1.6s ease-in-out infinite;transform-origin:50% 90%}@keyframes goyang{0%,70%,100%{transform:none}76%,88%{transform:rotate(-7deg)}82%,94%{transform:rotate(7deg)}}
 /* tetingkap skill */
-#panel.win.skillw{--a:.7082;--w:min(calc(100vw - 10px),calc((100vh - 8px)*var(--a)),430px)}.win.skillw .hlm{font-size:3.3cqw;color:#fff}
-.win.skillw .skb{text-align:left;border-radius:2cqw}.win.skillw .skb canvas{position:absolute;left:1.9%;top:8.5%;width:17.8%;height:83%;border-radius:1cqw}.win.skillw .skb b{position:absolute;left:24.8%;right:12%;top:15%;font-size:max(11px,3.5cqw);line-height:1.1;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
-.win.skillw .skb .t{position:absolute;left:24.8%;top:62%;display:flex;gap:1.2cqw;font-size:max(10px,2.9cqw);line-height:1.1;font-weight:600;color:#f2ede0;white-space:nowrap}.win.skillw .skb i{font-style:normal;color:#ffd84a}.win.skillw .skb i:nth-of-type(2){margin-left:1.6cqw}.win.skillw .skb .f{position:absolute;right:3.5%;top:15%;font-size:max(9px,2.5cqw);line-height:1.2;font-weight:700;color:var(--gold)}
-.win.skillw .skb u{position:absolute;left:24.8%;top:55%;height:2.4%;background:linear-gradient(90deg,#ffd84a,#ff9d3a);border-radius:9px}.win.skillw .skb.kc canvas{filter:grayscale(.9) brightness(.55)}.win.skillw .skb.kc b,.win.skillw .skb.kc .t{color:#a59c8c}.win.skillw .skb.on{box-shadow:inset 0 0 0 .35cqw #ffcf6a,inset 0 0 3cqw #ffb84a44}
 .nmpet{width:100%;margin-top:8px;font:600 16px "Baloo 2",system-ui,sans-serif;padding:6px 10px;border-radius:8px;border:2px solid #8a7a5a;background:#0a090d;color:var(--ink)}.nmpet:focus{outline:none;border-color:var(--gold)}
 /* bingkai kompos */
 #panel.win.kompos{--a:.8003;--w:min(calc(100vw - 6px),calc((100vh - 6px)*var(--a)),430px)}
