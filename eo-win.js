@@ -11,7 +11,8 @@ function eosWin(id,tajuk,tab,kini,pilih){const p=$('panel'),sama=open===id&&p.da
 // Kad butiran di tengah skrin
 function eoKad(ikon,nama,warna,baris,aksi,lain){$('eok')?.remove();const k=uiEl('div','',$('panel'));k.id='eok';const d=uiEl('div','ekd',k);k.onclick=e=>{if(e.target===k)k.remove()};d.setAttribute('role','dialog');d.setAttribute('aria-label',nama);const h=uiEl('div','ehd',d);eoCv(ikon,h);const t=uiEl('div','',h);uiEl('b','',t,nama).style.color=warna||'#ffd98a';for(const s of baris)if(s)uiEl('small',s[0]==='!'?'mrh':'',t,s.replace(/^!/,''));lain?.(d);const a=uiEl('div','eak',d),t0=performance.now();for(const[s,f,off]of aksi)eoBt(a,s,()=>{if(performance.now()-t0>200)f()},off);eoBt(a,'Cancel',()=>k.remove(),0,'q');return d}
 // Jalankan transaksi, beritahu hasil, lukis semula
-const eoBuatKini=(r,semula)=>{const m=Array.isArray(r.m)?r.m[1]:r.m,baik=r.ok&&(!Array.isArray(r.m)||r.m[0]);$('eok')?.remove();if(m)toast(m);if(!muted&&r.ok)beep(baik?900:180,.18,baik?'sine':'square',.05,baik?1400:90);semula?.();return r};
+// r boleh jadi Promise (watak server): tunggu jawapan, dan lukis semula hanya jika tetingkap yang sama masih terbuka
+const eoBuatKini=(r,semula)=>{if(r?.then){const w=open;return r.then(v=>eoBuatKini(v,open===w?semula:0))}if(!r.ok&&!r.m)return r;const m=Array.isArray(r.m)?r.m[1]:r.m,baik=r.ok&&(!Array.isArray(r.m)||r.m[0]);$('eok')?.remove();if(m)toast(m);if(!muted&&r.ok)beep(baik?900:180,.18,baik?'sine':'square',.05,baik?1400:90);semula?.();return r};
 const eoTk=()=>eo().n;
 // Baris stat sebuah barang
 function eoBaris(i){const s=eoStat(i),r=v=>enNo(v),o=[];if(s[1])o.push('Attack '+r(s[0])+' - '+r(s[1]));if(s[3])o.push('M-Attack '+r(s[3]));if(s[2])o.push('Defense '+r(s[2]));if(s[4])o.push('M-Defense '+r(s[4]));if(s[5])o.push('Dodge '+r(s[5]));if(s[7])o.push('HP '+r(s[7]));if(s[8])o.push('MP '+r(s[8]));

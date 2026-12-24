@@ -1,4 +1,5 @@
-// Sovereign: Pusaka: akaun, watak di awan, multiplayer dan PvP (Supabase).
+// Cronus Ujian: akaun, watak server (cu_*), multiplayer dan PvP (Supabase). Akaun login dikongsi dengan game awam,
+// tetapi watak, simpanan dan saluran masa nyata berasingan: jadual public.watak tidak dibaca atau ditulis dari sini.
 // Fail ini dimuat selepas skrip utama game dan membalut beberapa fungsinya.
 (function () {
   'use strict';
@@ -17,7 +18,7 @@
   // ---------- Gaya ----------
   const css = document.createElement('style');
   css.textContent = `
-#akaun{position:fixed;inset:0;z-index:40;display:flex;overflow:auto;padding:12px;background:linear-gradient(#0d0a1a00 40%,#1f1026cc),url(latar.jpg) center top/cover #2a1a10}#akaun .kad.tanpaLogo{margin:auto auto 0;background:#2d1a33dd}@media(min-aspect-ratio:3/2) and (max-height:520px){#akaun .kad.tanpaLogo{margin:auto 0 auto auto;width:min(300px,38vw)}}#akaun h1 img{display:block;margin:0 auto 6px;width:150px;height:auto;filter:drop-shadow(0 4px 10px #000a)}
+#akaun{position:fixed;inset:0;z-index:40;display:flex;overflow:auto;padding:12px;background:linear-gradient(#0d0a1a00 40%,#1f1026cc),url(latar.jpg) center top/cover #2a1a10}#akaun .kad.tanpaLogo{margin:auto auto 0;background:#2d1a33dd}#akaun .kad.muat{background:#1a0f1fcc;padding:10px 16px;margin-bottom:10px}#akaun .kad.muat p{margin:0;font-size:16px;color:var(--gold)}body.cusibuk #panel button{opacity:.7;pointer-events:none}@media(min-aspect-ratio:3/2) and (max-height:520px){#akaun .kad.tanpaLogo{margin:auto 0 auto auto;width:min(300px,38vw)}}#akaun h1 img{display:block;margin:0 auto 6px;width:150px;height:auto;filter:drop-shadow(0 4px 10px #000a)}
 #akaun[hidden],#namaWatak[hidden]{display:none}
 #cermin{position:fixed;inset:0;z-index:35;background:#0d0a1a33;display:flex;justify-content:center;align-items:flex-start;padding-top:60px}#cermin[hidden]{display:none}
 #cermin .kad{width:min(420px,90vw);background:#2d1a33ee;border-radius:14px;padding:12px 16px;text-align:center;box-shadow:0 10px 30px #0008}#cermin p{margin:0 0 10px;font-size:15px}#cermin button{margin:2px 4px}#cermin .lain{background:none;color:var(--dim);text-decoration:underline}
@@ -80,7 +81,7 @@
 
   function skrinMasuk(msg, ok) {
     box.hidden = false; kad.innerHTML = '';
-    kad.classList.add('tanpaLogo');
+    kad.classList.add('tanpaLogo'); kad.classList.remove('muat');
     if (tab === 'masuk' || tab === 'daftar') {
       const t = mk('div', 'tabs', kad);
       const b1 = mk('button', tab === 'masuk' ? 'on' : '', t, 'Sign in'), b2 = mk('button', tab === 'daftar' ? 'on' : '', t, 'Register');
@@ -143,7 +144,7 @@
   }
   sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { tab = 'baru'; skrinMasuk('Enter your new password.', 1); } });
 
-  const kelas = d => (CLS[d.cls] ? CLS[d.cls].n : d.cls) + ', ' + (d.sex === 'p' ? 'female' : 'male') + ', level ' + (d.lv || 1);
+  const kelas = d => (CLS[d.kelas] ? CLS[d.kelas].n : d.kelas) + ', ' + (d.jantina === 'p' ? 'Female' : 'Male') + ', Level ' + (d.lv || 1);
 
   async function skrinWatak(msg) {
     box.hidden = false; kad.innerHTML = '';
@@ -155,26 +156,30 @@
     mk('h2', '', kad, 'Choose a character');
     const er = mk('div', 'ralat');
     const senarai = mk('div', '', kad, 'Loading...');
-    const { data, error } = await sb.from('watak').select('id,nama,data,dikemas').order('dikemas', { ascending: false });
+    kad.classList.remove('muat');
+    const { d, e: gagal, tiada } = await cuRpc('cu_watak_senarai', undefined, 2);
     senarai.textContent = '';
-    if (error) { er.textContent = 'Could not load characters: ' + error.message; kad.append(er); }
-    const rows = data || [];
+    if (gagal) {
+      er.textContent = gagal; kad.append(er);
+      if (tiada) mk('p', '', senarai, 'The owner needs to run the server SQL file once. Until then, you can play without an account. That progress stays on this device.');
+      const u = mk('button', 'utama', kad, 'Try again'); u.onclick = () => skrinWatak();
+      const off = mk('button', 'lain', kad, 'Play without an account'); off.onclick = () => { box.hidden = true; ONL.mode = ''; };
+    }
+    const rows = d || [], error = gagal;
     for (const w of rows) {
-      const loc = bacaLokal(w.id); if (loc && (loc._t || 0) > (w.data._t || 0)) w.data = loc;
       const r = mk('div', 'watak', senarai), info = mk('div', '', r);
-      mk('b', '', info, w.nama); mk('small', '', info, kelas(w.data));
+      mk('b', '', info, w.nama); mk('small', '', info, kelas(w));
       const pd = mk('button', 'padam', r, 'Delete');
       pd.onclick = async () => {
         if (pd.dataset.pasti !== '1') { pd.dataset.pasti = '1'; pd.textContent = 'Sure?'; return; }
         pd.disabled = true;
-        const { error } = await sb.from('watak').delete().eq('id', w.id);
-        if (error) { er.textContent = error.message; return; }
-        try { localStorage.removeItem('rimba-w-' + w.id); } catch (e) {}
+        const { e } = await cuRpc('cu_watak_padam', { p_watak: w.id, p_nama: w.nama });
+        if (e) { er.textContent = e; pd.disabled = false; return; }
         skrinWatak();
       };
       const m = mk('button', '', r, 'Play'); m.onclick = () => mainWatak(w);
     }
-    if (!error && !rows.length) mk('p', '', senarai, 'No characters yet. Create your first one!');
+    if (!error && !rows.length) mk('p', '', senarai, 'No Cronus characters yet. Create your first one! Characters of the public game stay there, unchanged.');
     if (rows.length < MAXW && !error) { const c = mk('button', 'utama', kad, '+ Create a new character'); c.onclick = skrinCipta; }
     er.textContent = msg || er.textContent; kad.append(er);
     const lk = mk('button', 'lain', kad, 'Sign out (' + akaun + ')');
@@ -202,31 +207,30 @@
     const nama = namaIn.value.trim().replace(/\s+/g, ' ');
     if (!/^[A-Za-z0-9_ ]{3,14}$/.test(nama)) { namaEr.textContent = 'Names have 3 to 14 characters: letters, numbers, spaces or _.'; namaIn.focus(); return; }
     namaEr.textContent = 'Creating character...';
-    const data = { ...s, _t: Date.now() };
-    const { data: row, error } = await sb.from('watak').insert({ nama, data }).select('id,nama,data').single();
-    if (error) {
-      namaEr.textContent = error.code === '23505' ? 'The name "' + nama + '" is already used by another player.' :
-        /row-level|policy/i.test(error.message) ? 'Limit of ' + MAXW + ' characters per account.' : 'Failed: ' + error.message;
-      return;
-    }
-    namaBox.hidden = true; ONL.mode = '';
-    mainWatak(row);
+    if (ONL.cipta) return; ONL.cipta = 1;
+    const { d, e } = await cuRpc('cu_watak_cipta', { p_nama: nama, p_kelas: s.cls, p_jantina: s.sex || 'l' }); ONL.cipta = 0;
+    if (e) { namaEr.textContent = e; return; }
+    mainWatak(d);
   }
 
-  function bacaLokal(id) { try { return JSON.parse(localStorage.getItem('rimba-w-' + id)); } catch (e) { return null; } }
-
   async function mainWatak(w) {
-    box.hidden = true; ONL.w = { id: w.id, nama: w.nama }; ONL.mode = '';
+    muatkan('Connecting to the server...'); ONL.mode = '';
     if (namaBox) namaBox.hidden = true;
     // Kalau watak ini sedang dibuka di peranti lain, peranti itu menyerahkan keadaan terkininya dan menjadi cermin.
     await sertaiWatak(w.id);
-    const d = await mohon();
-    ONL.aktif = true;
-    _begin(d || w.data);
-    simpanAwan(true);
-    panelOnline(); sertaiDunia(); if (typeof balMuat === 'function') { balMuat(); balPemilik(); }
-    toast('Welcome, ' + w.nama + '!');
+    await mohon(); // peranti lama menyimpan dahulu, kemudian menjawab
+    muatkan('Loading your character...');
+    const { d, e } = await cuRpc('cu_watak_muat', { p_watak: w.id }, 3);
+    if (e) return skrinWatak(e);
+    muatkan('Loading the map...'); await new Promise(r => setTimeout(r, 60));
+    ONL.w = { id: d.id, nama: d.nama }; ONL.aktif = true;
+    await balMuat(); balPemilik();
+    _begin(cuMula(d)); cuSelepas(); box.hidden = true;
+    panelOnline(); sertaiDunia();
+    toast('Welcome, ' + d.nama + '!');
   }
+  // Skrin muat: gambar latar yang sama, tanpa pilihan jantina, kelas atau watak lain
+  function muatkan(t) { box.hidden = false; kad.innerHTML = ''; kad.classList.add('tanpaLogo', 'muat'); mk('p', '', kad, t); }
 
   // ---------- Satu watak, banyak peranti ----------
   // Hanya satu peranti mengawal watak pada satu masa. Peranti yang baru membuka watak mengambil alih;
@@ -238,7 +242,7 @@
   function sertaiWatak(id) {
     return new Promise(res => {
       if (wch) { sb.removeChannel(wch); wch = null; wchOk = false; }
-      const ch = wch = sb.channel('rimba:w:' + id, { config: { broadcast: { self: false }, presence: { key: SID } } });
+      const ch = wch = sb.channel('cronus:w:' + id, { config: { broadcast: { self: false }, presence: { key: SID } } });
       ch.on('broadcast', { event: 'mohon' }, ({ payload: p }) => { if (p.sid !== SID && ONL.aktif && ONL.w && playing) serahkan(p.sid); });
       ch.on('broadcast', { event: 'serah' }, ({ payload: p }) => { if (p.to === SID && tungguSerah) tungguSerah(p.data); });
       ch.on('broadcast', { event: 'cermin' }, ({ payload: p }) => { if (!ONL.aktif && playing) ikutCermin(p); });
@@ -252,16 +256,14 @@
       if (!wch || !wchOk) return res(null);
       const lain = Object.keys(wch.presenceState()).some(k => k !== SID);
       const t = setTimeout(() => { tungguSerah = null; res(null); }, lain ? 3500 : 1500);
-      tungguSerah = d => { clearTimeout(t); tungguSerah = null; res(d && d.cls ? d : null); };
+      tungguSerah = d => { clearTimeout(t); tungguSerah = null; res(d); };
       wch.send({ type: 'broadcast', event: 'mohon', payload: { sid: SID } });
     });
   }
   async function serahkan(to) {
-    save();
-    const data = ONL.data || snap();
+    await Promise.race([cuSimpan(true), new Promise(r => setTimeout(r, 2500))]);
     jadiCermin();
-    wch.send({ type: 'broadcast', event: 'serah', payload: { to, data } });
-    try { await sb.from('watak').update({ data, dikemas: new Date().toISOString() }).eq('id', ONL.w.id); } catch (e) {}
+    wch.send({ type: 'broadcast', event: 'serah', payload: { to, data: 1 } });
   }
   function jadiCermin() {
     ONL.aktif = false; auto = false; P.path = []; P.target = null;
@@ -277,12 +279,12 @@
   }
   async function ambilSemula() {
     const b = cerminEl.querySelector('button'); b.disabled = true;
-    let d = await mohon();
-    if (!d) { try { const { data } = await sb.from('watak').select('data').eq('id', ONL.w.id).single(); d = data && data.data; } catch (e) {} }
+    await mohon();
+    const { d } = await cuRpc('cu_watak_muat', { p_watak: ONL.w.id }, 2);
     if (!d) { b.disabled = false; toast('Could not take over. Try again.'); return; }
     cerminEl.hidden = true; ONL.aktif = true;
     if (ONL.ch) { sb.removeChannel(ONL.ch); ONL.ch = null; ONL.zone = null; }
-    _begin(d);
+    _begin(cuMula(d)); cuSelepas();
     toast('You now control this character on this device.');
   }
   // Peranti cermin mengikut apa yang peranti aktif buat.
@@ -311,24 +313,12 @@
   };
 
   const _save = save;
-  let lastCloud = 0, cloudBusy = false;
   save = function () {
     if (!ONL.w) return _save();
     if (!ONL.aktif) return; // cermin: peranti lain yang menyimpan
-    const s = snap(); if (!s) return;
-    s._t = Date.now(); ONL.data = s;
-    try { localStorage.setItem('rimba-w-' + ONL.w.id, JSON.stringify(s)); } catch (e) {}
-    simpanAwan(false);
+    cuSimpan(false);
   };
-  async function simpanAwan(force) {
-    if (!ONL.w || !ONL.aktif || cloudBusy) return;
-    if (!force && now() - lastCloud < 20) return;
-    const s = ONL.data || snap(); if (!s) return;
-    cloudBusy = true; lastCloud = now();
-    try { await sb.from('watak').update({ data: s, dikemas: new Date().toISOString() }).eq('id', ONL.w.id); } catch (e) {}
-    cloudBusy = false;
-  }
-  document.addEventListener('visibilitychange', () => { if (document.hidden && ONL.w) { save(); simpanAwan(true); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && ONL.w && ONL.aktif) cuSimpan(true); });
 
   const _hud = hud;
   hud = function () {
@@ -368,7 +358,7 @@
     if (ONL.ch) { sb.removeChannel(ONL.ch); ONL.ch = null; }
     for (const q of ONL.rem.values()) buang(q);
     ONL.rem.clear(); ONL.zone = id; ONL.joined = false;
-    const ch = ONL.ch = sb.channel('rimba:' + id, { config: { broadcast: { self: false }, presence: { key: ONL.w.id } } });
+    const ch = ONL.ch = sb.channel('cronus:' + id, { config: { broadcast: { self: false }, presence: { key: ONL.w.id } } });
     ch.on('presence', { event: 'sync' }, () => {
       const st = ch.presenceState(), ada = new Set();
       for (const k in st) {
@@ -389,7 +379,7 @@
     ch.on('broadcast', { event: 'sk' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) skillJauh(q, p, q.skv || (q.skv = [])); });
     ch.on('broadcast', { event: 'j' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) { q.jmp = { x0: q.x, y0: q.y, x1: p.x1, y1: p.y1, t: 0, l: p.l, h: p.h }; q.path = []; } });
     ch.on('broadcast', { event: 'h' }, ({ payload: p }) => terimaPukul(p));
-    ch.on('broadcast', { event: 'k' }, ({ payload: p }) => logMsg(null, p.k + ' defeated ' + p.v + '!', 'sis'));
+    ch.on('broadcast', { event: 'k' }, ({ payload: p }) => logMsg(null, String(p.k).slice(0, 14) + (BHS.kod === 'ms' ? ' menewaskan ' : ' defeated ') + String(p.v).slice(0, 14) + '!'));
     ch.on('broadcast', { event: 'c' }, ({ payload: p }) => logMsg(String(p.n).slice(0, 14), String(p.t).slice(0, 120)));
     ch.subscribe(st => {
       if (st === 'SUBSCRIBED' && ONL.ch === ch) {
@@ -444,7 +434,7 @@
   const dropMsg = d => ({ id: d.id, x: +d.x.toFixed(2), y: +d.y.toFixed(2), g: d.g, i: d.i, t: +d.t.toFixed(1), o: d.own, n: d.ownN });
   function umumDrop() {
     if (!ONL.aktif) return;
-    for (const d of drops) if (!d.id && !d.off) {
+    for (const d of drops) if (!d.id && !d.off && !d.cu) { // jatuhan server milik sendiri, tidak dikongsi
       d.id = ONL.w.id.slice(0, 8) + '-' + (++dropN) + '-' + Math.random().toString(36).slice(2, 6);
       d.own = ONL.w.id; d.ownN = ONL.w.nama;
       send('d', dropMsg(d));
@@ -452,7 +442,7 @@
   }
   function terimaDrop(p) {
     if (!p.id || drops.some(d => d.id === p.id) || (p.t || 0) >= 180) return;
-    if (!p.g && !p.i) return;
+    if (!p.g && !p.i || CUS.on) return;
     drops.push({ id: p.id, x: p.x, y: p.y, g: p.g, i: p.i, t: Math.max(.5, p.t || 0), own: p.o, ownN: p.n, rem: 1 });
   }
   window.dropOk = d => {
@@ -696,13 +686,13 @@
     const sem = mk('form', '', onl); sem.id = 'sembang';
     inp = mk('input', '', sem); inp.maxLength = 120; inp.placeholder = 'Type a message, press Enter';
     mk('button', '', sem, 'Send').type = 'submit';
-    const siarB = mk('button', 'siar', sem, 'Broadcast ' + SIAR_HARGA); siarB.type = 'button'; siarB.title = 'Broadcast to every player in the world (' + SIAR_HARGA + ' gold)';
+    const siarB = mk('button', 'siar', sem, 'Broadcast ' + bal('price.siar')); siarB.type = 'button'; siarB.title = 'Broadcast to every player in the world (' + bal('price.siar') + ' gold)';
     siarB.onclick = () => { const t = inp.value.trim().slice(0, 100); if (!t) { toast('Type a message first'); inp.focus(); return; } if (siar(t)) { inp.value = ''; bukaSembang(false); } };
     const atas = mk('div', 'atas', onl);
     $('bChat').onclick = () => bukaSembang(!onl.classList.contains('buka'));
     // Mod serangan dipilih dalam tetingkap PK Mode (ui-eo.js)
     ONL.setPvp = v => { ONL.pvp = !!v; toast(v ? 'PK Mode. Cronus and Market stay safe areas.' : 'Peace Mode.'); if (!v && P.target && P.target.rp) P.target = null; S.metaT = 0; modIkon(); };
-    window.tukarWatak = async () => { save(); await simpanAwan(true); location.reload(); };
+    window.tukarWatak = async () => { if (ONL.aktif) await Promise.race([cuSimpan(true), new Promise(r => setTimeout(r, 4000))]); location.reload(); };
     bilEl = mk('span', 'bil', atas);
     sem.onsubmit = e => {
       e.preventDefault(); const t = inp.value.trim().slice(0, 120); if (!t) { bukaSembang(false); return; }
@@ -716,20 +706,23 @@
     bilangan();
   }
   // ---------- Siaran dunia (semua pemain) ----------
-  const SIAR_HARGA = 50; let siarAkhir = 0, banner = null; const siarQ = [];
+  let siarAkhir = 0, banner = null; const siarQ = [];
   function sertaiDunia() {
     if (ONL.dunia) return;
-    const ch = ONL.dunia = sb.channel('rimba:dunia', { config: { broadcast: { self: false } } });
+    const ch = ONL.dunia = sb.channel('cronus:dunia', { config: { broadcast: { self: false } } });
     ch.on('broadcast', { event: 'siar' }, ({ payload: p }) => tunjukSiar(String(p.n).slice(0, 14), String(p.t).slice(0, 100)));
     ch.subscribe();
   }
   function siar(t) {
     if (!ONL.dunia) return false;
     if (now() - siarAkhir < 15) { toast('Wait a moment before broadcasting again'); return false; }
-    if (P.gold < SIAR_HARGA) { toast('A broadcast costs ' + SIAR_HARGA + ' gold'); return false; }
-    P.gold -= SIAR_HARGA; siarAkhir = now(); save();
-    ONL.dunia.send({ type: 'broadcast', event: 'siar', payload: { n: ONL.w.nama, t } });
-    tunjukSiar(ONL.w.nama, t); return true;
+    const h = bal('price.siar'); if (P.gold < h) { toast('A broadcast costs ' + h + ' gold'); return false; }
+    siarAkhir = now();
+    cuTx('siar').then(r => {
+      if (!r.ok) { siarAkhir = 0; if (r.m) toast(r.m); return; }
+      ONL.dunia.send({ type: 'broadcast', event: 'siar', payload: { n: ONL.w.nama, t } }); tunjukSiar(ONL.w.nama, t);
+    });
+    return true;
   }
   function tunjukSiar(n, t) {
     logMsg(null, '[Broadcast] ' + n + ': ' + t, 'siar');
@@ -748,7 +741,7 @@
   function logMsg(n, t, cls) {
     if (!logEl) return;
     const p = mk('p', cls || '', logEl);
-    if (n) { mk('b', '', p, n + ': '); p.append(t); } else p.textContent = t;
+    if (n) { mk('b', '', p, n + ': '); p.append(t); } else p.textContent = cls === 'sis' ? BHS.t(t) : t;
     while (logEl.children.length > 30) logEl.firstChild.remove();
     logEl.scrollTop = logEl.scrollHeight;
   }

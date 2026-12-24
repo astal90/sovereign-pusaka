@@ -1,0 +1,101 @@
+// Sambungan server Cronus Ujian (0.8). Untuk watak dalam akaun, server memegang emas, EP, level, EXP, barang, telur, Eudemon dan quest.
+// Klien hanya menghantar permintaan (public.cu_*) dan memaparkan jawapannya. Angka dalam klien ialah anggaran untuk paparan sahaja.
+// Tanpa akaun (CUS.on = false) game berjalan seperti biasa pada peranti ini, dan simpanannya tidak pernah masuk ke server.
+const CUS={on:false,id:null,w:null,versi:-1,beza:0,sibuk:0,rantai:Promise.resolve(),bunuh:new Map(),mayat:[],petKotor:0,luar:'',luarT:0,putus:0,tetas:new Set()};
+const CU_ATAU='No connection to the server. Please try again.';
+const cuUuid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(v=>v.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};
+const cuTidur=t=>new Promise(r=>setTimeout(r,t));
+// Satu panggilan RPC. Pulangkan {d} atau {e: mesej, putus, tiada}. putus = jawapan tidak diterima, jadi keadaan di server belum diketahui.
+async function cuRpc(nama,arg,ulang=0){for(let i=0;;i++){let r;try{r=await ONL.sb.rpc(nama,arg)}catch(x){r={error:{message:String(x&&x.message||x)}}}
+ const e=r.error;if(!e)return{d:r.data};if(e.code==='CU001')return{e:e.message};if(e.code==='PGRST202'||e.code==='42883')return{e:'The Cronus server is not installed yet.',tiada:1};
+ if(/JWT|not authenticated/i.test(e.message)||e.code==='42501')return{e:'Please sign in again.'};
+ const rangkaian=!e.code||/^5|^08|^PGRST0/.test(e.code);if(!rangkaian){console.warn('cu',nama,e.code,e.message);return{e:'Something went wrong. Nothing was changed.'}}
+ if(i>=ulang)return{e:CU_ATAU,putus:1};await cuTidur(700*(i+1))}}
+// Semua panggilan yang menulis berjalan satu demi satu mengikut turutan
+const cuBaris=f=>{const r=CUS.rantai.then(f);CUS.rantai=r.catch(x=>console.error(x));return r};
+// ---------- Keadaan server ke dalam game ----------
+const cuMs=t=>t?Date.parse(t)-CUS.beza:0;
+function cuEo(e,lama){const d={v:1,n:0,ep:+e.ep,eq:e.eq,bag:e.bag,it:{...e.it},wh:{items:e.wh.items.map(i=>['e',i]),it:e.wh.it,gold:+e.wh.gold,slots:+e.wh.slots},hunt:Object.fromEntries(Object.entries(e.hunt).map(([k,n])=>[k,{n:+n}])),hari:e.hari.d?{d:e.hari.d,s:+e.hari.s,c:e.hari.c||{}}:{},buff:{dexp:cuMs(e.buff.dexp),bless:cuMs(e.buff.bless)},log:[],rec:lama?.rec||[]};delete d.it.akar;delete d.it.restu;eoSah.add(d);return d}
+function cuPet(s,q={}){Object.assign(q,{id:s.id,k:s.k,u:s.u,lv:+s.lv,xp:+s.xp,ev:+s.ev});if(s.n)q.n=s.n;else delete q.n;const t=Math.min(BINTANG,Math.floor(Math.max(0,purata(s.g))+1e-6)/100);q.s=t;q.eo={g:s.g,i:s.i,l:+s.l,r:+s.r,m:+s.m,p:+s.p,d:s.d&&s.d.h?{h:s.d.h,s:+s.d.s,b:+s.d.b}:{},s:t};_pSah.add(q.eo);return q}
+// Emas yang masih di atas tanah sudah dikira oleh server, tetapi hanya ditunjukkan selepas dikutip (atau selepas ia hilang)
+const cuEmas=()=>{if(CUS.on&&CUS.w&&P)P.gold=Math.max(0,CUS.w.e.gold-drops.reduce((a,d)=>a+(d.cu&&!d.off?d.g:0),0))};
+function cuIsi(T,w){const e=w.e;T.lv=+e.lv;T.xp=+e.xp;T.gold=+e.gold;T.q=+e.q;T.qn=+w.siap;T.tier=+e.tier;T.slot3=+e.azimat?1:0;T.it={eo:cuEo(e,T.it?.eo),akar:+e.it.akar||0,restu:+e.it.restu||0,besi:1,telur0:1,pot:0};
+ const ada=new Map((T.pets||[]).map(q=>[q.id,q]));T.pets=e.pets.map(s=>cuPet(s,ada.get(s.id)));T.telur=Array.from({length:+e.telur},(_,i)=>({id:'t'+i,k:'pocong'}));T.tetas=e.tetas.map(t=>({id:t.id,k:t.k,siap:cuMs(t.siap)}))}
+function cuTerap(w){if(!w||w.id!==CUS.id||w.versi<CUS.versi)return;CUS.w=w;CUS.versi=w.versi;CUS.beza=Date.parse(w.masa)-Date.now();if(!playing||!P)return;
+ const lv=P.lv,q0=P.q,n0=P.qn,pe=new Map(P.pets.map(q=>[q.id,[q.lv,bolehEvolve(q)]]));cuIsi(P,w);cuEmas();
+ if(!CUS.petKotor){P.on=w.e.on.filter(i=>P.pets.some(q=>q.id===i));const g=w.e.gabung;if((P.merge?.d.id||null)!==g)cuDiam(()=>gantiGabung(g?P.pets.find(q=>q.id===g):null))}else P.on=P.on.filter(i=>P.pets.some(q=>q.id===i));
+ cuDiam(syncPets);
+ if(P.lv>lv){const s=stats();P.hp=s.hp;P.mp=s.mp;toast('Level up! You are now level '+P.lv+'!');beep(440,.5,'triangle',.08,1320);burst(P.x,P.y,'#ffe07a',30);fx.push({ring:1,x:P.x,y:P.y,r:3,c:'#ffe07a',t:0,l:.8});skillbar()}
+ for(const q of P.pets){const l=pe.get(q.id);if(l&&!l[1]&&bolehEvolve(q))toast(namaPet(q)+' can evolve to '+STAGE[(q.ev||0)+1]+'! Open the Eudemon window.')}
+ const c=QUEST[P.q];if(c&&P.q===q0&&n0<c[4]&&P.qn>=c[4])toast('Quest complete! Return to the Village Chief.');drawQuest();petbar()}
+let cuSenyap=0;function cuDiam(f){cuSenyap++;try{f()}finally{cuSenyap--}}
+// Keadaan awal watak untuk begin()
+function cuMula(w){CUS.on=true;CUS.id=w.id;CUS.w=w;CUS.versi=w.versi;CUS.beza=Date.parse(w.masa)-Date.now();CUS.bunuh.clear();CUS.mayat=[];CUS.petKotor=0;CUS.ragu=null;CUS.tetas.clear();const l=w.luar||{},s={...fresh(w.kelas,w.jantina)};cuIsi(s,w);
+ s.eq={senjata:{slot:'senjata',w:STARTW[w.kelas]?3:0,r:0,lv:1,p:0},baju:null,azimat:null};s.on=w.e.on.slice();s.hp=+l.hp||9999;s.mp=+l.mp||9999;if(Z[l.z]){s.z=l.z;s.x=+l.x;s.y=+l.y}if(BAJU[l.baju])s.baju=l.baju;if('kutip'in l)s.kutip=l.kutip;if(Array.isArray(l.sk)&&l.sk.length===4)s.sk=l.sk.map(v=>({lv:Math.min(10,Math.max(1,v[0]|0)),xp:Math.max(0,+v[1]||0)}));if(l.mt){s.mounts=['harimau'];s.mount='harimau'}CUS.luar=JSON.stringify(l);return s}
+// Dipanggil selepas begin(): sambung semula gabungan
+function cuSelepas(){const g=CUS.w.e.gabung,q=g&&P.pets.find(q=>q.id===g);if(q)cuDiam(()=>{gantiGabung(q);petbar()});cuEmas()}
+// ---------- Transaksi ----------
+const CU_LAMBAT=()=>document.body.classList.toggle('cusibuk',!!CUS.sibuk);
+// Satu tekanan butang = satu UUID. Panggilan yang diulang kerana talian memakai UUID yang sama, jadi server tidak mengiranya dua kali.
+function cuTx(jenis,arg={},latar){if(!CUS.on)return Promise.resolve({ok:0,m:'Sign in required'});if(!latar){if(CUS.sibuk)return Promise.resolve({ok:0,m:''});CUS.sibuk=1;setTimeout(CU_LAMBAT,250)}
+ const kunci=cuUuid(),id=CUS.id;return cuBaris(async()=>{try{await cuHantarBunuh();if(jenis!=='pet_panggil')await cuHantarPet();if(CUS.putus)return{ok:0,m:CU_ATAU};const r=await cuRpc('cu_tx',{p_watak:id,p_jenis:jenis,p_arg:arg,p_kunci:kunci},3);
+  if(r.e){if(r.putus)cuPutus();return{ok:0,m:r.e}}cuTerap(r.d.watak);return{ok:1,m:[r.d.ok?1:0,r.d.m]}}finally{if(!latar){CUS.sibuk=0;CU_LAMBAT()}}})}
+// Talian terputus: muat semula keadaan sebenar sebaik server boleh dihubungi
+// Bunuhan yang jawapannya hilang: jika versi watak tidak berubah, server belum mengiranya, jadi masukkan semula ke dalam barisan
+function cuRagu(w){const g=CUS.ragu;CUS.ragu=null;if(g&&w.versi===g.v0)for(const[id,v]of g.L){const x=CUS.bunuh.get(id)||{n:0,k:0};CUS.bunuh.set(id,{n:Math.min(200,x.n+v.n),k:Math.min(200,x.k+v.k)})}}
+function cuPutus(){if(CUS.putus)return;CUS.putus=1;const cuba=async()=>{const r=await cuRpc('cu_watak_muat',{p_watak:CUS.id});if(r.d){cuRagu(r.d);CUS.putus=0;cuTerap(r.d);cuBaris(cuHantarBunuh);toast('Connected to the server again')}else setTimeout(cuba,5e3)};setTimeout(cuba,3e3)}
+// ---------- Eudemon di luar dan gabung ----------
+const cuPetKini=()=>({on:P.on.slice(),gabung:P.merge?P.merge.d.id:null});
+async function cuHantarPet(){if(!CUS.petKotor||!CUS.on)return;const a=cuPetKini(),e=CUS.w.e;CUS.petKotor=0;if(JSON.stringify([a.on.slice().sort(),a.gabung])===JSON.stringify([e.on.slice().sort(),e.gabung]))return;
+ const r=await cuRpc('cu_tx',{p_watak:CUS.id,p_jenis:'pet_panggil',p_arg:a,p_kunci:cuUuid()},2);if(r.d)cuTerap(r.d.watak);else{if(r.putus){CUS.petKotor=1;return cuPutus()}toast(r.e);const v=CUS.w;cuTerap(v)}}
+let cuPetT=0;const cuPetUbah=()=>{if(!CUS.on||cuSenyap||!playing)return;CUS.petKotor=1;clearTimeout(cuPetT);cuPetT=setTimeout(()=>cuBaris(cuHantarPet),500)};
+{const a=syncPets;syncPets=function(){a();cuPetUbah()};const b=gantiGabung;gantiGabung=function(d){b(d);cuPetUbah()}}
+// ---------- Bunuhan: dilaporkan setiap dua saat. EXP, emas dan jatuhan dikira oleh server. ----------
+function cuMati(m){if(!ONL.aktif)return;let id=null,j=1e9;Z[z].mobs.forEach((v,i)=>{if(v[0]!==m.k||(v[5]||MOB[v[0]][0])!==(m.n))return;const d=Math.hypot(v[2]-m.hx,v[3]-m.hy);if(d<j){j=d;id=z+':'+i}});if(!id)return;const v=CUS.bunuh.get(id)||{n:0,k:0};v.n=Math.min(200,v.n+1);if(m.el)v.k=Math.min(v.n,v.k+1);CUS.bunuh.set(id,v);CUS.mayat.push({x:m.x,y:m.y,z,b:m.k==='raja'?12:m.el?5:1});if(CUS.mayat.length>40)CUS.mayat.shift();if(!CUS.bunuhT)CUS.bunuhT=setTimeout(()=>{CUS.bunuhT=0;cuBaris(cuHantarBunuh)},2e3)}
+async function cuHantarBunuh(){if(!CUS.bunuh.size||!CUS.on||CUS.putus)return;const L=[...CUS.bunuh].slice(0,20),v0=CUS.versi,my=CUS.mayat.splice(0);for(const[k]of L)CUS.bunuh.delete(k);const r=await cuRpc('cu_bunuh',{p_watak:CUS.id,p_senarai:L.map(([id,v])=>({id,n:v.n,k:v.k}))});
+ if(r.putus){// Jawapan hilang: semak sama ada server sudah mengiranya, supaya tidak dikira dua kali atau hilang
+  const w=await cuRpc('cu_watak_muat',{p_watak:CUS.id},2);CUS.ragu={L,v0};if(w.d){cuRagu(w.d);cuTerap(w.d)}else cuPutus();return}
+ if(r.e){toast(r.e);return}
+ const d=r.d,n=my.filter(a=>a.z===z);let g=+d.emas,b=n.reduce((a,v)=>a+v.b,0);if(g>0&&b){const satu=Math.floor(g/b);for(const a of n)for(let i=0;i<a.b;i++){b--;const h=b?satu:g;g-=h;if(h>0)lay({g:h,cu:1},a)}}
+ cuTerap(d.watak);const lt={};let y=0;for(const i of d.jatuh){if(i.k){num(P,eoNama(i),EOQC[eoQ(i)],1);beep(700,.2,'sine',.05,1100)}else lt[i.id]=(lt[i.id]||0)+i.n}for(const k in lt)num(P,'+'+lt[k]+' '+(k==='akar'?'Root Wood':EOI[k][0]),k==='akar'?'#e0a060':'#ff9d9d',y++);if(d.ditolak&&performance.now()-(CUS.tolakT||-1e6)>6e4){CUS.tolakT=performance.now();toast('Some kills were over the server limit and gave no reward')}}
+{const a=kutipBarang;kutipBarang=function(d){if(!d.cu)return CUS.on?void(d.off=1):a(d);d.off=1;num(P,'+'+d.g+' gold','#ffd45e');beep(1100,.07,'sine',.03,1600);cuEmas()};setInterval(()=>{if(CUS.on&&playing)cuEmas()},1e3)}
+// ---------- Simpanan luar: tempat, HP, MP, rupa dan level skill ----------
+const cuLuar=()=>({z,x:+P.x.toFixed(1),y:+P.y.toFixed(1),hp:Math.max(1,Math.round(P.hp)),mp:Math.round(P.mp),baju:P.baju,kutip:P.kutip||'',sk:P.sk.map(s=>[s.lv,Math.round(s.xp)]),mt:P.mounts.length?1:0});
+function cuSimpan(paksa){if(!CUS.on||!playing||!P)return Promise.resolve();const t=performance.now();if(!paksa&&t-CUS.luarT<2e4)return Promise.resolve();const l=cuLuar(),s=JSON.stringify(l);if(s===CUS.luar&&!CUS.bunuh.size)return Promise.resolve();CUS.luarT=t;return cuBaris(async()=>{await cuHantarBunuh();const r=await cuRpc('cu_watak_simpan',{p_watak:CUS.id,p_luar:l},paksa?2:0);if(r.d)CUS.luar=s})}
+// ---------- Fungsi permainan yang kini dijawab oleh server ----------
+const cuPilih=(asal,f)=>(...a)=>CUS.on?f(...a):asal(...a);
+eoHari=cuPilih(eoHari,()=>new Date(Date.now()+CUS.beza+288e5).toISOString().slice(0,10));
+eoPakai=cuPilih(eoPakai,k=>cuTx('pakai',{k}));eoTanggal=cuPilih(eoTanggal,slot=>cuTx('tanggal',{slot}));eoJual=cuPilih(eoJual,k=>cuTx('jual',{k}));
+eoBonus=cuPilih(eoBonus,(k,s)=>cuTx('bonus',{k,super:!!s}));eoKualiti=cuPilih(eoKualiti,(k,s)=>cuTx('kualiti',{k,super:!!s}));eoLevel=cuPilih(eoLevel,(k,s)=>cuTx('level',{k,super:!!s}));
+eoSoket=cuPilih(eoSoket,k=>cuTx('soket',{k}));eoGem=cuPilih(eoGem,(k,n,g)=>cuTx('gem',{k,n,id:String(g)}));eoGemBuang=cuPilih(eoGemBuang,(k,n)=>cuTx('gem_buang',{k,n}));eoGabungSerpih=cuPilih(eoGabungSerpih,()=>cuTx('gabung_serpih'));
+eoBeli=cuPilih(eoBeli,(id,n)=>EOQ[id]?cuTx('beli_alat',{id:+id}):cuTx('beli',{id:String(id),n}));
+eoMallBeli=cuPilih(eoMallBeli,async(id,n,cara)=>{const r=await cuTx('mall',{id:String(id),n,cara});if(r.ok){const e=eo();e.rec=[id,...e.rec.filter(i=>i!==id)].slice(0,5)}return r});
+eoSimpanBarang=cuPilih(eoSimpanBarang,(t,k)=>t==='e'?cuTx('gudang_alat',{k}):cuTx('gudang_barang',{id:String(k),n:eo().it[k]||0}));
+eoAmbilBarang=cuPilih(eoAmbilBarang,(t,k)=>t==='s'?cuTx('gudang_barang',{id:String(k),n:-(eo().wh.it[k]||0)}):cuTx('gudang_ambil',{k:eo().wh.items[k]?.[1].k||''}));
+eoEmasGudang=cuPilih(eoEmasGudang,n=>cuTx('gudang_emas',{n}));eoBesarGudang=cuPilih(eoBesarGudang,()=>cuTx('gudang_besar'));
+eoTerima=cuPilih(eoTerima,id=>cuTx('buru_terima',{id}));eoTinggal=cuPilih(eoTinggal,id=>cuTx('buru_tinggal',{id}));eoTuntut=cuPilih(eoTuntut,id=>cuTx('buru_tuntut',{id}));eoMasukHarian=cuPilih(eoMasukHarian,()=>cuTx('harian'));
+// Ubat berkesan serta-merta pada peranti ini; server menolak bilangannya di latar belakang
+eoPakaiBarang=cuPilih(eoPakaiBarang,id=>{id=+id;const v=EOI[id],e=eo();if(!v)return{ok:0,m:'Unknown item'};if(P.dead)return{ok:0,m:'You cannot use items now'};if(!(e.it[id]>0))return{ok:0,m:'You need 1 '+v[0]};
+ if(eoUb(id)){const s=stats(),t=v[5]>P.lv?'Requires level '+v[5]:P.pcd>0?'Potions are cooling down':v[3]?P.hp>=s.hp&&'Your HP is full':P.mp>=s.mp&&'Your MP is full';if(t)return{ok:0,m:t};if(!--e.it[id])delete e.it[id];P.pcd=4;P.hp=Math.min(s.hp,P.hp+v[3]);P.mp=Math.min(s.mp,P.mp+v[4]);burst(P.x,P.y,v[3]?'#ff9d9d':'#9dc4ff',14);beep(500,.2,'sine',.06,800);cuTx('guna',{id:String(id)},1).then(r=>{if(!r.ok&&CUS.w)cuTerap(CUS.w)});return{ok:1,m:v[3]?'+'+v[3]+' HP':'+'+v[4]+' MP'}}
+ if(id===CLOVER)return{ok:0,m:'The Eudemon Clover is used when composing at Granny Kebayan'};let pet;if(id===KRIS){const q=P.pets.find(q=>q.id===eoPetKris)||pets[0]?.d;if(!q)return{ok:0,m:'Summon a eudemon first'};pet=q.id}
+ return cuTx('guna',{id:String(id),pet}).then(r=>{if(r.ok&&id===TP){shut();home()}if(r.ok&&id===RTP){shut();eoRawakTempat()}return r})});
+eoKompos=cuPilih(eoKompos,async(t,aId,bId,aid,sup)=>{const A=P.pets.find(q=>q.id===aId);if(!A)return{ok:0,m:'Choose the main eudemon first'};const dulu=petRingkas(A),r=await cuTx('compose',{tab:t,utama:aId,kedua:bId||'',bahan:aid||'',super:!!(t==='main'&&sup)});if(r.ok){skillbar();burst(P.x,P.y,UNSUR[A.u].c,40,50);r.h=[dulu,petRingkas(A)]}return r});
+eoSuperRebirth=cuPilih(eoSuperRebirth,async id=>{const A=P.pets.find(q=>q.id===id);if(!A)return{ok:0,m:'Choose the main eudemon first'};const dulu=petRingkas(A),r=await cuTx('super_rebirth',{id});if(r.ok)r.h=[dulu,petRingkas(A)];return r});
+gain=cuPilih(gain,()=>{});petXp=cuPilih(petXp,()=>{});quest=cuPilih(quest,()=>drawQuest());swap=cuPilih(swap,()=>equipUI());
+revive=cuPilih(revive,(a=>here=>{if(!here)return a(here);if(!P.dead||CUS.sibuk)return;cuTx('hidup').then(r=>{if(!r.ok)return r.m&&toast(r.m);if(!P.dead)return;if(!eoAktif('bless'))P.it.restu++;a(1)})})(revive));
+// Telur dan Eudemon
+const cuTingkapPet=()=>{if($('butir'))return;if(open==='pet')petUI();if(open==='hatch'&&!/INPUT|SELECT/.test(document.activeElement?.tagName))tetasUI()};
+mulaTetas=cuPilih(mulaTetas,()=>{beep(420,.3,'sine',.06,840);cuTx('tetas',{},1).then(r=>{r.ok?cuTingkapPet():toast(r.m)})});
+semakTetas=cuPilih(semakTetas,()=>{if(CUS.putus||window.ONL&&!ONL.aktif)return;for(const e of P.tetas)if(Date.now()>=e.siap+300&&!CUS.tetas.has(e.id)&&P.pets.length<PET_MAX){CUS.tetas.add(e.id);const ada=new Set(P.pets.map(q=>q.id));cuTx('tetas_ambil',{id:e.id},1).then(r=>{if(!r.ok){setTimeout(()=>CUS.tetas.delete(e.id),5e3);return}const q=P.pets.find(q=>!ada.has(q.id));if(!q)return;toast('An egg has hatched! '+namaPet(q)+', element '+UNSUR[q.u].n+(q.u==='petir'?', the rarest of all!':'. It is yours now.'));beep(500,.6,'sine',.09,1500);burst(P.x,P.y,UNSUR[q.u].c,36);cuTingkapPet()})}});
+const cuEvolve=q=>cuTx('pet_evolve',{id:q.id}).then(r=>{if(r.ok){const p=pets.find(p=>p.d===q)||P;burst(p.x,p.y,UNSUR[q.u].c,50,50);fx.push({ring:1,x:p.x,y:p.y,r:3,c:UNSUR[q.u].c,t:0,l:.9});beep(330,.8,'sine',.1,1400)}return r});
+evolveSatu=cuPilih(evolveSatu,q=>cuEvolve(q).then(r=>{if(r.ok)toast(namaPet(q)+' evolved to '+STAGE[q.ev]+'!');else if(r.m)toast(r.m);cuTingkapPet()}));
+evolveSemua=cuPilih(evolveSemua,async()=>{let n=0;for(const q of[...P.pets])while(bolehEvolve(q)){const r=await cuEvolve(q);if(!r.ok){if(r.m)toast(r.m);return cuTingkapPet()}n++}toast(n?n+' evolution(s) completed!':'No eudemon can evolve yet. Adult needs level '+EVOLVE[0]+', Legendary needs level '+EVOLVE[1]+'.');cuTingkapPet()});
+const cuBuangPet=q=>{P.on=P.on.filter(i=>i!==q.id);if(P.merge?.d===q)gantiGabung(null);syncPets();return cuTx('pet_buang',{id:q.id})};
+// Kedai Mother Suri: senjata lama tidak lagi dijual; yang lain dibeli melalui server
+barangKedai=cuPilih(barangKedai,()=>kdT===3?[{k:'restu',n:'Blessing',d:'Revive on the spot where you fell',c:bal('price.restu'),tx:()=>cuTx('restu_beli',{n:1})},{k:'akar',n:'Root Wood',d:'Magic material. Composing adds '+perpuluhan(KOMPOS_AKAR)+' stars instead of '+perpuluhan(KOMPOS_TAMBAH),c:AKAR_HARGA,tx:()=>cuTx('akar_beli',{n:1})}]
+ :kdT===2&&kdS===0?[{k:'p:telur:1',n:PET.pocong.telur,d:'Hatches in '+TETAS/60e3+' minutes into a Small '+PET.pocong.n+' with a random element',c:PET.pocong.harga,penuh:P.telur.length>=TELUR_MAX&&'Your egg inventory is full. Hatch one first.',tx:()=>cuTx('telur_beli')},{k:'i6',n:'Three Spirits Amulet',d:'Lets you summon 3 eudemons at once, forever. You can also get it by defeating the Root King',c:ROH_HARGA,ada:!!P.slot3,adaT:'You already have this amulet.',tx:()=>cuTx('azimat_beli')}]:[]);
+// Sejarah transaksi datang dari rekod server
+const CU_JENIS={beli_alat:'Bought equipment',beli:'Bought items',mall:'Mall purchase',jual:'Sold an item',pakai:'Equipped an item',tanggal:'Took off an item',bonus:'Bonus forging',kualiti:'Quality upgrade',level:'Level upgrade',soket:'Socket opened',gem:'Gem socketed',gem_buang:'Gem removed',gabung_serpih:'Red Stone combined',gudang_alat:'Warehouse deposit',gudang_ambil:'Warehouse withdrawal',gudang_barang:'Warehouse items moved',gudang_emas:'Warehouse gold moved',gudang_besar:'Warehouse expanded',buru_terima:'Hunt accepted',buru_tinggal:'Hunt abandoned',buru_tuntut:'Hunt reward',harian:'Daily sign-in',telur_beli:'Bought an egg',akar_beli:'Bought Root Wood',azimat_beli:'Bought the Three Spirits Amulet',tetas:'Egg hatching started',tetas_ambil:'Egg hatched',pet_buang:'Eudemon discarded',pet_evolve:'Eudemon evolved',pet_makan:'Eudemon fed',pet_nama:'Eudemon renamed',compose:'Eudemon composing',super_rebirth:'Eudemon Super Rebirth',restu_beli:'Bought a Blessing',hidup:'Blessing used',cerita_tuntut:'Story reward',cabaran:'World challenge changed'};
+mallLog=cuPilih(mallLog,async b=>{const t=uiEl('p','',b,'Loading...'),r=await cuRpc('cu_sejarah',{p_watak:CUS.id});t.remove();if(!b.isConnected)return;if(r.e||!r.d.length)return void uiEl('p','',b,r.e||'No transactions yet.');for(const h of r.d){const q=uiEl('div','elg',b),u=(v,n)=>v?(v>0?'+':'-')+enNo(Math.abs(v))+' '+n:'';uiEl('span','',q,CU_JENIS[h.jenis]||h.jenis);const x=[u(+h.emas,'gold'),u(+h.ep,'EP')].filter(Boolean).join(', ');uiEl('small','',q,(x?x+' · ':'')+new Date(h.at).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}});
+// Bilangan ubat pada butang ubat: semua ubat yang boleh dipakai pada level ini
+const cuUbat=()=>{let n=0;for(const i in P.it.eo.it)if(eoUb(+i)&&EOI[i][5]<=P.lv)n+=P.it.eo.it[i];return n};
