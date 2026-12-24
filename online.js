@@ -161,9 +161,9 @@
     senarai.textContent = '';
     if (gagal) {
       er.textContent = gagal; kad.append(er);
-      if (tiada) mk('p', '', senarai, 'The owner needs to run the server SQL file once. Until then, you can play without an account. That progress stays on this device.');
-      const u = mk('button', 'utama', kad, 'Try again'); u.onclick = () => skrinWatak();
-      const off = mk('button', 'lain', kad, 'Play without an account'); off.onclick = () => { box.hidden = true; ONL.mode = ''; };
+      if (tiada) { kad.querySelector('h2').textContent = 'Play without an account'; er.textContent = ''; mk('p', '', senarai, 'The online server for Cronus is not open yet. You can play now without an account. Your progress is saved on this device only.'); }
+      const off = mk('button', tiada ? 'utama' : 'lain', kad, tiada ? 'Play now' : 'Play without an account'); off.onclick = () => { box.hidden = true; ONL.mode = ''; };
+      const u = mk('button', tiada ? 'lain' : 'utama', kad, 'Try again'); u.onclick = () => skrinWatak();
     }
     const rows = d || [], error = gagal;
     for (const w of rows) {
@@ -465,7 +465,7 @@
     if (ride !== S.ride || dead !== S.dead) need = true;
     if (Math.abs(hp - S.hp) >= 8) need = true;
     if (need && t - S.last >= 0.3) { S.dest = dest; S.mv = P.mv; S.ride = ride; S.dead = dead; S.hp = hp; sendGerak(); }
-    if (P.an > 0.9 && t - S.lastA > 0.35 && !S.sk) { const a = P.aim || P.target; if (a) { S.lastA = t; send('a', { i: ONL.w.id, c: P.cls, k: P.cls === 'pendekar' && P.eq.senjata?.r > 1 ? RAR[P.eq.senjata.r][1] : '', x: +a.x.toFixed(1), y: +a.y.toFixed(1) }); } }
+    if (P.an > 0.9 && t - S.lastA > 0.35 && !S.sk) { const a = P.aim || P.target; if (a) { S.lastA = t; send('a', { i: ONL.w.id, c: P.cls, k: CLS[P.cls].mel ? CLS[P.cls].c2 : '', x: +a.x.toFixed(1), y: +a.y.toFixed(1) }); } }
     S.sk = false;
     if (P.jmp && P.jmp !== S.jmp) { S.jmp = P.jmp; send('j', { i: ONL.w.id, x1: +P.jmp.x1.toFixed(2), y1: +P.jmp.y1.toFixed(2), l: +P.jmp.l.toFixed(3), h: P.jmp.h }); }
     if (t - S.metaT > 2) {
@@ -587,31 +587,26 @@
   function pukulJauh(q, p) {
     q.an = 1; q.aim = { x: p.x, y: p.y };
     if (dist(q, P) > 27) return;
-    if (p.c === 'pendekar') fx.push({ ef: 'sabet', x: p.x, y: p.y, r: .8, c: p.k || '#ffe0a0', t: 0, l: .28, fl: iso(p.x - q.x, p.y - q.y)[0] >= 0 ? 1 : -1, yw: Math.atan2(p.x - q.x, p.y - q.y) });
-    else if (p.c) shots.push({ x: q.x, y: q.y, m: { x: p.x, y: p.y }, tg: EO_LEPAS[p.c], c: p.c === 'pawang' ? '#66e0cf' : '#e9d79a', f: () => {} });
+    if (CLS[p.c]?.mel) fx.push({ ef: 'sabet', x: p.x, y: p.y, r: .8, c: p.k || '#ffe0a0', t: 0, l: .28, fl: iso(p.x - q.x, p.y - q.y)[0] >= 0 ? 1 : -1, yw: Math.atan2(p.x - q.x, p.y - q.y) });
+    else if (p.c) shots.push({ x: q.x, y: q.y, m: { x: p.x, y: p.y }, tg: EO_LEPAS[p.c], c: p.c === 'rimbawan' ? '#e9d79a' : CLS[p.c]?.col || '#e9d79a', f: () => {} });
   }
 
   // Ulang rupa skill pemain lain (atau peranti lain bagi watak sendiri): bulatan rune, aura, kesan di sasaran.
   function skillJauh(A, p, V) {
     const s = CLS[p.c]?.sk[p.s]; if (!s) return;
-    const o = s[5], tx = p.tx ?? A.x, ty = p.ty ?? A.y, col = { pendekar: '#ffb06a', pawang: '#7af0dc', rimbawan: '#c5f57c' }[p.c];
+    const o = s[5], j = s[4], tx = p.tx ?? A.x, ty = p.ty ?? A.y, col = o.col, diri = ['kuat', 'suis', 'sorok', 'totem', 'taunt', 'jiwa'].includes(j);
     A.an = 1; A.aim = { x: tx, y: ty }; A.castT = .35;
-    if (dist(A, P) > 27) { if (s[4] === 'buff') { A.buff = { ...o, c: col }; A.buffT = o.t * (p.m || 1); } return; }
+    if (dist(A, P) > 27) return;
     if (A === P) skv(o.e); else if (SKFX[o.e]) V.push({ e: o.e, t: 0, d: SKFX[o.e].d, L: skBuild(o.e) });
-    const ef = (x, y, r, l = .7, fol) => fx.push({ ef: o.e, x, y, r, c: col, t: 0, l, fol: fol ? A : 0 });
-    const ring = (x, y, r, c) => fx.push({ ring: 1, x, y, r, c, t: 0, l: .5 });
-    if (s[4] === 'aoe') { ef(A.x, A.y, o.r, .95); ring(A.x, A.y, o.r, col); }
-    if (s[4] === 'heal') { ef(A.x, A.y, 2.4, 1.2, 1); burst(A.x, A.y, '#8ff0c8', 24); }
-    if (s[4] === 'buff') { ef(A.x, A.y, 2.2, 1.3, 1); A.buff = { ...o, c: col }; A.buffT = o.t * (p.m || 1); burst(A.x, A.y, col, 24); }
-    if (s[4] === 'rain' && o.self) ef(A.x, A.y, o.r, 1.35, 1);
-    if (s[4] === 'proj') {
-      shots.push({ x: A.x, y: A.y, m: { x: tx, y: ty }, c: o.col, big: 1, f: () => { ef(tx, ty, o.r + .5, .7); ring(tx, ty, o.r, o.col); } });
-      if (o.e === 'panah') shots.push({ x: A.x + .5, y: A.y - .5, m: { x: tx, y: ty }, c: o.col, big: 1, f: () => {} });
-    }
-    if (s[4] === 'rain') for (let k = 0; k < o.n; k++) {
-      const R = o.self ? .1 : o.r * .5;
-      fx.push({ l: .15 + k * .2, t: 0, done: () => { const c = o.self ? A : { x: tx, y: ty }, x = c.x + rand(-R, R), y = c.y + rand(-R, R); if (!o.self) ef(x, y, o.r * .8, .8); fx.push({ l: o.self ? .01 : .32, t: 0, done: () => ring(x, y, o.r * .8, col) }); } });
-    }
+    const ef = (x, y, r, l = .7) => fx.push({ ef: o.e, x, y, r, c: col, t: 0, l });
+    const ring = (x, y, r) => fx.push({ ring: 1, x, y, r, c: col, t: 0, l: .5 });
+    if (diri) { burst(A.x, A.y, col, 24); return; }
+    if (j === 'aoe') { const d = Math.hypot(tx - A.x, ty - A.y) || 1, x = o.di ? tx : A.x + (tx - A.x) / d * (o.f || 0), y = o.di ? ty : A.y + (ty - A.y) / d * (o.f || 0); ef(x, y, o.r, .95); ring(x, y, o.r); }
+    if (j === 'satu') { if (o.kilat) fx.push({ bolt: 1, x: tx, y: ty, c: col, t: 0, l: .35 }); ef(tx, ty, 1.2); }
+    if (j === 'kombo') for (let k = 0; k < o.n; k++) fx.push({ l: .05 + k * .1, t: 0, done: () => fx.push({ ef: 'sabet', x: tx, y: ty, r: .8, c: col, t: 0, l: .22, fl: k % 2 ? 1 : -1, yw: Math.atan2(tx - A.x, ty - A.y) }) });
+    if (['proj', 'rantai', 'pedang'].includes(j)) for (let k = 0; k < (j === 'proj' && o.n || 1); k++) shots.push({ x: A.x, y: A.y, m: { x: tx, y: ty }, tg: k * .07, c: col, big: 1, f: () => ef(tx, ty, (o.r || .8) + .5) });
+    if (j === 'hujan') for (let k = 0; k < o.n; k++) fx.push({ l: .15 + k * .22, t: 0, done: () => { const x = tx + rand(-.5, .5) * o.r, y = ty + rand(-.5, .5) * o.r; ef(x, y, o.r * .8, .8); } });
+    if (j === 'zon') { const c = o.fol || o.alam ? A : { x: tx, y: ty }; for (let k = 0; k < Math.min(8, o.t); k++) fx.push({ l: .1 + k, t: 0, done: () => { ring(c.x, c.y, o.r); ef(c.x, c.y, o.r, .9); } }); }
   }
 
   const _label = label;
@@ -665,14 +660,15 @@
     const t0 = aim || P.target, ok = _skill(i, aim);
     if (!ok || !ONL.w) return ok;
     { const a = P.aim || t0 || P; S.sk = true; send('sk', { i: ONL.w.id, s: i, c: P.cls, tx: +a.x.toFixed(2), ty: +a.y.toFixed(2), m: +skm(i).toFixed(2) }); }
-    const s = CLS[P.cls].sk[i], o = s[5], st = stats(), M = skm(i);
-    const q = t0 && t0.rp ? t0 : null;
-    const hit = (who, mul, delay) => fx.push({ l: delay, t: 0, done: () => { if (pvpOk(who)) hurt(who, st.atk * mul * M); } });
-    if (s[4] === 'aoe') for (const w of ONL.rem.values()) { if (pvpOk(w) && dist(w, P) <= o.r + .4) hit(w, o.m, .15); }
-    if (s[4] === 'proj' && q) hit(q, o.m, Math.min(1, dist(q, P) / 12));
-    if (s[4] === 'rain') {
-      const c = o.self ? P : q;
-      if (c) for (const w of ONL.rem.values()) if (pvpOk(w) && dist(w, c) <= o.r) for (let k = 0; k < o.n; k++) hit(w, o.m * .6, .45 + k * .2);
+    // Pemain lain dalam kawasan atau yang disasar menerima jumlah kuasa skill sekali; pihak penerima dan PVPK mengehadkannya.
+    const s = CLS[P.cls].sk[i], o = s[5], j = s[4], q = t0 && t0.rp ? t0 : null, a0 = q || t0 || P;
+    if (!o.pc && !o.fl) return ok;
+    const K = skKuasa(o, i), d = stats().atk * K.m + K.f, kena = (w, l) => fx.push({ l, t: 0, done: () => { if (pvpOk(w)) hurt(w, d); } });
+    if (['satu', 'kombo', 'proj', 'rantai', 'pedang'].includes(j)) { if (q) kena(q, Math.min(1, dist(q, P) / 12)); }
+    else if (['aoe', 'hujan', 'zon'].includes(j)) {
+      let c = P;
+      if (j === 'aoe' && o.f && a0 !== P) { const l = dist(a0, P) || 1; c = { x: P.x + (a0.x - P.x) / l * o.f, y: P.y + (a0.y - P.y) / l * o.f }; } else if (o.di || j !== 'aoe' && !o.fol) c = a0;
+      for (const w of ONL.rem.values()) if (pvpOk(w) && dist(w, c) <= o.r + .4) kena(w, .3);
     }
     return ok;
   };

@@ -1,7 +1,7 @@
 // Sistem pet: telur, tetasan, unsur, evolve, kompos dan bingkai pet. Dimuat sebelum skrip utama index.html.
 // ---------- Data yang senang diubah ----------
-// Spesies pet. Untuk tambah pet baru: tambah di sini, dan tambah tiga modelnya (peringkat 1-3) serta telurnya dalam PMODEL.
-const PET={pocong:{n:'Pocong',telur:'Pocong Egg',harga:800,at:1}};
+// Spesies diisi oleh eo-eudemon.js daripada data klien EO.
+const PET={};
 const STAGE=['Small','Adult','Legendary'],EVOLVE=[20,40];            // level untuk evolve ke Adult dan ke Legendary
 let TETAS=5*60e3;const TETAS_MAX=6,TELUR_MAX=24,PET_MAX=16,BINTANG=5;let BINTANG_KUASA=.12; // masa tetas (ms) dan had
 let KOMPOS_LV=20,KOMPOS_TAMBAH=1,KOMPOS_AKAR=1.2,AKAR_HARGA=500;   // kompos: level minimum kedua-dua pet, bintang yang ditambah biasa dan dengan Akar Kayu
@@ -30,9 +30,9 @@ const idPet=()=>'P-'+[...crypto.getRandomValues(new Uint8Array(12))].map(v=>'012
 function idLama(){const ada=new Set();for(const q of P.pets){if(typeof q.id==='string'&&/^P-/.test(q.id)&&!ada.has(q.id)){ada.add(q.id);continue}const l=q.id;q.id=idPet();ada.add(q.id);const i=P.on.indexOf(l);if(i>=0)P.on[i]=q.id}}
 const bersihNama=v=>String(v??'').replace(/[^\p{L}\p{N} _'.-]/gu,'').replace(/\s+/g,' ').trim().slice(0,NAMA_PET);
 // Tinggi pet berbanding tinggi watak (TG*BW), jadi pet ikut membesar bila watak dibesarkan. Rakun lebih kecil di PC sahaja.
-const NISBAH={pocong1:.5,pocong2:.76,pocong3:.92},RAKUN_PC=.7,layarPC=()=>innerWidth>760&&innerHeight>520;
-const skalaPet=r=>r.pm==='rakun'?layarPC()?RAKUN_PC:1:NISBAH[r.pm]?NISBAH[r.pm]*TG*BW/PMODEL[r.pm].s:1;
-const tinggiPet=(k,st)=>NISBAH[k+st]?NISBAH[k+st]*TG*BW+(st===3?.12:0):PMODEL[k+st]?.s||1;
+const NISBAH={},RAKUN_PC=.7,layarPC=()=>innerWidth>760&&innerHeight>520;
+let skalaPet=r=>r.pm==='rakun'?layarPC()?RAKUN_PC:1:NISBAH[r.pm]?NISBAH[r.pm]*TG*BW/PMODEL[r.pm].s:1;
+let tinggiPet=(k,st)=>NISBAH[k+st]?NISBAH[k+st]*TG*BW+(st===3?.12:0):PMODEL[k+st]?.s||1;
 // Nama dan bintang di atas kepala pet yang dipanggil
 function tagPet(x,y,k,st,u,n,s){const a=pr(x,floorY(x,y)+tinggiPet(k,st)+.12,y);if(a[2]&&a[0]>-80&&a[0]<VW+80)tag(a[0],a[1],n+(s?' ★'+s:''),UNSUR[u]?.c||'#fff4e0',layarPC()?13:11)}
 function labelPet(){for(const q of pets)if(P.merge?.d!==q.d)tagPet(q.x,q.y,q.d.k,stage(q.d),q.d.u,namaPet(q.d),bintang(q.d))}
@@ -40,13 +40,6 @@ function labelPet(){for(const q of pets)if(P.merge?.d!==q.d)tagPet(q.x,q.y,q.d.k
 // b: tulang [induk,x,y,z] (kedudukan mutlak, tinggi model = 1). w: berat setiap tulang bagi satu titik. s: tinggi dalam dunia. ik: kamera ikon.
 const _ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const PMODEL={
- telur:{v:()=>typeof PET_TELUR!=='undefined'&&PET_TELUR,s:.95,ik:{y:.47,d:3,yaw:.35,ex:.5},b:[[-1,0,0,0]],w:()=>[[0,1]]},
- pocong1:{v:()=>typeof PET_KECIL!=='undefined'&&PET_KECIL,f:'kecil',s:.95,ik:{y:.5,d:2.9,yaw:.3,ex:.42},b:[[-1,0,0,0],[0,0,.1,0],[1,0,.42,0],[1,.19,.36,0],[1,-.19,.36,0],[1,.08,.12,0],[1,-.08,.12,0]],
-  w:(x,y)=>{const a=Math.abs(x),L=x>=0?0:1,ar=_ss(.17,.23,a)*_ss(.12,.2,y)*(1-_ss(.4,.45,y)),lg=1-_ss(.05,.12,y),hd=_ss(.38,.46,y)*(1-ar);return[[3+L,ar],[5+L,lg],[2,hd],[1,Math.max(0,1-ar-lg-hd)]]}},
- pocong2:{v:()=>typeof PET_DEWASA!=='undefined'&&PET_DEWASA,f:'dewasa',s:1.6,ik:{y:1.13,d:2.7,yaw:.3,ex:.45},b:[[-1,0,0,0],[0,0,.5,0],[1,0,.6,0],[2,0,.82,0],[2,.11,.76,0],[2,-.11,.76,0],[1,.045,.5,0],[1,-.045,.5,0],[6,.045,.28,0],[7,-.045,.28,0],[1,.1,.42,0],[1,-.1,.42,0]],
-  w:(x,y)=>{const a=Math.abs(x),L=x>=0?0:1,ar=_ss(.085,.115,a)*_ss(.4,.46,y)*(1-_ss(.78,.83,y)),tn=_ss(.1,.16,a)*(1-_ss(.4,.46,y)),lg=(1-_ss(.42,.54,y))*(1-tn)*(1-ar),sh=lg*(1-_ss(.24,.32,y)),hd=_ss(.79,.84,y)*(1-ar),r=Math.max(0,1-ar-tn-lg-hd),ch=r*_ss(.52,.64,y),k=_ss(-.02,.02,x),th=lg-sh;return[[4+L,ar],[10+L,tn],[8+L,sh],[3,hd],[6,th*k],[7,th*(1-k)],[2,ch],[1,r-ch]]}},
- pocong3:{v:()=>typeof PET_AGUNG!=='undefined'&&PET_AGUNG,f:'agung',s:2,ik:{y:1.45,d:3,yaw:.25,ex:.5},b:[[-1,0,0,0],[0,0,.4,0],[1,0,.6,0],[2,0,.83,0],[2,.12,.76,0],[2,-.12,.76,0],[1,.17,.35,0],[1,-.17,.35,0],[1,0,.38,0]],
-  w:(x,y)=>{const a=Math.abs(x),L=x>=0?0:1,sd=_ss(.165,.21,a),ar=_ss(.1,.13,a)*(1-sd)*_ss(.4,.47,y)*(1-_ss(.78,.84,y)),hd=_ss(.79,.85,y)*(1-sd)*(1-ar),hm=(1-_ss(.15,.42,y))*(1-sd),r=Math.max(0,1-sd-ar-hd-hm),ch=r*_ss(.5,.64,y);return[[6+L,sd],[4+L,ar],[3,hd],[8,hm],[2,ch],[1,r-ch]]}},
  rakun:{v:()=>typeof PET_RAKUN!=='undefined'&&PET_RAKUN,s:.66,ik:{y:.33,d:3,yaw:.85,ex:.8},b:[[-1,0,0,0],[0,0,.45,.15],[1,0,.62,.42],[1,0,.36,-.24],[1,.13,.33,.42],[1,-.13,.33,.42],[1,.13,.33,-.1],[1,-.13,.33,-.1]],
   w:(x,y,z)=>{const tl=(1-_ss(-.3,-.2,z))*(z<-.3?1:1-_ss(.38,.44,y)),lg=(1-_ss(.2,.34,y))*(1-tl),hd=_ss(.32,.46,z)*_ss(.5,.62,y),k=_ss(-.03,.03,x),f=z>.17?4:6;return[[3,tl],[f,lg*k],[f+1,lg*(1-k)],[2,hd],[1,Math.max(0,1-tl-lg-hd)]]}}};
 const _pg={};
@@ -67,16 +60,7 @@ function petRig(k,u){const G=petModel(k);if(!G)return null;const M=PMODEL[k],o=n
 // k: nama spesies, 'telur', 'rakun' atau 'harimau'; s: peringkat pet; u: unsur
 function animal(k,s=1,u){const r=k==='harimau'?tigerRig():petRig(PMODEL[k]?k:k+s,u);if(r)return r;const o=new T3.Group(),body=new T3.Group();o.add(body);return{o,body,B:[]}}
 function aAnimal(r,t,mov,atk=0){if(r.tiger)return tigerAnim(r,t,mov,atk);const B=r.B,b=r.body,S=Math.sin,w=mov?1:0,br=S(t*2);
- if(r.pm==='pocong1'){ // melompat macam pocong
-  const f=t*7.5,h=w*Math.abs(S(f)),sq=w*(1-h)*.1;b.position.y=h*.3;b.position.z=atk*.35;b.scale.set(1+sq,1-sq+br*.01,1+sq);B[1].rotation.set(w*.1+atk*.45,0,S(t*1.4)*.03);B[2].rotation.set(-w*.12+S(t*1.7)*.04-atk*.2,w?0:S(t*.8)*.25,S(t*1.1)*.06);
-  B[3].rotation.set(-w*.5-atk*1.3,0,.1+h*.7+br*.05);B[4].rotation.set(-w*.5-atk*1.3,0,-.1-h*.7-br*.05);B[5].rotation.x=h*.4;B[6].rotation.x=h*.4}
- else if(r.pm==='pocong2'){const f=S(t*7.5)*w;b.position.z=atk*.3;B[1].position.y=.5+w*Math.abs(Math.cos(t*7.5))*.012;B[1].rotation.set(0,f*.07,0);B[2].rotation.set(w*.1+br*.015+atk*.3,-f*.1,S(t*.9)*.015);B[3].rotation.set(-w*.05+S(t*1.2)*.04,w?0:S(t*.6)*.3,0);
-  B[4].rotation.set(-f*.35-atk*1.7+br*.03,0,.06);B[5].rotation.set(f*.35-atk*1.7+br*.03,0,-.06);B[6].rotation.x=f*.5;B[7].rotation.x=-f*.5;B[8].rotation.x=w*Math.max(0,-Math.cos(t*7.5))*.7;B[9].rotation.x=w*Math.max(0,Math.cos(t*7.5))*.7;
-  B[10].rotation.set(w*.3+S(t*2.2)*.1,S(t*1.7)*.12,.1+S(t*1.9)*.12);B[11].rotation.set(w*.3+S(t*2.4)*.1,-S(t*1.8)*.12,-.1-S(t*2.1)*.12)}
- else if(r.pm==='pocong3'){ // terapung
-  b.position.y=.1+S(t*1.8)*.05;b.position.z=atk*.3;B[1].rotation.set(w*.16,0,S(t*1.1)*.02);B[2].rotation.set(br*.015+atk*.2,S(t*.7)*.05,0);B[3].rotation.set(-w*.12+S(t*1.2)*.04,w?0:S(t*.5)*.3,0);B[4].rotation.set(-w*.15-atk*1.8,0,.1+br*.05+atk*.3);B[5].rotation.set(-w*.15-atk*1.8,0,-.1-br*.05-atk*.3);
-  B[6].rotation.set(w*.25+S(t*1.7)*.05,S(t*1.3)*.14,S(t*1.5)*.06);B[7].rotation.set(w*.25+S(t*1.9)*.05,-S(t*1.4)*.14,-S(t*1.6)*.06);B[6].position.y=-.05+S(t*2.1)*.02;B[7].position.y=-.05+S(t*2.3)*.02;B[8].rotation.set(w*.22+S(t*2)*.04,0,S(t*1.6)*.05)}
- else if(r.pm==='rakun'){const f=t*13,a=w*S(f)*.6;b.position.y=w*Math.abs(Math.cos(f))*.03;B[1].rotation.set(w*S(f*2)*.03+atk*.2,0,0);B[2].rotation.set(w*S(f*2)*.05+S(t*1.6)*.05,w?0:S(t*.7)*.4,S(t*1.1)*.04);B[3].rotation.set(-w*.15+S(t*2)*.05,S(t*(mov?6:2.4))*.35,0);B[4].rotation.x=a;B[5].rotation.x=-a;B[6].rotation.x=-a;B[7].rotation.x=a}}
+ if(r.pm==='rakun'){const f=t*13,a=w*S(f)*.6;b.position.y=w*Math.abs(Math.cos(f))*.03;B[1].rotation.set(w*S(f*2)*.03+atk*.2,0,0);B[2].rotation.set(w*S(f*2)*.05+S(t*1.6)*.05,w?0:S(t*.7)*.4,S(t*1.1)*.04);B[3].rotation.set(-w*.15+S(t*2)*.05,S(t*(mov?6:2.4))*.35,0);B[4].rotation.x=a;B[5].rotation.x=-a;B[6].rotation.x=-a;B[7].rotation.x=a}}
 // ---------- Tetasan (ikut jam sebenar, jadi terus berjalan walaupun game ditutup) ----------
 function mulaTetas(e){if(P.tetas.length>=TETAS_MAX){toast('All hatching slots are in use');return}P.telur.splice(P.telur.indexOf(e),1);P.tetas.push({...e,siap:Date.now()+TETAS});beep(420,.3,'sine',.06,840);save()}
 function semakTetas(){if(!P.tetas.length||window.ONL?.w&&!ONL.aktif)return;let jadi=0;for(const e of[...P.tetas])if(Date.now()>=e.siap&&P.pets.length<PET_MAX){P.tetas.splice(P.tetas.indexOf(e),1);const q={id:idPet(),k:e.k,u:unsurRawak(),lv:1,xp:0,s:0,ev:0};petLahir(q);P.pets.push(q);jadi=q;quest('hatch',q.k)}
@@ -92,7 +76,7 @@ function kompos(q,o,akar){if(!P.pets.includes(q)||!P.pets.includes(o)||q.s>=BINT
 // ---------- Simpanan lama ----------
 // Pet dan tunggangan asal sudah dibuang. Harganya dipulangkan sebagai emas sekali sahaja; senarai asal disimpan dalam petsLama dan mountsLama.
 const MOUNT_LAMA={seladang:250,rusa:1300,kuau:4200,pari:0},PET_LAMA=150,TALI_LAMA=60;
-function buangPetAsal(){let e=0;const l=P.pets.filter(q=>!PET[q.k]),m=P.mounts.filter(k=>!MT[k]);if(l.length){P.petsLama=[...(P.petsLama||[]),...l];P.pets=P.pets.filter(q=>PET[q.k]);e+=l.length*PET_LAMA}
+function buangPetAsal(){euTukarLama();let e=0;const l=P.pets.filter(q=>!PET[q.k]),m=P.mounts.filter(k=>!MT[k]);if(l.length){P.petsLama=[...(P.petsLama||[]),...l];P.pets=P.pets.filter(q=>PET[q.k]);e+=l.length*PET_LAMA}
  if(m.length){P.mountsLama=[...(P.mountsLama||[]),...m];P.mounts=P.mounts.filter(k=>MT[k]);e+=m.reduce((a,k)=>a+(MOUNT_LAMA[k]||0),0)}if(!MT[P.mount])P.mount=P.mounts[0]||null;
  if(P.it.net){e+=P.it.net*TALI_LAMA;P.it.net=0}P.on=P.on.filter(i=>P.pets.some(q=>q.id===i));if(P.kutip&&!KUTIP[P.kutip])P.kutip='rakun';P.gold+=e;return e}
 // ---------- Bingkai kompos di Nenek Kebayan (ui/kompos.webp, 1122 x 1402) ----------

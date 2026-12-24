@@ -1,0 +1,17 @@
+/* Class dan skill Chronicles (binaan ujian) */
+#classes.sepuluh{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:min(900px,100%)}
+#classes.sepuluh button{padding:4px 6px 8px;border-radius:12px}#classes.sepuluh b{font-size:16px;line-height:1.2}#classes.sepuluh small{font-size:12px;line-height:1.25;display:block}
+#classes.sepuluh .kunci{opacity:.6;cursor:default}#classes.sepuluh .kunci i{display:grid;place-items:center;height:130px;font:700 54px/1 "Baloo 2",sans-serif;color:var(--gold)}
+@media(max-width:720px){#classes.sepuluh{grid-template-columns:repeat(3,minmax(0,1fr))}#classes.sepuluh small{display:none}#classes.sepuluh b{font-size:14px}#classes.sepuluh .kunci i{height:100px}}
+@media(max-height:520px){#classes.sepuluh{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#classes.sepuluh small{display:none}#classes.sepuluh canvas{height:66px}#classes.sepuluh .kunci i{height:66px;font-size:32px}#classes.sepuluh b{font-size:13px}#classes.sepuluh button{padding:2px 3px 4px}}
+#slots button.kosong canvas{opacity:0}
+#slots button.xps{box-shadow:0 0 0 2px #ffd45e,0 0 12px 3px #ffb03a}
+#start:has(.sepuluh) #logo{width:min(190px,24vh,46vw)}#start:has(.sepuluh)>div>p:not(#how){margin-top:4px}
+@media(max-height:820px){#start:has(.sepuluh) h1+p,#start:has(.sepuluh) #how{display:none}#start:has(.sepuluh){gap:8px;align-content:start}}
+/* skrin memuatkan */
+#muatan{position:fixed;inset:0;z-index:70;background:linear-gradient(#0d060000 55%,#0d0604e0),url(latar.jpg) center top/cover #1a0e0a;font:600 15px/1.35 "Baloo 2",system-ui,sans-serif;color:#fbeccb;text-shadow:0 1px 3px #000,0 0 8px #000;transition:opacity .25s}
+#muatan.hilang{opacity:0;pointer-events:none}#muatan .k{position:absolute;left:50%;bottom:max(5vh,18px);transform:translateX(-50%);width:min(440px,78vw);text-align:center}
+#muatan .r{display:flex;justify-content:space-between;gap:12px}#muatan .p{color:#ffdf8a;font-variant-numeric:tabular-nums}
+#muatan .b{height:5px;margin-top:5px;border-radius:4px;overflow:hidden;background:#00000080;box-shadow:0 0 0 1px #f4c65455}#muatan i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(#ffeaa6,#f4c654 45%,#b9801f);transition:width .15s linear}
+#muatan .m{margin:0 0 8px}#muatan .a{margin-bottom:10px;min-height:42px}#no3d{z-index:80}
+body:has(#akaun:not([hidden])) #start{visibility:hidden}

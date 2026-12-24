@@ -1,0 +1,139 @@
+// Pertarungan class Chronicles (binaan ujian peribadi): skill, kesan, badan ikut baju besi, gerakan ikut senjata dan pilihan class.
+// Dimuat selepas skrip utama dan tetingkap, sebelum online.js. Data: eo-kelas.js. Kekuatan skill ialah nilai ujian sementara dalam Game Balance > Skills.
+// ---------- Badan ikut baju besi ----------
+WEAP.eo=()=>[]; // senjata EO ialah mesh sendiri
+const EOBD={};
+function eoBadanTiba(id,H){const q=EOBD[id];if(!q||q.siap)return;const X=q.X;H.eo=1;H.bones=EO_BADAN.tulang[X];q.siap={H,g:heroDecode(H),m:new T3.MeshStandardMaterial({map:q.t,roughness:.8,alphaTest:.4,side:T3.DoubleSide,color:new T3.Color(.78,.69,.61)})};
+ for(const r of rigs.values())if(r.bdTunggu===id)r.kk='';for(const f of q.f.splice(0))f()}
+function eoBadanMuat(id,X,f){let q=EOBD[id];if(!q){q=EOBD[id]={X,f:[],n:0};const muat=()=>{const s=document.createElement('script');s.src='badan/'+id+'.js';s.onload=()=>s.remove();s.onerror=()=>{s.remove();if(q.n++<4)setTimeout(muat,3e3*q.n)};document.head.append(s)};q.t=new T3.TextureLoader().load('badan/'+id+'.webp');q.t.flipY=false;q.t.encoding=T3.sRGBEncoding;q.t.anisotropy=4;muat()}if(q.siap)return q.siap;if(f)q.f.push(f);return null}
+const EO_ASAS_BD={1131040:1,2131090:1}; // badan asas (hero-m, hero-f) sudah dimuat bersama game
+const eoBadanId=o=>{const X=o.sex==='p'?'F':'M';return o.bd&&typeof EO_BADAN!=='undefined'?(id=>EO_ASAS_BD[id]?'':id)(EO_BADAN.peta[X][o.bd]||''):''};
+const eoBadan=o=>{const id=eoBadanId(o);return id?eoBadanMuat(id,o.sex==='p'?'F':'M'):null};
+{const a=eoLook;eoLook=()=>{const r=a(),i=P?.it?.eo&&eo().eq.armor;if(i)r.bd=Math.floor(i.id/10)*10;return r}}
+{const a=heroBody;heroBody=function(o){const r=a(o),id=eoBadanId(o);if(id&&!EOBD[id]?.siap)r.bdTunggu=id;return r}}
+// ---------- Rupa kesan ikut warna class ----------
+for(const k in EOKL){const c=[EOKL[k][8],EOKL[k][9]];SKFX['eo_'+k+'_a']={c,rune:0,aura:.6,wave:1,pil:0,pt:['spin'],sh:2,d:.9};SKFX['eo_'+k+'_x']={c,rune:1.3,aura:1.2,wave:2,pil:1,pt:['spin','ember'],sh:7,d:1.6};SKFX['eo_'+k+'_b']={c,rune:1,aura:.7,wave:1,pil:1,pt:['rise','star'],sh:0,d:1.4,buff:1};EF3['eo_'+k+'_a']=EF3.tebas;EF3['eo_'+k+'_x']=EF3.ribut||EF3.hentak;EF3['eo_'+k+'_b']=EF3.angin}
+// ---------- Senarai skill dan petak F1 hingga F4 ----------
+// P.sk ikut turutan CLS[..].sk. s = petak pilihan pemain (1 hingga 4). Petak kosong diisi sendiri dengan skill aktif tertinggi yang sudah terbuka.
+const skAktif=s=>s[4]!=='pasif'&&s[4]!=='tiada';
+function skSusun(cls,sk,lama){const L=CLS[cls].sk,m=new Map((Array.isArray(sk)?sk:[]).filter(q=>q&&q.id).map(q=>[q.id,q]));return L.map(s=>{const q=m.get(s[5].id);return{id:s[5].id,lv:Math.min(10,Math.max(1,q?.lv|0||1)),xp:Math.max(0,+q?.xp||0),...(q?.s>0&&q.s<5?{s:q.s|0}:{})}})}
+let slotK='',slotV=[-1,-1,-1,-1];
+function slotKini(){const L=CLS[P.cls].sk,k=P.cls+P.lv+'|'+P.sk.map(q=>q.s||0).join('');if(k===slotK)return slotV;slotK=k;const v=[-1,-1,-1,-1],buka=i=>P.lv>=L[i][1]&&skAktif(L[i]);P.sk.forEach((q,i)=>{if(q.s&&buka(i)&&v[q.s-1]<0)v[q.s-1]=i});
+ const sisa=L.map((_,i)=>i).filter(i=>buka(i)&&!v.includes(i)).reverse(),ambil=f=>{const i=sisa.findIndex(f);return i<0?-1:sisa.splice(i,1)[0]};
+ if(v[3]<0)v[3]=ambil(i=>L[i][5].xp);const serang=i=>!L[i][5].xp&&['aoe','satu','kombo','proj','hujan','zon','rantai','pedang'].includes(L[i][4]);for(const f of[serang,i=>!L[i][5].xp,()=>true])for(let n=0;n<4;n++)if(v[n]<0)v[n]=ambil(f);return slotV=v}
+function slotPasang(i,n){for(const q of P.sk)if(q.s===n)delete q.s;P.sk[i].s=n;const v=slotKini();sel=n-1;save();skillbar();return v}
+const slotSk=n=>{const i=slotKini()[n];return i<0?null:CLS[P.cls].sk[i]};
+choose=function(n,senyap){const s=slotSk(n);if(!s){if(!senyap)toast('This slot is empty. New skills open as you level up.');return 0}sel=n;BTN.forEach((b,k)=>b.e.classList.toggle('sel',k===n));return 1};
+cast=function(c){const m=mobAt(c);let t=m;if(m)P.target=m;else{const d=dist(c,P),q=Math.min(1,7.5/d);t={x:P.x+(c.x-P.x)*q,y:P.y+(c.y-P.y)*q}}if(m&&dist(m,P)>8){toast('Target is too far away');return}const i=slotKini()[sel];if(!P.jmp&&i>=0){P.path=[];skill(i,t)}};
+// ---------- Ikon skill asal ----------
+const skAtlas=new Image();skAtlas.src='ui/eo-skil.webp';
+function skIkon(c,n){const f=()=>{const g=c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(skAtlas,n%12*64,(n/12|0)*64,64,64,0,0,c.width,c.height);g.restore()};skAtlas.complete&&skAtlas.naturalWidth?f():skAtlas.addEventListener('load',f,{once:true})}
+{const a=icon;icon=function(g,i,p){if(i>3)return a(g,i,p);const s=slotSk(i);g.clearRect(0,0,112,112);if(s)skIkon(g.canvas,s[5].ik)};const b=ikonKe;ikonKe=function(c,k){k.startsWith('s:')?skIkon(c,+k.slice(2)):b(c,k)}}
+// ---------- Kuasa skill ----------
+// Jumlah peratus asal T: 200% pertama dikira penuh, bahagian selebihnya didarab skill.over. Kuasa tetap (contoh 70 magic damage) memakai skala stat yang sama seperti peralatan.
+function skKuasa(o,i,pc=o.pc){const T=pc/100,b=bal('skill.over');return{m:(T<=2?T:2+(T-2)*b)*bal(o.xp?'skill.xp':'skill.mul')*skm(i),f:(o.fl||0)*EO_CFG.skala}}
+const skCd=(s)=>s[3]*bal('skill.cd');
+const skDalam=(x,y,r)=>mobs.filter(q=>!q.dead&&Math.hypot(q.x-x,q.y-y)<=r+.4);
+function skPukul(q,d,o,stun){hurt(q,d,o.col);burst(q.x,q.y,SKFX[o.e].c[0],6,50);burst(q.x,q.y,SKFX[o.e].c[1],3,40);if(stun&&!q.dead&&q.k!=='raja')q.stun=Math.max(q.stun||0,stun)}
+const skEf=(o,x,y,r,l=.7,fol)=>fx.push({ef:o.e,x,y,r,c:o.col,t:0,l,fol}),skGelang=(o,x,y,r)=>{fx.push({ring:1,x,y,r,c:o.col,t:0,l:.5});shk=Math.min(9,shk+2)};
+const skLepas=()=>EO_LEPAS[P.cls]||.25,skNanti=(s,f)=>fx.push({l:s,t:0,done:f});
+// Buff yang sedang aktif: P.bf = {id: {t, o}}. P.buff kekal sebagai aura sahaja.
+function skBuff(o,t,ik){P.bf||={};P.bf[o.id]={t,o,ik};P.buff={e:'eo_'+P.cls+'_b',c:o.col};P.buffT=Math.max(P.buffT>0?P.buffT:0,Math.min(t,6))}
+const skHidup=k=>P.bf&&Object.values(P.bf).filter(b=>b.t>0&&b.o[k]!==undefined).map(b=>b.o[k])||[];
+{const a=stats;stats=function(){const s=a();if(!P.bf&&!P.suis)return s;for(const v of skHidup('atk'))s.atk*=v;for(const v of skHidup('spd'))s.spd*=v;if(P.suis?.o.atk)s.atk*=P.suis.o.atk;return s}}
+{const a=hurt;hurt=function(m,d,c){const k=skHidup('krit')[0];if(k&&Math.random()<.12)d*=1+k;return a(m,d,c)}}
+{const a=harm;harm=function(d,sihir){if(P.dead||P.sorok)return;for(const v of skHidup('elak'))if(Math.random()<v){num(P,'Miss','#cfe4ff');return}
+ for(const q of P.tot||[])if(q.o.dr)d*=1-q.o.dr;if(P.per>0){const x=Math.min(P.per,d);P.per-=x;d-=x;num(P,'Shield -'+Math.round(x),'#9fd8ff');if(P.per<=0)burst(P.x,P.y,'#9fd8ff',20);if(d<1)return}
+ a(d,sihir);if(P.dead&&(P.tot||[]).some(q=>q.o.hidup)){P.tot=P.tot.filter(q=>!q.o.hidup);P.dead=0;P.deadT=0;deadUI(0);P.hp=stats().hp*.2;burst(P.x,P.y,'#8ff0a8',40);toast('Wizard Of Death revived you')}}}
+{const a=die;die=function(m){a(m);(P.mati||=[]).push({x:m.x,y:m.y,t:T});if(P.mati.length>20)P.mati.shift();const L=CLS[P.cls].sk;if(L.some(s=>s[5].xp&&s[1]<=P.lv)&&P.xm<100){P.xm=Math.min(100,(P.xm||0)+bal('skill.xpKill')*(m.k==='raja'?5:m.el?3:1));if(P.xm>=100)toast('XP is full. Your XP skill is ready!')}}}
+// ---------- Skill ----------
+// i = nombor dalam CLS[..].sk. Pulangkan 1 jika skill benar-benar keluar.
+skill=function(i,aim){const s=CLS[P.cls].sk[i];if(!s||P.dead||P.lv<s[1]||!skAktif(s)||P.cds[i]>0)return 0;const o=s[5],j=s[4],st=stats(),kata=m=>{if(!auto)toast(m);return 0};
+ if(j==='suis'&&P.suis?.i===i){P.suis=null;P.cds[i]=skCd(s);toast(s[0]+' is off');return 1}
+ if(j==='zon'&&o.alam&&P.zon?.some(q=>q.o.alam)){const q=P.zon.find(q=>q.o.alam);if(dist(q,P)>.5&&dist(q,P)<30){P.x=q.x;P.y=q.y;P.path=[];burst(P.x,P.y,o.col,24);P.cds[i]=2;return 1}}
+ if(o.xp){if((P.xm||0)<100)return kata('XP is not full yet. Defeat monsters to fill it.')}else if(P.mp<s[2])return kata('Not enough MP');
+ if(o.min&&(P.se||0)<o.min)return kata('Not enough Star Energy');
+ let t=aim||(P.target&&!P.target.dead?P.target:mobs.filter(m=>!m.dead).sort((a,b)=>dist(a,P)-dist(b,P))[0]);const jr=o.jr||8;
+ if(['satu','kombo','rantai','pedang'].includes(j)){if(aim&&!aim.hp&&!aim.rp)t=mobs.filter(m=>!m.dead&&dist(m,aim)<1.6).sort((a,b)=>dist(a,aim)-dist(b,aim))[0];if(!t||t.dead||dist(t,P)>jr+(t.k==='raja'?1:0))return kata('No target nearby')}
+ else if((j==='proj'||j==='hujan'||j==='zon'&&!o.fol&&!o.alam||o.di)&&(!t||dist(t,P)>8))return kata('No target nearby');
+ if(o.lv&&t.lv>P.lv+5)return kata('This target is too strong for this skill');
+ if(j==='pedang'&&!(P.fs?.n>0))return kata('Flying swords are required. Use Sword Dance first.');
+ let mayat;if(j==='jiwa'){mayat=(P.mati||[]).find(q=>T-q.t<10&&dist(q,P)<=o.r);if(!mayat)return kata('No dead monster nearby')}
+ if(o.xp)P.xm=0;else P.mp-=s[2];P.cds[i]=skCd(s);P.an=1;P.ride=0;P.castT=.35;P.aim=t&&t!==P&&j!=='kuat'?t:null;if(P.sorok&&j!=='sorok')P.sorok=0;skv(o.e);skillXp(i,2);
+ const n=slotKini().indexOf(i);if(BTN[n]){BTN[n].e.classList.remove('hit');void BTN[n].e.offsetWidth;BTN[n].e.classList.add('hit')}if(t)P.face=iso(t.x-P.x,t.y-P.y)[0]>=0?1:-1;beep(300,.25,'sawtooth',.03,700);
+ const K=skKuasa(o,i),D=n=>(st.atk*K.m+K.f)/(n||1),depan=()=>{if(!o.f||!t)return{x:P.x,y:P.y};const d=dist(t,P)||1;return{x:P.x+(t.x-P.x)/d*o.f,y:P.y+(t.y-P.y)/d*o.f}};
+ const kawasan=(x,y,r,d,stun)=>{const L=skDalam(x,y,r);skGelang(o,x,y,r);for(const q of L)d?skPukul(q,d,o,stun):stun&&q.k!=='raja'&&(q.stun=stun,q.agg=2);if(L.length){skillXp(i,1);if(o.cepat)P.cds[i]=Math.max(0,P.cds[i]-o.cepat*L.length);if(o.mpk)P.mp=Math.min(st.mp,P.mp+o.mpk*L.length)}return L};
+ if(j==='aoe'){const c=o.di?t:depan();skEf(o,c.x,c.y,o.r,.95);kawasan(c.x,c.y,o.r,D(),o.stun)}
+ if(j==='satu'){if(o.kilat)fx.push({bolt:1,x:t.x,y:t.y,c:o.col,t:0,l:.35});skEf(o,t.x,t.y,1.2,.7);skPukul(t,D(),o,o.stun);skillXp(i,1);if(o.sedut){const h=Math.round((t.max||0)*o.sedut);P.hp=Math.min(st.hp,P.hp+h);num(P,'+'+h,'#8ff0a8')}}
+ if(j==='kombo'){const pukul=q=>{const kuat=o.x2&&Math.random()<o.x2;for(let k=0;k<o.n;k++)skNanti(.05+k*Math.min(.12,1.1/o.n),()=>{if(q.dead&&!q.rp)return;P.an=Math.max(P.an,.6);fx.push({ef:'sabet',x:q.x,y:q.y,r:.8,c:o.col,t:0,l:.22,fl:k%2?1:-1});if(!q.rp)skPukul(q,D(o.n),o);if(k===o.n-1){if(kuat){const e=skKuasa(o,i,o.pc2);skEf(o,q.x,q.y,2.6,.9);kawasan(q.x,q.y,2.4,st.atk*e.m);num(P,'Divine Royal Star!',o.col,1)}if(o.akhir){skEf(o,q.x,q.y,2.4,.9);kawasan(q.x,q.y,2.2,st.atk*skKuasa(o,i,o.akhir).m)}}});
+   if(o.atk)skBuff(o,o.t,o.ik);if(o.bintang)P.se=Math.min(100,(P.se||0)+o.bintang);if(o.pedang){P.sw=(P.sw||0)+1;const L=P.sw>=3;if(L)P.sw=0;P.fs={n:L?5:o.pedang,t:20,o};if(L)skPukul(q,st.atk*skKuasa(o,i,568).m,o)}skillXp(i,1)};
+  if(o.terjah&&dist(t,P)>1.6)skDash(t,Math.max(.5,dist(t,P)-1.2),.18);pukul(t)}
+ if(j==='proj'){const L=o.n||1;for(let k=0;k<L;k++)shots.push({x:P.x+(k-(L-1)/2)*.35,y:P.y-(k-(L-1)/2)*.35,m:t,tg:skLepas()+k*.07,c:o.col,big:1,f:m=>{let d=D(L);if(o.x2&&Math.random()<o.x2){d+=st.atk*skKuasa(o,i,o.pc2).m;num(P,'Dark Hawk!',o.col,1)}if(m.rp)return;if(!m.hp){skEf(o,m.x,m.y,Math.max(1,o.r),.7);kawasan(m.x,m.y,o.r,d,o.stun);return}skEf(o,m.x,m.y,o.r+.5,.7);o.r>=1?kawasan(m.x,m.y,o.r,d,o.stun):skPukul(m,d,o,o.stun);skillXp(i,1)}})}
+ if(j==='hujan')for(let k=0;k<o.n;k++)skNanti(.15+k*.22,()=>{const x=t.x+rand(-.5,.5)*o.r,y=t.y+rand(-.5,.5)*o.r;skEf(o,x,y,o.r*.8,.8);skNanti(.3,()=>kawasan(x,y,o.r,D(o.n)))});
+ if(j==='rantai'){const kena=new Set(),tuju=(q,x,y,n)=>{kena.add(q);shots.push({x,y,m:q,tg:n===o.n?skLepas():0,c:o.col,big:1,f:m=>{if(m.rp)return;skEf(o,m.x,m.y,1,.6);skPukul(m,D(),o);if(n>1){const w=mobs.filter(v=>!v.dead&&!kena.has(v)&&dist(v,m)<4.5).sort((a,b)=>dist(a,m)-dist(b,m))[0];if(w)tuju(w,m.x,m.y,n-1)}}})};tuju(t,P.x,P.y,o.n);skillXp(i,1)}
+ if(j==='pedang'){const n=P.fs.n;P.fs=null;for(let k=0;k<n;k++)shots.push({x:P.x+Math.cos(k*2.1)*.9,y:P.y+Math.sin(k*2.1)*.9,m:t,tg:.1+k*.09,c:o.col,big:1,f:m=>{if(!m.rp)skPukul(m,D(),o)}});skillXp(i,1)}
+ if(j==='zon'){const c=o.fol||o.alam?P:t;(P.zon||=[]).push({o,i,x:c.x,y:c.y,t:o.t,j:0,d:o.pc?D(o.t):0});P.zon=P.zon.filter((q,k,a)=>a.findLastIndex(v=>v.o.id===q.o.id)===k)}
+ if(j==='totem'){(P.tot||=[]);P.tot=P.tot.filter(q=>q.o.id!==o.id);const c=petakBukaDekat(P.x+.9,P.y+.4);P.tot.push({o,i,x:c.x,y:c.y,t:o.t,j:1,d:o.pc?D():0,ax:P.x,ay:P.y,n:s[0]});toast(s[0]+' is summoned')}
+ if(j==='kuat'){skBuff(o,o.t,o.ik);if(o.perisai)P.per=Math.round(st.hp*o.perisai);burst(P.x,P.y,o.col,24)}
+ if(j==='suis'){P.suis={i,o,t:0};burst(P.x,P.y,o.col,24);toast(s[0]+' is on. Use it again to turn it off.')}
+ if(j==='sorok'){P.sorok={t:o.t,o,x:P.x,y:P.y};P.target=null;setAuto(0);burst(P.x,P.y,'#cfd8e8',30);toast('Monsters cannot see you')}
+ if(j==='taunt'){for(const q of skDalam(P.x,P.y,o.r)){q.agg=2;burst(q.x,q.y,o.col,5)}skGelang(o,P.x,P.y,o.r)}
+ if(j==='jiwa'){P.mati=P.mati.filter(q=>q!==mayat);P.mp=Math.min(st.mp,P.mp+o.mp);num(P,'+'+o.mp+' MP','#9dc4ff');burst(mayat.x,mayat.y,o.col,16)}
+ if(j==='dash'){const c=aim||t&&dist(t,P)<9&&t||{x:P.x+(P.face||1),y:P.y-(P.face||1)};skDash(c,aim||t?Math.min(6,dist(c,P)):5,.16);if(o.spd)skBuff(o,o.t,o.ik);if(o.perisai){P.per=Math.round(st.hp*o.perisai);skBuff(o,o.t,o.ik)}}
+ return 1};
+function petakBukaDekat(x,y){return blocked(x,y)?{x:P.x,y:P.y}:{x,y}}
+function skDash(c,m,l){const d=dist(c,P);if(d<.2)return;const dx=(c.x-P.x)/d,dy=(c.y-P.y)/d;let q=0;for(let r=.25;r<=m;r+=.25){if(blocked(P.x+dx*r,P.y+dy*r))break;q=r}if(q<.3)return;P.jmp={x0:P.x,y0:P.y,x1:P.x+dx*q,y1:P.y+dy*q,t:0,l,h:0};P.path=[]}
+// ---------- Serangan biasa dan skill pasif ----------
+attack=function(m,s){P.ride=0;P.sorok=0;P.an=1;P.aim=null;P.atkT=wp().spd;P.face=iso(m.x-P.x,m.y-P.y)[0]>=0?1:-1;P.back=0;const C=CLS[P.cls],kena=q=>{hurt(q,s.atk);skPasif(q,s)};
+ if(C.mel||!wp().k){fx.push({ef:'sabet',x:m.x,y:m.y,r:.8,c:wp().k?C.c2:'#ffe0a0',t:0,l:.28,fl:P.face});burst(m.x,m.y,'#fff0c0',3,30);kena(m)}else shots.push({x:P.x,y:P.y,m,tg:skLepas(),c:P.cls==='rimbawan'?'#e9d79a':C.col,f:kena})};
+function skPasif(m,st){const L=CLS[P.cls].sk;for(let i=L.length;i--;){const s=L[i],o=s[5];if(s[4]!=='pasif'||P.lv<s[1]||Math.random()>=o.p)continue;const n=o.n||1,d=st.atk*skKuasa(o,i).m/n,sasar=o.r?skDalam(P.x,P.y,o.r):[m];num(P,s[0],o.col,1);skEf(o,o.r?P.x:m.x,o.r?P.y:m.y,o.r||1,.7);skillXp(i,1);for(let k=0;k<n;k++)skNanti(.05+k*.09,()=>{for(const q of sasar)if(!q.dead)skPukul(q,d,o)});return}}
+// Auto fight: XP skill dahulu, kemudian skill serangan dalam petak, buff bila belum aktif. Dash, sembunyi dan sihir bertukar tidak digunakan sendiri.
+function autoSkill(s){const L=CLS[P.cls].sk;for(const n of[3,2,1,0]){const i=slotKini()[n];if(i<0||P.cds[i]>0)continue;const k=L[i],o=k[5],j=k[4];if(['dash','sorok','suis','taunt','jiwa'].includes(j)||o.xp&&(P.xm||0)<100||!o.xp&&P.mp<k[2]+10||j==='kuat'&&P.bf?.[o.id]?.t>1||j==='totem'&&P.tot?.some(q=>q.o.id===o.id)||j==='zon'&&P.zon?.some(q=>q.o.id===o.id)||j==='pedang'&&!P.fs)continue;if(skill(i))return 1}return 0}
+// ---------- Setiap bingkai ----------
+{const a=update;update=function(dt){if(P.sorok){for(const m of mobs)if(m.agg===2)m.agg=3;else if(m.agg===1&&dist(m,P)<4){m.agg=0;m.sr=1}}a(dt);if(playing)skDetik(dt)}}
+function skDetik(dt){if(P.bf)for(const k in P.bf)if((P.bf[k].t-=dt)<=0){if(P.bf[k].o.perisai)P.per=0;delete P.bf[k]}
+ if(P.dead){P.zon=[];P.tot=[];P.suis=null;P.sorok=0;P.per=0;return}
+ if(P.sorok){const q=P.sorok;q.t-=dt;if(q.t<=0||q.o.diam&&dist(q,P)>.3){P.sorok=0;toast('Monsters can see you again')}}if(!P.sorok&&P.sorokL)for(const m of mobs)if(m.sr){m.sr=0;m.agg=1}P.sorokL=!!P.sorok;
+ if(P.fs&&(P.fs.t-=dt)<=0)P.fs=null;
+ if(P.suis){const q=P.suis,o=q.o;q.t+=dt;if(o.mp){P.mp-=o.mp*dt;if(P.mp<=0){P.mp=0;P.suis=null;toast('Not enough MP')}}if(o.bintang){P.se-=o.bintang*dt;if(P.se<=0){P.se=0;P.suis=null}else if(q.t>=1){q.t=0;const L=skDalam(P.x,P.y,o.r).sort(()=>Math.random()-.5).slice(0,o.n),d=stats().atk*skKuasa(o,q.i).m/4;for(const m of L){fx.push({bolt:1,x:m.x,y:m.y,c:o.col,t:0,l:.3});skPukul(m,d,o)}}}}
+ for(const q of P.zon||[]){if(q.o.fol){q.x=P.x;q.y=P.y}q.t-=dt;if((q.j-=dt)>0)continue;q.j=1;skGelang(q.o,q.x,q.y,q.o.r);if(q.d){skEf(q.o,q.x,q.y,q.o.r,.9);for(const m of skDalam(q.x,q.y,q.o.r))skPukul(m,q.d,q.o,!q.st?.has(m)&&q.o.stun?((q.st||=new Set()).add(m),q.o.stun):0)}if(q.o.alam&&dist(q,P)<=q.o.r+1)P.se=Math.min(100,(P.se||0)+q.o.alam)}if(P.zon?.some(q=>q.t<=0||q.z&&q.z!==z))P.zon=P.zon.filter(q=>q.t>0);
+ if(P.tot?.length){for(const q of P.tot){q.t-=dt;if(dist({x:q.ax,y:q.ay},P)>7)q.t=0;if((q.j-=dt)>0)continue;q.j=q.o.hp?2:1.2;fx.push({ring:1,x:q.x,y:q.y,r:.9,c:q.o.col,t:0,l:.9},{bolt:1,x:q.x,y:q.y,c:q.o.col,t:0,l:.5});if(q.o.hp){const s=stats(),h=Math.round(s.hp*q.o.hp);if(P.hp<s.hp){P.hp=Math.min(s.hp,P.hp+h);num(P,'+'+h,'#8ff0a8')}}
+   if(q.d){const m=skDalam(q.x,q.y,q.o.r).sort((a,b)=>dist(a,q)-dist(b,q))[0];if(m){const n=q.o.tri&&Math.random()<q.o.tri?3:1;for(let k=0;k<n;k++)shots.push({x:q.x,y:q.y,m,tg:k*.12,c:q.o.col,big:1,f:w=>skPukul(w,q.d,q.o,q.o.ps&&Math.random()<q.o.ps?q.o.stun:0)})}}}
+  const n=P.tot.length;P.tot=P.tot.filter(q=>q.t>0);if(P.tot.length<n)toast('The summoned creature is gone')}}
+{const a=enter;enter=function(...v){P.zon=[];P.tot=[];P.sorok=0;return a(...v)}}
+// Kotak kesan bagi buff, perisai, tenaga dan pedang terbang
+{const a=kesan;kesan=function(){const r=a(),m=t=>t>90?Math.ceil(t/60)+'m':Math.ceil(t)+'s',L=CLS[P.cls].sk,nm=id=>L.find(s=>s[5].id===id)?.[0]||'';for(const k in P.bf||{}){const b=P.bf[k];r.push(['bf'+k,'s:'+b.ik,m(b.t),nm(+k)+(P.per>0&&b.o.perisai?': shield '+Math.ceil(P.per):' is active')])}
+ if(P.suis)r.push(['suis','s:'+P.suis.o.ik,'ON',nm(P.suis.o.id)+' is active']);if(P.sorok)r.push(['sorok','s:'+P.sorok.o.ik,m(P.sorok.t),'Monsters cannot see you']);for(const q of P.tot||[])r.push(['tot'+q.o.id,'s:'+q.o.ik,m(q.t),q.n+' is active']);if(P.fs)r.push(['fs','s:'+P.fs.o.ik,'×'+P.fs.n,'Flying swords: '+P.fs.n]);if(P.cls==='starguardian'&&P.se>0)r.push(['se','s:'+L[0][5].ik,Math.floor(P.se)+'','Star Energy: '+Math.floor(P.se)]);return r}}
+// ---------- Tukar senjata: senjata paling kuat dalam beg yang boleh dipakai ----------
+swap=async function(){const e=eo(),L=e.bag.filter(i=>eoAsas(i)[1]==='weapon'&&!eoBolehPakai(i)).sort((a,b)=>eoSerang(b)-eoSerang(a));if(!L.length){toast('You have no other weapon in your bag');return}const r=await eoPakai(L[0].k,e.n);toast(r.ok?eoNama(L[0]):r.m);P.atkT=.25;if(r.ok){burst(P.x,P.y,'#ffe9a0',10);beep(800,.12,'square',.03,500)}};
+// Watak tanpa akaun: senjata level 1 class sendiri, sekali sahaja. Watak server menerimanya daripada server.
+{const a=begin;begin=function(s){s={...s,sk:skSusun(s.cls,s.sk)};if(!CUS.on){const i=s.it=s.it||{},e=i.eo;if(!i.eoMula){i.eoMula=1;const b=e&&e.v===1?e:i.eo=eoBaru();if(!b.eq.weapon)b.eq.weapon=eoBuat(EO_KSENJATA[s.cls])}}slotK='';const r=a(s);masukDunia();return r}}
+// ---------- Pilihan class ----------
+{const G=$('classes');G.textContent='';DRAWS.length=0;G.classList.add('sepuluh');const contoh=k=>{const L=Object.keys(EOQ).filter(i=>EOQ[i][2]===k&&EOQ[i][1]==='armor');return L.length?+L[1]:0};
+ for(const k in CLS){const b=uiEl('button','',G),c=uiEl('canvas','',b);c.width=240;c.height=260;uiEl('b','',b,CLS[k].n);const s=uiEl('small','',b,CLS[k].d);b.setAttribute('aria-label',CLS[k].n);
+  b.onclick=()=>{if(old&&sure!==k&&!(window.ONL?.mode==='cipta')){sure=k;s.style.display='block';s.textContent='Tap again to replace the old save.';return}begin(fresh(k,selSex))};
+  const draw=()=>{const sx=selSex,o={...CLS[k].look,hero:1,bare:1,sex:sx,ew:EO_KSENJATA[k],w:k==='rimbawan'?'busur':'eo',bd:contoh(k)},id=eoBadanId(o);if(id&&!eoBadanMuat(id,sx==='p'?'F':'M',()=>selSex===sx&&!playing&&draw()))return;const f=()=>{if(playing||selSex!==sx)return;const h=human(o);aHuman(h,.4,{w:o.w});aHuman(h,.4,{w:o.w});c.getContext('2d').clearRect(0,0,240,260);portrait(c,h,{y:.9,d:4.9})};f();eoAnimMuat(EO_SET[o.ew/1e3|0]);setTimeout(f,900);setTimeout(f,2600)};DRAWS.push(draw)}
+ const t=uiEl('button','kunci',G);t.disabled=true;uiEl('i','',t,'?');uiEl('b','',t,'Thousand Faces');uiEl('small','',t,'Not available yet. The game files for this class are not complete.');
+ let mula=0;const io=new IntersectionObserver(v=>{if(!mula&&v.some(q=>q.isIntersecting)){mula=1;DRAWS.forEach((f,i)=>setTimeout(f,i*60))}});io.observe(G)}
+// ---------- Tetingkap Skill ----------
+function skTerang(s,i){const o=s[5],j=s[4],r=[],pc=v=>Math.round(v*100)+'%';
+ if(j==='tiada')return['Not available yet. '+EOKX[o.s]];
+ const T={aoe:o.f?'Hits every monster in front of you.':o.di?'Hits every monster around the target.':'Hits every monster around you.',satu:'Hits one target.',kombo:'Hits one target '+o.n+' times in a row.',proj:o.n?'Shoots the target '+o.n+' times.':o.r>=1?'Shoots the target and hurts monsters close to it.':'Shoots one target.',hujan:o.n+' strikes fall around the target.',zon:o.alam?'Opens a realm for '+o.t+' s. Use it again to return to its center.':o.fol?'Hits monsters around you every second for '+o.t+' s.':'Hits the target area every second for '+o.t+' s.',rantai:'Hits up to '+o.n+' monsters, one after another.',pedang:'Sends every flying sword at one target.',dash:'Moves you quickly to the chosen place.',
+  kuat:o.elak?'You avoid every attack for '+o.t+' s.':o.krit?'Critical hits hurt '+pc(o.krit)+' more for '+o.t+' s.':o.perisai?'A shield absorbs damage up to '+pc(o.perisai)+' of your HP.':'You move faster for '+o.t+' s.',suis:o.mp?'More attack while it is on. It uses '+o.mp+' MP every second.':'Hits up to '+o.n+' monsters every second. It uses '+o.bintang+' Star Energy every second.',sorok:o.diam?'Hides you from monsters for '+o.t+' s while you stand still.':'Hides you from monsters for '+o.t+' s.',taunt:'Makes the monsters around you attack you.',
+  totem:o.hp?'Restores '+pc(o.hp)+' HP every 2 s and revives you once.':o.dr?'Knights take '+pc(o.dr)+' of the damage you receive.':'Summons a creature that attacks nearby monsters.',jiwa:'Turns a dead monster into '+o.mp+' MP.',pasif:pc(o.p)+' chance to come out by itself when you attack.'}[j];r.push(T);
+ if(o.pc&&j!=='kuat'&&j!=='totem'||o.pc&&o.r&&j==='totem'){const K=skKuasa(o,i);r.push('Power in the client: '+(o.fl?o.fl+' magic damage':enNo(o.pc)+'%')+'. Damage now: about '+enNo(stats().atk*K.m+K.f))}
+ if(o.stun)r.push('Stuns for '+o.stun+' s.');if(o.x2)r.push(pc(o.x2)+' chance of an extra strike.');if(o.atk&&j==='kombo')r.push('Attack +'+pc(o.atk-1)+' for '+o.t+' s.');if(j==='totem')r.push('It leaves when you move away.');return r}
+skillUI=function(t){open='skill';if(typeof t==='number'){skTab=t;skMuka=0}
+ const{teks,tb,img,kad,btn}=eoWin('eoskill','skill-bg',286,429),L=CLS[P.cls].sk,sk=skTab>1?[]:L.map((s,i)=>i).filter(i=>!!L[i][5].xp===(skTab===1)),ms=Math.max(1,Math.ceil(sk.length/6)),sl=slotKini();skMuka=Math.min(skMuka,ms-1);
+ teks(25,8,176,17,'Skill','jdl');tb('tanya2',235,7,19,19,'Help',()=>kad('skill','Skill','',['Skills level up when you use them, up to level 10. Each level adds 12% to the effect.','Tap a skill for details, to use it or to put it on F1 to F4. On PC, right click casts the selected skill.','XP skills need full XP. Every monster you defeat fills it.','Damage and cooldowns are test values that the owner can change in Game Balance.'],[]));tb('x',258,8,18,17,'Close',shut);
+ ['Common','XP Skill','Life','Social'].forEach((n,i)=>tb(i===skTab?'oren':'bata',45+i*51,45,48,19,n,()=>skillUI(i),n,'tab'+(i===skTab?' on':'')).setAttribute('aria-pressed',i===skTab));
+ for(let j=0;j<6;j++){const i=sk[skMuka*6+j],s=L[i],y=77+j*49;img('skill-baris',71,y,192,42);if(!s){img('hatch-petak',28,y+1,39,39);continue}
+  const q=P.sk[i],o=s[5],kunci=P.lv<s[1],aktif=skAktif(s),n=sl.indexOf(i),mp=o.xp?'XP':'MP '+s[2],kaki=s[4]==='pasif'?'Passive':s[4]==='tiada'?'Not available':mp+'  CD '+Math.round(skCd(s))+'s',
+   b=btn(26,y-1,239,44,s[0],()=>kad('s:'+o.ik,s[0],'',[kunci?'Unlocks at level '+s[1]:'Level '+q.lv+(q.lv>9?' (max)':', EXP '+q.xp+'/'+skn(q.lv)),...skTerang(s,i),...(aktif?[o.xp?'Needs full XP':'MP '+s[2]+', cooldown '+Math.round(skCd(s))+' s']:[])],aktif?[['Use',()=>{shut();skill(i)},kunci],...[1,2,3,4].map(k=>['F'+k,()=>{slotPasang(i,k);skillUI()},kunci||n===k-1,1])]:[]),'skb'+(kunci||s[4]==='tiada'?' kc':'')+(n>=0&&n===sel?' on':''));
+  const c=uiEl('canvas','',b);c.width=c.height=112;skIkon(c,o.ik);uiEl('b','',b,s[0]+' Lv:'+(kunci?0:q.lv));uiEl('small','',b,kunci?'Unlocks at level '+s[1]:'EXP: '+(q.lv>9?'Max':q.xp+'/'+skn(q.lv)));if(n>=0)uiEl('i','',b,'F'+(n+1));uiEl('u','',b,kaki)}
+ if(!sk.length)teks(78,190,178,60,[,,'No life skills in this game yet.','No social skills in this game yet.'][skTab],'ksg');
+ tb('btn-kiri',95,371,19,19,'Previous page',()=>{skMuka=Math.max(0,skMuka-1);skillUI()});img('beg-medan',121,371,41,19);teks(121,371,41,19,skMuka+1+'/'+ms,'tg');tb('btn-kanan',169,371,19,19,'Next page',()=>{skMuka=Math.min(ms-1,skMuka+1);skillUI()})};
+// ---------- Potret watak di penjuru HUD: dilukis semula apabila class, jantina atau pakaian bertukar ----------
+{let kunci='',cuba=0;const potret=()=>{const d=document.getElementById('potret');if(!d||!playing||!P||jeda)return;const o=rupa(P.baju,1),k=JSON.stringify([P.cls,o.sex,o.bd,P.baju]);if(k===kunci&&cuba<=0)return;if(k!==kunci){kunci=k;cuba=8}cuba--;
+ let c=d.querySelector('canvas');if(!c){c=document.createElement('canvas');c.width=c.height=160;c.style.cssText='width:100%;height:100%;border-radius:50%;display:block';d.append(c)}
+ const m=human(o);aHuman(m,.4,{w:0});let siap=1;m.o.traverse(q=>{const x=q.material?.map;if(x&&!x.image)siap=0});c.getContext('2d').clearRect(0,0,160,160);portrait(c,m,{y:1.5,d:1.15,yaw:.3});if(siap&&cuba>1)cuba=1};setInterval(potret,1500)}

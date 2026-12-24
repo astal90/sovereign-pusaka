@@ -14,7 +14,7 @@ const EOGEM={1038190:['atk',.1],1038200:['atk',.2],1038220:['dmg',.1],1038230:['
 const YS=1037150,SYS=1037159,RS=1037160,SRS=1037169,VS=1037170,SVS=1037179,SCRAP=1020126,DEXP=810008,BLESS=810010,KRIS=500002,CLOVER=810007,HPP=729215,MPP=729216,TP=1020010,RTP=1020040;
 const eoUb=id=>id>=1010000&&id<1012000;
 // ---------- Keadaan ----------
-const eoBaru=()=>({v:1,n:0,ep:0,eq:{},bag:[],it:{},wh:{items:[],it:{},gold:0,slots:EO_CFG.gudang},hunt:{},hari:{},buff:{},log:[],rec:[]});
+const eoBaru=()=>({v:1,n:0,ep:0,eq:{},bag:[],it:{},wh:{items:[],it:{},gold:0,slots:EO_CFG.gudang},hunt:{},hari:{},buff:{},log:[],rec:[],kn:{}});
 const eoSah=new WeakSet(),eoItemSah=i=>i&&EOQ[Math.floor(i.id/10)*10]&&i.id%10<=4&&Number.isInteger(i.p??0)&&i.p>=0&&i.p<=12;
 // Simpanan diperiksa sekali selepas dimuat: medan yang hilang diisi, barang dengan ID tidak dikenali tidak dipakai supaya permainan tidak terhenti.
 function eo(){let d=P.it.eo;if(d&&eoSah.has(d))return d;if(!d||d.v!==1)d=P.it.eo=eoBaru();else{const b=eoBaru();for(const k in b)if(typeof d[k]!==typeof b[k]||d[k]===null)d[k]=b[k];for(const s in d.eq)if(!eoItemSah(d.eq[s])||EOQ[Math.floor(d.eq[s].id/10)*10][1]!==s)delete d.eq[s];d.bag=(Array.isArray(d.bag)?d.bag:[]).filter(eoItemSah);for(const i of[...d.bag,...Object.values(d.eq)])i.g=(Array.isArray(i.g)?i.g:[]).map(g=>EOGEM[g]?g:0)}eoSah.add(d);return d}
@@ -22,14 +22,14 @@ let eoHari=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'
 const eoAsas=i=>EOQ[Math.floor(i.id/10)*10],eoQ=i=>i.id%10,eoNama=i=>eoAsas(i)[0]+(eoQ(i)?' ('+EOQN[eoQ(i)]+')':'')+(i.p?' +'+i.p:''),eoIkon=id=>'e:'+((EOQ[Math.floor(id/10)*10]||[])[7]??EOI[id]?.[7]??0);
 // stat satu barang, sudah termasuk bonus +N, dalam unit EO: [atk min, maks, def, matk, mdef, elak, tepat, hp, mp]
 function eoStat(i){const b=eoAsas(i)[5][eoQ(i)].slice(),a=i.p&&EOA[Math.floor(i.id/10)*10]?.[i.p-1];if(a)a.forEach((v,k)=>b[k]+=v);return b}
-const eoSerang=i=>{const s=eoStat(i);return P.cls==='pawang'?s[3]:(s[0]+s[1])/2};
+const eoSerang=i=>{const s=eoStat(i);return EOK_MAGIK[P.cls]?s[3]:(s[0]+s[1])/2};
 function eoJumlah(){const t={atk:0,def:0,mdef:0,elak:0,hp:0,mp:0,g:{atk:0,dmg:0,exp:0,hp:0},wpn:0},e=P?.it?.eo&&eo();if(!e)return t;for(const s in e.eq){const i=e.eq[s];if(!i)continue;const v=eoStat(i);if(s==='weapon')t.wpn=eoSerang(i);else t.atk+=eoSerang(i);t.def+=v[2];t.mdef+=v[4];t.elak+=v[5];t.hp+=v[7];t.mp+=v[8];for(const g of i.g||[])if(EOGEM[g])t.g[EOGEM[g][0]]+=EOGEM[g][1]}return t}
-// Dipanggil dari stats() sebelum gabung, skill dan mount. Senjata EO menggantikan nilai senjata game bila lebih tinggi; rupa dan kelajuan kekal ikut senjata game.
-function eoTambah(s){const t=eoJumlah(),k=EO_CFG.skala;s.atk+=t.atk*k+Math.max(0,t.wpn*k-(P.eq.senjata?itemVal(P.eq.senjata):0));s.def+=t.def*k;s.hp+=t.hp*k;s.mp+=t.mp*k;s.eoM=(t.mdef-t.def)*k;s.atk*=1+t.g.atk;s.hp*=1+t.g.hp;s.eoD=1-Math.min(bal('stat.dmgMax'),t.g.dmg);s.eoE=EO_CFG.elak(t.elak)}
+// Dipanggil dari stats() sebelum gabung, skill dan mount.
+function eoTambah(s){const t=eoJumlah(),k=EO_CFG.skala;s.atk+=t.atk*k+t.wpn*k;s.def+=t.def*k;s.hp+=t.hp*k;s.mp+=t.mp*k;s.eoM=(t.mdef-t.def)*k;s.atk*=1+t.g.atk;s.hp*=1+t.g.hp;s.eoD=1-Math.min(bal('stat.dmgMax'),t.g.dmg);s.eoE=EO_CFG.elak(t.elak)}
 const eoAktif=k=>(P?.it?.eo?.buff?.[k]||0)>Date.now();
-const eoExp=()=>(1+eoJumlah().g.exp+(eoAktif('bless')?bal('buff.bless'):0))*(eoAktif('dexp')?bal('buff.dexp'):1)*bal('rate.exp');
-// BP: level, kualiti, +N dan bintang Eudemon yang dipanggil, setiap satu dengan pekali dalam Game Balance
-const eoBP=()=>{const e=P?.it?.eo&&eo();return Math.floor(P.lv*bal('bp.level')+(e?EOSLOT.reduce((a,s)=>a+(e.eq[s]?eoQ(e.eq[s])*bal('bp.quality')+(e.eq[s].p||0)*bal('bp.bonus'):0),0):0)+P.pets.reduce((a,q)=>a+(P.on.includes(q.id)?petBintang(q):0),0)*bal('bp.pet')+1e-6)};
+const eoExp=()=>(1+eoJumlah().g.exp+(eoAktif('bless')?bal('buff.bless'):0)+kstNilai('exp'))*(eoAktif('dexp')?bal('buff.dexp'):1)*bal('rate.exp');
+// BP: level, kualiti, +N, bintang Eudemon yang dipanggil dan Knight (eo-ksatria.js), setiap satu dengan pekali dalam Game Balance
+const eoBP=()=>{const e=P?.it?.eo&&eo();return Math.floor(P.lv*bal('bp.level')+(e?EOSLOT.reduce((a,s)=>a+(e.eq[s]?eoQ(e.eq[s])*bal('bp.quality')+(e.eq[s].p||0)*bal('bp.bonus'):0),0):0)+P.pets.reduce((a,q)=>a+(P.on.includes(q.id)?petBintang(q):0),0)*bal('bp.pet')+kstBP()+1e-6)};
 // ---------- Transaksi ----------
 // Semua perubahan nilai melalui eoTx: semak token (tekan dua kali tidak dikira dua kali), jalankan, semak baki, simpan. Ralat apa pun mengembalikan keadaan asal.
 const eoJika=(ok,m)=>{if(!ok){const e=new Error(m);e.eo=1;throw e}};

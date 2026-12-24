@@ -14,7 +14,7 @@ const BAL_SKEMA={
   ['drop.scrap.1','Red Stone Scrap from normal monsters',.004,0,1,'%'],['drop.scrap.2','Red Stone Scrap from Elites',.06,0,1,'%'],['drop.scrap.3','Red Stone Scrap from the Root King',1,0,1,'%'],['drop.scrap.n','Red Stone Scraps from the Root King',5,1,99,'i'],
   ['drop.q.1r','Normal monster gear: Refined',.18,0,1,'%'],['drop.q.1u','Normal monster gear: Unique',.02,0,1,'%'],['drop.q.2u','Elite gear: Unique',.3,0,1,'%','The rest is Refined'],['drop.q.2e','Elite gear: Elite quality',.1,0,1,'%'],['drop.q.3e','Root King gear: Elite quality',.3,0,1,'%','The rest is Unique'],
   ['drop.root.1','Root Wood from normal monsters',.03,0,1,'%'],['drop.root.2','Root Wood from Elites',.15,0,1,'%'],['drop.root.3','Root Wood from the Root King',1,0,1,'%'],
-  ['drop.game','Game weapon or gold bundle from normal monsters',.15,0,1,'%'],['drop.potion','Red Potion from any monster',.16,0,1,'%']],
+  ['drop.game','Gold bundle from normal monsters',.15,0,1,'%'],['drop.potion','Red Potion from any monster',.16,0,1,'%']],
  Rewards:[
   ['ep.quest','EP for a story quest',20,0,1e4,'i'],['ep.king','EP for the Root King',30,0,1e4,'i'],['ep.daily','EP for the daily sign-in',10,0,1e4,'i'],
   ['hunt.count','Monsters in one hunt',20,1,500,'i'],['hunt.active','Hunts tracked at once',4,1,20,'i'],['hunt.daily','Times each hunt can be finished a day',3,1,50,'i'],
@@ -24,7 +24,7 @@ const BAL_SKEMA={
  Prices:[
   ['price.equip','Equipment price multiplier',1,.1,20,'n','1 = client price'],['price.sell','Sell price, share of the shop price',1/3,0,.9,'%'],
   ['store.slots','Warehouse slots at the start',40,10,200,'i'],['store.add','Slots in one expansion',20,1,100,'i'],['store.max','Largest warehouse',120,10,500,'i'],['store.ep','EP for one expansion',50,0,1e5,'i'],
-  ['price.egg','Pocong Egg, gold',800,0,1e8,'i'],['price.root','Root Wood, gold',500,0,1e8,'i'],['price.amulet','Three Spirits Amulet, gold',5000,0,1e8,'i'],['price.restu','Blessing, gold',150,0,1e8,'i'],['price.siar','World broadcast, gold',50,0,1e8,'i']],
+  ['price.egg','Warrior and Mage Eudemon Egg, gold',800,0,1e8,'i'],['price.eggSp','Special Eudemon Egg, EP',60,0,1e6,'i','EP comes from playing only'],['price.root','Root Wood, gold',500,0,1e8,'i'],['price.amulet','Three Spirits Amulet, gold',5000,0,1e8,'i'],['price.restu','Blessing, gold',150,0,1e8,'i'],['price.siar','World broadcast, gold',50,0,1e8,'i']],
  Stats:[
   ['stat.scale','EO equipment stat multiplier',.2,.01,5,'n'],['stat.dodgeMax','Highest dodge chance',.3,0,.9,'%'],['stat.dodgeHalf','Dodge needed for half effect',200,1,1e5,'i'],['stat.dmgMax','Most damage removed by DMG gems',.6,0,.9,'%'],
   ['buff.bless',"God's Blessing EXP bonus",.2,0,5,'%'],['buff.dexp','Double EXP multiplier',2,1,10,'n'],['buff.dexpH','Double EXP hours',1,.1,240,'n'],['buff.blessH',"God's Blessing hours",720,1,8760,'i'],
@@ -32,21 +32,26 @@ const BAL_SKEMA={
  Eudemon:[
   ['pet.hatch','Hatching time, minutes',5,.1,1440,'n'],['pet.thunder','Thunder element chance',.05,0,1,'%'],['pet.roll','Highest Star Points at hatching',90,0,500,'i'],['pet.element','Power on a matching map',1.15,1,5,'n'],['pet.crystal','Levels of EXP from a Eudemon Crystal',1,.1,50,'n'],['pet.feed','Feeding, base gold',80,0,1e6,'i'],['pet.feedLv','Feeding, extra gold per eudemon level',25,0,1e5,'n'],['pet.feedExp','Feeding, EXP as a share of the player EXP for that level',.36,.01,5,'%'],
   ['pet.ev1','Level for the first evolution',20,1,200,'i','Client value 20'],['pet.ev2','Level for the second evolution',40,1,200,'i','Client value 40'],
-  ['pet.star','Growth added by one star',.12,.001,1,'%'],['pet.magic','Share of M-Attack in eudemon attack',.3,0,1,'%'],
+  ['pet.star','Growth added by one star',.12,.001,1,'%'],['pet.magic','Share of the weaker attack type in eudemon attack',.3,0,1,'%'],
   ['pet.starLv','Star tab: level of both eudemons',20,1,200,'i'],['pet.starAdd','Star tab: stars gained',1,.1,10,'n'],['pet.starRoot','Star tab: stars gained with Root Wood',1.2,.1,10,'n']],
  Compose:[
   ['cmp.main','Main eudemon level',50,1,200,'i','Client value 50'],['cmp.mainHigh','Main eudemon level at high quality',70,1,200,'i','Client value 70'],['cmp.high','Stars counted as high quality',20,1,500,'i'],['cmp.minor','Minor eudemon level',40,1,200,'i','Client value 40'],['cmp.special','Main level for Sub-Attribute, Initial and Compose Luck',70,1,200,'i','Client value 70'],
-  ['cmp.ev','Evolutions needed for Main Attribute',1,0,2,'i'],['cmp.thunder','Thunder can compose with any element',1,0,1,'b','Rule of this game, not of the client'],['cmp.gold','Gold for one composing',0,0,1e8,'i'],
+  ['cmp.ev','Evolutions needed on both eudemons',2,0,2,'i','Client value 2: both need an ID, given by the second evolution'],['cmp.univ','Universal XO can be the minor of any kind',1,0,1,'b','Client rule'],['cmp.focus','Main attributes: share of the growth compared with the others',2,1,10,'n'],['cmp.thunder','Thunder can compose with any element',1,0,1,'b','Rule of this game, not of the client'],['cmp.gold','Gold for one composing',0,0,1e8,'i'],
   ['cmp.chance','Success chance without a Clover',.9,0,1,'%'],['cmp.mark','Extra chance per mark from failures',.05,0,1,'%'],
   ['cmp.base','Star Points gained, base',100,0,5e3,'i'],['cmp.share','Star Points gained, share of the minor',.25,0,2,'%'],['cmp.rollMin','Lowest result roll',.8,.1,5,'n'],['cmp.rollMax','Highest result roll',1.2,.1,5,'n','A Eudemon Clover always gives this'],['cmp.root','Root Wood multiplier',1.2,1,5,'n'],
   ['cmp.move','Sub-Attribute, Initial, Compose Luck: part of the gap gained',.5,.01,1,'%'],
   ['cmp.superLv','Super Composing: level of both',70,1,200,'i','Client value 70'],['cmp.superStar','Super Composing: stars of both',20,0,500,'i','Client value 20'],['cmp.superDay','Super Composing: times a day',2,0,50,'i','Client value 2'],['cmp.superMul','Super Composing: gain multiplier',1.2,1,10,'n','Client value 1.2'],
-  ['cmp.rbStar','Super Rebirth: stars',30,0,500,'i','Client value 30'],['cmp.rbDay','Super Rebirth: times a day',1,0,50,'i','Client value 1'],['cmp.rbEP','Super Rebirth: EP',380,0,1e6,'i','Client value 380'],['cmp.rbTimes','Super Rebirth: reborn times',10,1,100,'i','Client value 10'],['cmp.rbPoint','Super Rebirth: Star Points per reborn time',20,0,1e3,'i'],
+  ['cmp.rbStar','Super Rebirth: stars',30,0,500,'i','Client value 30'],['cmp.rbDay','Super Rebirth: times a day',1,0,50,'i','Client value 1'],['cmp.rbEP','Super Rebirth: EP',380,0,1e6,'i','Client value 380'],['cmp.rbTimes','Super Rebirth: reborn times',10,1,100,'i','Client value 10'],['cmp.reborn','Star Points for each reborn time',1,0,100,'n','Client value 1: 100 rebirths are 1 star'],['cmp.rbPoint','Super Rebirth: extra growth points per reborn time',20,0,1e3,'i'],
   ['cmp.maxReborn','Highest reborn count',1500,1,1e5,'i','Client value 1500'],['cmp.maxStar','Highest star count',100,1,1e3,'i'],['cmp.regain','EXP multiplier until the old level is back',3,1,50,'n']],
+ Knight:[
+  ['knt.bp','BP for each appointed Knight',1,0,100,'n','Client value 1'],['knt.bpMul','Knight BP table multiplier',1,0,10,'n','1 = client table'],['knt.exp','Wisdom Knight EXP multiplier',1,0,10,'n','1 = client table'],['knt.def','Protective Knight multiplier',1,0,10,'n','1 = client table'],['knt.defMax','Protective Knight: most damage removed',.7,0,.9,'%','Client value 70%'],['knt.atk','Vanquisher and Valkyrie Knight multiplier',1,0,10,'n','1 = client table'],['knt.hp','Sacred Knight multiplier',1,0,10,'n','1 = client table'],
+  ...[[1,'Wisdom Knight',20],[3,'Fight Knight',70],[4,'Divine Knight',80],[5,'Glory Knight',101],[6,'Protective Knight',90],[7,'Vanquisher and Valkyrie Knight',90],[9,'Sacred Knight',90]].map(([i,n,v])=>['knt.lv.'+i,n+': character level',v,1,200,'i','Client value '+v])],
  Luck:[
   ['luck.min','Lowest Luck at hatching',10,1,121,'i'],['luck.max','Highest Luck at hatching',90,1,121,'i'],['luck.gain','Extra composing gain per Luck point',.001,0,.1,'n'],
   ['luck.from','Stones work from Luck',70,1,121,'i','Client value 70'],['luck.violet','Violet Stone works below Luck',110,1,121,'i','Client value 110'],['luck.super','Super Violet Stone works below Luck',112,1,121,'i','Client value 112'],['luck.top','Highest Luck',121,1,500,'i','Client value 121'],
   ['luck.vc','Violet Stone chance',.5,0,1,'%'],['luck.sc','Super Violet Stone chance',.5,0,1,'%'],['luck.step','Luck gained from a stone',1,1,50,'i']],
+ Skills:[
+  ['skill.mul','Skill damage multiplier',1,.05,10,'n','Skill percentages come from the client; the damage formula is ours'],['skill.over','Share of skill power above 200% that counts',.1,0,1,'%'],['skill.xp','XP skill damage multiplier',1.5,.05,10,'n'],['skill.cd','Skill cooldown multiplier',1,.1,10,'n','The cooldowns are ours, not client values'],['skill.xpKill','XP gained from one normal monster, percent',5,.1,100,'n','Elites give 3 times, the Root King 5 times']],
  Server:[['srv.killMin','Kills counted per minute, at most',40,1,300,'i','Server limit against false reports'],['srv.eliteMin','Elites counted per minute, at most',4,1,60,'i','Server limit against false reports'],['srv.bossSec','Seconds between Root King rewards',60,10,86400,'i','Server limit against false reports'],['srv.epDay','Most EP from play in one day',2000,0,1e5,'i','EP comes from playing only'],['srv.txMin','Actions per minute, at most',120,10,600,'i','Server limit']]};
 const BAL_MED={};
 // Harga setiap barang Mall dan kedai: nilai asal = harga dalam klien. 0 bermaksud tidak dijual dengan cara itu.
@@ -66,8 +71,8 @@ function balSemak(o){const v=k=>k in o?o[k]:BAL_MED[k][2],r=[],t=(ok,m)=>{if(!ok
 // Tetapkan nilai baharu untuk seluruh game. Tetingkap yang masih menunjukkan harga atau peluang lama ditutup.
 function balPasang(o,v=0){BAL=balBersih(o);BAL_V=v;
  TETAS=bal('pet.hatch')*60e3;EVOLVE[0]=bal('pet.ev1');EVOLVE[1]=bal('pet.ev2');PETIR=bal('pet.thunder');UNSUR_KUAT=bal('pet.element');BINTANG_KUASA=bal('pet.star');KOMPOS_LV=bal('pet.starLv');KOMPOS_TAMBAH=bal('pet.starAdd');KOMPOS_AKAR=bal('pet.starRoot');
- AKAR_HARGA=bal('price.root');ROH_HARGA=bal('price.amulet');PET.pocong.harga=bal('price.egg');for(let i=0;i<3;i++)AKAR_JATUH[i]=bal('drop.root.'+(i+1));
- if(typeof P!=='undefined'&&P&&$('panel').classList.contains('eos')&&open!=='balance'||typeof open==='string'&&['kompos','suri','pet','hatch'].includes(open)){shut();toast('Game balance updated')}}
+ AKAR_HARGA=bal('price.root');ROH_HARGA=bal('price.amulet');for(let i=0;i<3;i++)AKAR_JATUH[i]=bal('drop.root.'+(i+1));
+ if(typeof P!=='undefined'&&P&&$('panel').classList.contains('eos')&&open!=='balance'||typeof open==='string'&&['kompos','suri','pet','hatch','knight'].includes(open)){shut();toast('Game balance updated')}}
 // ---------- Server: cu_konfig (hanya Owner boleh menulis; server memeriksa julat setiap nilai dan memakainya dalam setiap transaksi) ----------
 const BAL_SIMPAN='cronus-konfig';let BAL_MUAT=0;
 async function balMuat(){if(!window.ONL?.user||BAL_DRAF)return;const r=await cuRpc('cu_konfig_baca');if(!r.d||BAL_DRAF)return;const{data,versi}=r.d;if(versi!==BAL_V||!BAL_MUAT){BAL_MUAT=1;try{localStorage.setItem(BAL_SIMPAN,JSON.stringify({data,version:versi}))}catch(e){}if(versi!==BAL_V||JSON.stringify(balBersih(data))!==JSON.stringify(BAL))balPasang(data,versi)}}
