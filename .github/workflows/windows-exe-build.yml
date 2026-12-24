@@ -6,6 +6,7 @@ on:
       - integration/semangat-rimba-apk-exe-20261223
       - feature/autopatch-v1-20261223
       - update/apk-20261224-0124
+      - release/sovereign-pusaka-v1
     paths:
       - 'desktop/**'
       - '**/*.js'
@@ -63,7 +64,7 @@ jobs:
       - name: Validate desktop launcher
         working-directory: desktop
         run: node --check main.js
-      - name: Build Windows installer
+      - name: Build Windows portable EXE
         working-directory: desktop
         run: npm run pack:win
       - name: Show build outputs and digests
@@ -77,7 +78,7 @@ jobs:
       - name: Upload Windows EXE
         uses: actions/upload-artifact@v4
         with:
-          name: Sovereign-Pusaka-Windows-Update-20261224
+          name: Sovereign-Pusaka-Windows-Portable-V1
           path: desktop/dist/*.exe
           retention-days: 7
           if-no-files-found: error
