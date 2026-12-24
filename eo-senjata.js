@@ -3,6 +3,8 @@
 const eoSjMesh=id=>typeof EO_SJ!=='undefined'&&Object.hasOwn(EO_SJ.peta,id)?EO_SJ.peta[id]:0;
 const eoWpId=()=>{const i=P?.it?.eo&&eo().eq.weapon,b=i&&Math.floor(i.id/10)*10;return b&&eoSjMesh(b)?b:0};let eoLook=()=>{const i=eoWpId();return i?{ew:i}:{}};
 const eoSjG={};
+// Genggaman pedang pada titik v_l_weapon. Paksi soket kiri EO berbeza daripada soket kanan: bilah = -z soket kiri, terbitan daripada D.busur (y = -y soket, z = +z soket).
+const EO_KIRI=new T3.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2);
 function eoSjBahan(k){const t=new T3.TextureLoader().load('senjata/'+k+'.webp');t.flipY=false;t.encoding=T3.sRGBEncoding;t.wrapS=t.wrapT=T3.RepeatWrapping;t.anisotropy=4;return new T3.MeshStandardMaterial({map:t,metalness:.12,roughness:.62,alphaTest:.35,side:T3.DoubleSide,color:new T3.Color(1,.97,.93),emissive:new T3.Color(.1,.1,.1),emissiveMap:t})}
 function eoWpn(id){const k=eoSjMesh(id);if(!k||EO_SJ.m[k].busur)return null;let G=eoSjG[k];if(!G){const H=EO_SJ.m[k],raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,f=(a,q)=>Float32Array.from(a,v=>v/q),g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(f(new Int16Array(raw(H.pos)),32000/H.sc),3));g.setAttribute('normal',new T3.BufferAttribute(f(new Int8Array(raw(H.nor)),127),3));g.setAttribute('uv',new T3.BufferAttribute(f(new Int16Array(raw(H.uv)),32000/H.us),2));g.setIndex(new T3.BufferAttribute(new Uint16Array(raw(H.i)),1));G=eoSjG[k]={g,m:eoSjBahan(k)}}
  const m=new T3.Mesh(G.g,G.m);m.castShadow=true;m.name='eo-senjata';m.userData={eo:1,s:1,t:k/1e4|0};return m}
@@ -11,4 +13,4 @@ function eoPegang(r,M,D,m,o,gq){const by=r.hero.by,s=EO_SJ.S[r.hero.sx==='p'?'F'
  if(r.wpn2)r.wpn2.visible=false;if(M.ride>.5){const tk=m.userData.t===44,p=tk?by.Spine2:by.Hips;if(m.parent!==p)p.add(m);m.scale.setScalar(s);if(tk){m.position.set(.03,-.12,-.17);m.rotation.set(0,0,.55)}else{m.position.set(-.2,.06,-.02);m.rotation.set(-2.45,0,.18)}return}
  if(m.parent!==by.v_r_weapon)by.v_r_weapon.add(m);m.position.set(0,0,0);m.scale.setScalar(s);m.quaternion.copy(D.pedang)
  // cakar Vampire dipakai pada kedua-dua tangan: salinan mesh yang sama pada titik v_l_weapon
- if(m.userData.t===45){let k=r.wpn2;if(!k){k=r.wpn2=new T3.Mesh(m.geometry,m.material);k.castShadow=true;by.v_l_weapon.add(k);k.scale.set(s,s,s);k.quaternion.copy(D.pedang)}k.visible=m.visible}}
+ if(m.userData.t===45){let k=r.wpn2;if(!k){k=r.wpn2=new T3.Mesh(m.geometry,m.material);k.castShadow=true;by.v_l_weapon.add(k);k.scale.set(s,s,s);k.quaternion.copy(D.busur).multiply(EO_KIRI)}k.visible=m.visible}}

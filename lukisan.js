@@ -49,6 +49,26 @@ function kesanAsal(z,p){const K=p.kesan;if(!K)return null;const G=new T3.Group()
 // Semua pintu zon dan gerbang teleport memakai kesan prisonshop (portal di pintu pagar Cronus), dalam setiap zon.
 // pintu dengan q[5] (jejari) ialah cahaya yang sudah ada pada lukisan: naga emas di Cronus, tiang cahaya di Market
 function pintuBiru(z,d){const K=PETA.cronus.kesan.jenis.prisonshop,k=kesanAsal(z,{s:PETA.cronus.s,kesan:{jenis:{prisonshop:{...K,off:[45,-254,0]}},letak:d.ports.filter(q=>!q[5]).map(q=>['prisonshop',q[0]+.5,q[1]+.5,.3,0,1,1,1])}}),lama=z.kemas;z.kemas=()=>{lama?.();k()};return z}
+// ---------- Tugu di bulatan Cronus ----------
+// Gambarnya dilukis dalam map (alat/tugu.py). Di sini hanya gerakannya: air jatuh (merah pada topeng), kolam (hijau), kristal dan bilah (biru).
+const TGF=`varying vec2 u;uniform sampler2D m;uniform float t;uniform vec2 px;
+float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+void main(){vec3 k=texture2D(m,u).rgb;if(k.r+k.g+k.b<.02)discard;vec2 p=u*px;vec3 c=vec3(0.);
+if(k.r>.02){float a=n(vec2(p.x*.16,p.y*.035-t*3.4)),b=n(vec2(p.x*.34+9.,p.y*.07-t*5.2));c+=k.r*vec3(.62,.86,.95)*(smoothstep(.45,.95,a)*.62+smoothstep(.6,1.,b)*.4);}
+if(k.g>.02){vec2 q=vec2(p.x*.035,p.y*.08);float a=n(q+vec2(t*.35,-t*.22)),b=n(q*1.7+vec2(-t*.42,t*.3)),w=1.-abs(a-b)*3.6;c+=k.g*(vec3(.2,.55,.6)*max(0.,w)*max(0.,w)*.40+vec3(.8,1.,1.)*smoothstep(.93,1.,w)*smoothstep(.55,.8,a)*.7);}
+if(k.b>.02){float a=.5+.5*sin(t*1.7+p.x*.006),s=fract((p.y+p.x*.3)*.0016+t*.16),g=smoothstep(.0,.05,s)*smoothstep(.12,.05,s);c+=k.b*vec3(.10,.72,.82)*(.16+.42*a+g*.9);}
+gl_FragColor=vec4(c,1.);}`;
+function tuguHidup(z,p){const[x,y,l,a,w,h]=p.tugu,C=new T3.Vector3(x,0,y).addScaledVector(CDIR,.06),naik=1/(p.s*CU.y),P=[],q=(e,b)=>{const v=C.clone().addScaledVector(CR,e/p.s);v.y-=b*naik;v.addScaledVector(CDIR,Math.max(0,.04-v.y)/CDIR.y);P.push(v.x,v.y,v.z)},s=-a/h;
+ // bahagian di bawah pusat kolam terletak atas lantai
+ q(l,a);q(l+w,a);q(l+w,0);q(l,0);q(l+w,a+h);q(l,a+h);const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('uv',new T3.Float32BufferAttribute([0,0,1,0,1,s,0,s,1,1,0,1],2));g.setIndex([0,2,1,0,3,2,3,4,2,3,5,4]);
+ const t=texLk('tugu_topeng.png');t.flipY=false;const uk={m:{value:t},t:{value:0},px:{value:new T3.Vector2(w,h)}},tambah={transparent:true,depthWrite:false,blending:T3.CustomBlending,blendSrc:T3.OneFactor,blendDst:T3.OneFactor};
+ const m=new T3.Mesh(g,new T3.ShaderMaterial({uniforms:uk,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:TGF,side:T3.DoubleSide,...tambah}));m.renderOrder=2;z.G3.add(m);
+ // zarah cahaya naik perlahan di sekeliling tugu
+ const N=26,A=new Float32Array(N*3),B=new Float32Array(N);for(let i=0;i<N;i++){const s=i*2.399,r=1.2+3.4*((i*.618)%1);A.set([x+Math.cos(s)*r,.3,y+Math.sin(s)*r],i*3);B[i]=(i*.381)%1}
+ const b=new T3.BufferGeometry();b.setAttribute('position',new T3.BufferAttribute(A,3));b.setAttribute('f',new T3.BufferAttribute(B,1));b.boundingSphere=new T3.Sphere(new T3.Vector3(x,3,y),7);
+ const o=new T3.Points(b,new T3.ShaderMaterial({uniforms:{t:uk.t,s:{value:1}},vertexShader:'attribute float f;uniform float t,s;varying float a;void main(){float k=fract(t*.09+f);a=smoothstep(0.,.2,k)*smoothstep(1.,.5,k);vec3 p=position;p.y+=k*7.;p.x+=sin(t*.8+f*30.)*.25;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=s*(.7+.6*fract(f*7.));}',fragmentShader:'varying float a;void main(){float d=length(gl_PointCoord-.5)*2.,g=max(0.,1.-d);gl_FragColor=vec4(vec3(.35,.9,1.)*g*g*a,1.);}',...tambah}));o.renderOrder=3;z.G3.add(o);
+ return()=>{uk.t.value=T%600;o.material.uniforms.s.value=RD.domElement.height/(CAM.top-CAM.bottom)*.24}}
 // ---------- Zon lukisan asal (Cronus, Market) ----------
 // PETA.<zon>.d3===2: petak dan koordinat ikut sumber (1 unit = 2 petak), gambar dibina oleh bina_lukisan.py.
 // jenis setiap keping: 0 padat, 1 air bergerak di bawahnya, 2 pemandangan jauh di bawahnya, 3 air sahaja.
@@ -69,5 +89,5 @@ function lukisanAsal(z){const id=z.id,p=PETA[id],uk={fr:{value:0},km:{value:new 
  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(P,3));g.setAttribute('uv',new T3.BufferAttribute(U,2));g.setIndex(new T3.BufferAttribute(I,1));
  const t=texLk(id+'_topeng.png');t.flipY=false;t.format=T3.RedFormat;t.unpackAlignment=1;
  const d=new T3.Mesh(g,new T3.ShaderMaterial({uniforms:{m:{value:t}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D m;void main(){if(texture2D(m,u).r<.5)discard;gl_FragColor=vec4(0.);}',colorWrite:false,side:T3.DoubleSide}));d.renderOrder=-5;d.frustumCulled=false;z.G3.add(d);
- const kesan=z.kesan=kesanAsal(z,p);
- z.kemas=()=>{kesan?.();uk.fr.value=Math.floor(T*10)%45;const x=v3.copy(cam3).sub(z.C);LG.position.copy(CDIR).multiplyScalar(x.dot(CDIR));uk.km.value.set(p.w/2+x.dot(CR)*p.s-512,p.h/2-x.dot(CU)*p.s-384)};return z}
+ const kesan=z.kesan=kesanAsal(z,p),tugu=p.tugu&&tuguHidup(z,p);
+ z.kemas=()=>{kesan?.();tugu?.();uk.fr.value=Math.floor(T*10)%45;const x=v3.copy(cam3).sub(z.C);LG.position.copy(CDIR).multiplyScalar(x.dot(CDIR));uk.km.value.set(p.w/2+x.dot(CR)*p.s-512,p.h/2-x.dot(CU)*p.s-384)};return z}

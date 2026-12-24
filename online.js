@@ -161,7 +161,7 @@
     senarai.textContent = '';
     if (gagal) {
       er.textContent = gagal; kad.append(er);
-      if (tiada) { kad.querySelector('h2').textContent = 'Play without an account'; er.textContent = ''; mk('p', '', senarai, 'The online server for Cronus is not open yet. You can play now without an account. Your progress is saved on this device only.'); }
+      if (tiada) { kad.querySelector('h2').textContent = 'Play without an account'; er.textContent = ''; mk('p', '', senarai, 'The online server is not open yet. You can play now without an account. Your progress is saved on this device only.'); }
       const off = mk('button', tiada ? 'utama' : 'lain', kad, tiada ? 'Play now' : 'Play without an account'); off.onclick = () => { box.hidden = true; ONL.mode = ''; };
       const u = mk('button', tiada ? 'lain' : 'utama', kad, 'Try again'); u.onclick = () => skrinWatak();
     }
@@ -179,7 +179,7 @@
       };
       const m = mk('button', '', r, 'Play'); m.onclick = () => mainWatak(w);
     }
-    if (!error && !rows.length) mk('p', '', senarai, 'No Cronus characters yet. Create your first one! Characters of the public game stay there, unchanged.');
+    if (!error && !rows.length) mk('p', '', senarai, 'No characters yet. Create your first one!');
     if (rows.length < MAXW && !error) { const c = mk('button', 'utama', kad, '+ Create a new character'); c.onclick = skrinCipta; }
     er.textContent = msg || er.textContent; kad.append(er);
     const lk = mk('button', 'lain', kad, 'Sign out (' + akaun + ')');

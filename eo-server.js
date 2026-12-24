@@ -7,7 +7,7 @@ const cuUuid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&1
 const cuTidur=t=>new Promise(r=>setTimeout(r,t));
 // Satu panggilan RPC. Pulangkan {d} atau {e: mesej, putus, tiada}. putus = jawapan tidak diterima, jadi keadaan di server belum diketahui.
 async function cuRpc(nama,arg,ulang=0){for(let i=0;;i++){let r;try{r=await ONL.sb.rpc(nama,arg)}catch(x){r={error:{message:String(x&&x.message||x)}}}
- const e=r.error;if(!e)return{d:r.data};if(e.code==='CU001')return{e:e.message};if(e.code==='PGRST202'||e.code==='42883')return{e:'The Cronus server is not installed yet.',tiada:1};
+ const e=r.error;if(!e)return{d:r.data};if(e.code==='CU001')return{e:e.message};if(e.code==='PGRST202'||e.code==='42883')return{e:'The game server is not installed yet.',tiada:1};
  if(/JWT|not authenticated/i.test(e.message)||e.code==='42501')return{e:'Please sign in again.'};
  const rangkaian=!e.code||/^5|^08|^PGRST0/.test(e.code);if(!rangkaian){console.warn('cu',nama,e.code,e.message);return{e:'Something went wrong. Nothing was changed.'}}
  if(i>=ulang)return{e:CU_ATAU,putus:1};await cuTidur(700*(i+1))}}
