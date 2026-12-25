@@ -80,14 +80,6 @@ function tuguHidup(z,p){const[x,y,l,a,w,h]=p.tugu,C=new T3.Vector3(x,0,y).addSca
   for(let i=0;i<KM;i++){const f=kr[i]*6.28;if(i<kn){kd.position.set(x+p.mangkuk[i][0],2.3+Math.sin(t*1.3+f)*.12,y+p.mangkuk[i][1]);kd.scale.set(.19,.74,.19);kd.rotation.set(0,t*.7+f,0)}
    else{const s=(i-kn)/KJ*6.283+t*.10,r=4.75+.5*Math.sin(f*3.),k=.10+.07*kr[i];kd.position.set(x+Math.cos(s)*r,.8+kr[i]*.9+Math.sin(t*1.1+f)*.16,y+Math.sin(s)*r);kd.scale.set(k,k*2.6,k);kd.rotation.set(.35*Math.sin(f),t*.9+f,.45*Math.cos(f))}
    kd.updateMatrix();kk.setMatrixAt(i,kd.matrix)}kk.instanceMatrix.needsUpdate=true}}
-// Dalam bulatan tugu, kamera mengundur dan naik supaya tugu, kolam dan pemain nampak sekali, di atas bar bawah.
-// TG: atas dan bawah tugu, kiri dan kanan dalam unit skrin dari pusatnya. dekatZ ditambah pada zoom, PAN pada kamera.
-let dekatZ=0;const PAN=new T3.Vector3();
-function kameraTugu(){PAN.set(0,0,0);let zt=0;const g=playing&&PETA[Z3.id]?.tugu;if(g){const p=PETA[Z3.id],r=Math.hypot(P.x-g[0],P.y-g[1]),k=Math.max(0,Math.min(1,(14.5-r)/5)),w=k*k*(3-2*k);
-  if(w>0){const tegak=VW<VH,fz=tegak?.5:.37,A=-g[3]/p.s+.3,B=-(g[3]+g[5])/p.s-.1,kiri=g[2]/p.s-.2,kanan=-kiri+.6,a=VW/VH,dx=P.x-g[0],dy=P.y-g[1],pu=(dx-dy)*SQ,pv=(dx+dy)*CU.x,h0=zoom*fz,
-    h=Math.max(h0,Math.min(tegak?10.4:8.7,Math.max((A-Math.min(B,pv-.2))/1.62,(kanan-kiri)/2/a))),lu=look3.x-g[0],lv=look3.z-g[1],u=(lu-lv)*SQ,v=(lu+lv)*CU.x+look3.y*CU.y,
-    v2=Math.min(A-h,Math.min(B,pv-.2)+.62*h),b=h*a,u2=Math.max(pu-b*.82,Math.min(pu+b*.82,Math.max(kanan-b,Math.min(kiri+b,u))));
-   zt=(h-h0)/fz*w;PAN.addScaledVector(CR,(u2-u)*w).addScaledVector(CU,(v2-v)*w)}}dekatZ=zt}
 // ---------- Zon lukisan asal (Cronus, Market) ----------
 // PETA.<zon>.d3===2: petak dan koordinat ikut sumber (1 unit = 2 petak), gambar dibina oleh bina_lukisan.py.
 // jenis setiap keping: 0 padat, 1 air bergerak di bawahnya, 2 pemandangan jauh di bawahnya, 3 air sahaja.

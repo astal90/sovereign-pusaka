@@ -536,7 +536,7 @@ function streamBg(){const z=Z3,x=v3.copy(cam3).sub(z.C),u=x.dot(CR),v=x.dot(CU),
  if(!q.l&&a<z.tw*.6&&b<z.th*.6){q.l=1;new T3.TextureLoader().load(q.s,t=>{t.anisotropy=2;if(q.j){m.material.uniforms.m.value=t;q.l=2;return}t.encoding=T3.sRGBEncoding;m.material.map=t;m.material.color.set(0xffffff);m.material.needsUpdate=true;q.l=2},undefined,()=>{q.l=3;setTimeout(()=>q.l=0,4000)})}
  else if(q.l===2&&q.j!==3&&(a>z.tw*1.6||b>z.th*1.6)){if(q.j){m.material.uniforms.m.value.dispose();m.material.uniforms.m.value=null;q.l=0;continue}m.material.map.dispose();m.material.map=null;m.material.needsUpdate=true;q.l=0}}}
 // Kamera berhenti di tepi lukisan supaya bahagian kosong tak kelihatan
-function hadKamera(){const z=Z3;cam3.copy(look3).add(PAN);const x=v3.copy(cam3).sub(z.C),u=x.dot(CR),v=x.dot(CU),a=Math.max(0,z.W0/2-CAM.right-.1),b=Math.max(0,z.H0/2-CAM.top-.1);cam3.addScaledVector(CR,Math.max(-a,Math.min(a,u))-u).addScaledVector(CU,Math.max(-b,Math.min(b,v))-v)}
+function hadKamera(){const z=Z3;cam3.copy(look3);const x=v3.copy(look3).sub(z.C),u=x.dot(CR),v=x.dot(CU),a=Math.max(0,z.W0/2-CAM.right-.1),b=Math.max(0,z.H0/2-CAM.top-.1);cam3.addScaledVector(CR,Math.max(-a,Math.min(a,u))-u).addScaledVector(CU,Math.max(-b,Math.min(b,v))-v)}
 // bayang lutsinar apabila watak terlindung di belakang rumah atau pokok
 function ghost(){}
 const rigs=new Map(),fx3=new Map();let seen3=new Set();
@@ -583,7 +583,7 @@ let BW=1;const TG=1.75,saizWatak=(o,g)=>1.06*BW*(o.sex==='p'?1.055:1)*(g?1.15:1)
 function tinggiNpc(h,nm){if(nm){nm.g.computeBoundingBox();const b=nm.g.boundingBox;h.hias=0;return(b.max.y-b.min.y)*1.75}aHuman(h,0,{});h.o.updateMatrixWorld(true);const b=new T3.Box3().setFromObject(h.o),t=b.max.y-b.min.y;h.hias=Math.max(0,t-1.92);return Math.min(1.92,t)}
 function size(){BW=matchMedia('(max-height:520px),(max-width:760px)').matches?1:1.15;DPR=Math.min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;RD.setPixelRatio(Math.min(devicePixelRatio||1,qual>1?2:qual?1.5:1));RD.setSize(VW,VH,false);lens()}
 // separuh tinggi pandangan dalam unit dunia
-function lens(){const h=(zoom+dekatZ)*(VW<VH?.5:.37)*(playing?1:.8),w=h*VW/VH;CAM.top=h;CAM.bottom=-h;CAM.left=-w;CAM.right=w;CAM.updateProjectionMatrix();pts.material.uniforms.k.value=VH*RD.getPixelRatio()/(2*h)}addEventListener('resize',size);
+function lens(){const h=zoom*(VW<VH?.5:.37)*(playing?1:.8),w=h*VW/VH;CAM.top=h;CAM.bottom=-h;CAM.left=-w;CAM.right=w;CAM.updateProjectionMatrix();pts.material.uniforms.k.value=VH*RD.getPixelRatio()/(2*h)}addEventListener('resize',size);
 function quality(n){qual=n;modelRingan(n<2);bayangSaiz();RD.shadowMap.enabled=n>0;sun.castShadow=n>0;size()}
 function bayangSaiz(){const n=FON&&qual<2?1024:2048;if(sun.shadow.mapSize.x===n)return;sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}bayangSaiz();modelRingan(qual<2);
 // Watak, raksasa dan NPC di luar skrin tidak dihantar ke GPU. Keterlihatan asal dipulangkan selepas melukis kerana online.js membacanya.
@@ -596,7 +596,7 @@ function tag(x,y,s,c,f=14){G.font=`700 ${f}px "Baloo 2",sans-serif`;G.textAlign=
 let shk=0,wings=null;const wMat={};
 function sayap(r,k){if(!k){if(r.mw)r.mw.g.visible=false;return}const c=UNSUR[k]?.c||'#6ff0b0';if(!r.mw||r.mw.k!==k){if(r.mw)r.body.remove(r.mw.g);const g=new T3.Group(),a=[];for(const s of[-1,1])for(let i=0;i<5;i++){const f=ms(SH.s,wMat[c+i%2]||=add(i%2?'#ffffff':c,.55));f.position.set(s*(.2+i*.1),.42+(i-1)*.12,-.2);f.scale.set(.07,.55-i*.05,.02);f.rotation.z=-s*(.5+i*.3);f.userData.s=s;f.userData.z=f.rotation.z;g.add(f);a.push(f)}g.add(glowS(c,2.4,.28));r.body.add(g);r.mw={k,g,a}}r.mw.g.visible=true;for(const f of r.mw.a)f.rotation.z=f.userData.z+f.userData.s*Math.sin(T*6)*.18}
 function render(dt=.016){if(!Z3?.G3)return;uni.t.value=T;seen3=new Set();const py=P.jmp?0:floorY(P.x,P.y),J=P.jmp,up=J?Math.sin(Math.PI*J.t/J.l)*J.h/52:0;
- let zz=zoom*(VW<VH?1.02:1)*(playing?1:.82);look3.lerp(v3.set(P.x,py+(playing?.75:.2),P.y),Math.min(1,dt*9));if(look3.distanceTo(v3)>6)look3.copy(v3);const e=shk*.012;kameraTugu();zz+=dekatZ;if(Math.abs((CAM.zz||0)-zz)>.001){CAM.zz=zz;lens()}hadKamera();Z3.kemas?.();CAM.position.copy(cam3).addScaledVector(CDIR,60);CAM.position.x+=rand(-e,e);CAM.position.y+=rand(-e,e);CAM.lookAt(v3.copy(CAM.position).sub(CDIR));CAM.updateMatrixWorld();
+ const zz=zoom*(VW<VH?1.02:1)*(playing?1:.82);look3.lerp(v3.set(P.x,py+(playing?.75:.2),P.y),Math.min(1,dt*9));if(look3.distanceTo(v3)>6)look3.copy(v3);const e=shk*.012;if(Math.abs((CAM.zz||0)-zz)>.001){CAM.zz=zz;lens()}hadKamera();Z3.kemas?.();CAM.position.copy(cam3).addScaledVector(CDIR,60);CAM.position.x+=rand(-e,e);CAM.position.y+=rand(-e,e);CAM.lookAt(v3.copy(CAM.position).sub(CDIR));CAM.updateMatrixWorld();
  streamBg();if(Z3.bg&&P.mo_!==0){const a=rigs.get(P),b=rigs.get(P.eq);a&&ghost(a);b&&ghost(b)}sun.target.position.set(Math.round(P.x*2)/2,0,Math.round(P.y*2)/2);sun.position.copy(sun.target.position).add(v3.set(-10,15.7,11.4));uni.pv.value.set(P.x,py+.8,P.y).applyMatrix4(CAM.matrixWorldInverse).multiplyScalar(-1);uni.pv.value.z=Math.abs(uni.pv.value.z);
  Z3.port.forEach(a=>a.forEach((m,i)=>m.rotation.z=T*(1.4-i*.35)*(i%2?-1:1)));const ls=Z3.lampP.map(l=>[l,(l[0].x-P.x)**2+(l[0].z-P.y)**2]).sort((a,b)=>a[1]-b[1]);lamps.forEach((l,i)=>{const q=ls[i]?.[0];l.intensity=q?.9:0;if(q){l.position.copy(q[0]);l.color.copy(rgb(q[1]))}});
  for(const[h,n]of Z3.npc){h.o.scale.setScalar(TG*BW/h.tg);if(h.npcB)npcAnim(h,n,dt);else aHuman(h,T+n[2],{})}
@@ -783,14 +783,6 @@ function tuguHidup(z,p){const[x,y,l,a,w,h]=p.tugu,C=new T3.Vector3(x,0,y).addSca
   for(let i=0;i<KM;i++){const f=kr[i]*6.28;if(i<kn){kd.position.set(x+p.mangkuk[i][0],2.3+Math.sin(t*1.3+f)*.12,y+p.mangkuk[i][1]);kd.scale.set(.19,.74,.19);kd.rotation.set(0,t*.7+f,0)}
    else{const s=(i-kn)/KJ*6.283+t*.10,r=4.75+.5*Math.sin(f*3.),k=.10+.07*kr[i];kd.position.set(x+Math.cos(s)*r,.8+kr[i]*.9+Math.sin(t*1.1+f)*.16,y+Math.sin(s)*r);kd.scale.set(k,k*2.6,k);kd.rotation.set(.35*Math.sin(f),t*.9+f,.45*Math.cos(f))}
    kd.updateMatrix();kk.setMatrixAt(i,kd.matrix)}kk.instanceMatrix.needsUpdate=true}}
-// Dalam bulatan tugu, kamera mengundur dan naik supaya tugu, kolam dan pemain nampak sekali, di atas bar bawah.
-// TG: atas dan bawah tugu, kiri dan kanan dalam unit skrin dari pusatnya. dekatZ ditambah pada zoom, PAN pada kamera.
-let dekatZ=0;const PAN=new T3.Vector3();
-function kameraTugu(){PAN.set(0,0,0);let zt=0;const g=playing&&PETA[Z3.id]?.tugu;if(g){const p=PETA[Z3.id],r=Math.hypot(P.x-g[0],P.y-g[1]),k=Math.max(0,Math.min(1,(14.5-r)/5)),w=k*k*(3-2*k);
-  if(w>0){const tegak=VW<VH,fz=tegak?.5:.37,A=-g[3]/p.s+.3,B=-(g[3]+g[5])/p.s-.1,kiri=g[2]/p.s-.2,kanan=-kiri+.6,a=VW/VH,dx=P.x-g[0],dy=P.y-g[1],pu=(dx-dy)*SQ,pv=(dx+dy)*CU.x,h0=zoom*fz,
-    h=Math.max(h0,Math.min(tegak?10.4:8.7,Math.max((A-Math.min(B,pv-.2))/1.62,(kanan-kiri)/2/a))),lu=look3.x-g[0],lv=look3.z-g[1],u=(lu-lv)*SQ,v=(lu+lv)*CU.x+look3.y*CU.y,
-    v2=Math.min(A-h,Math.min(B,pv-.2)+.62*h),b=h*a,u2=Math.max(pu-b*.82,Math.min(pu+b*.82,Math.max(kanan-b,Math.min(kiri+b,u))));
-   zt=(h-h0)/fz*w;PAN.addScaledVector(CR,(u2-u)*w).addScaledVector(CU,(v2-v)*w)}}dekatZ=zt}
 // ---------- Zon lukisan asal (Cronus, Market) ----------
 // PETA.<zon>.d3===2: petak dan koordinat ikut sumber (1 unit = 2 petak), gambar dibina oleh bina_lukisan.py.
 // jenis setiap keping: 0 padat, 1 air bergerak di bawahnya, 2 pemandangan jauh di bawahnya, 3 air sahaja.

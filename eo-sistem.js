@@ -24,8 +24,11 @@ const EO_ASASI='Basic starter equipment cannot be upgraded. Get normal equipment
 const eoAsas=i=>EOQ[Math.floor(i.id/10)*10],eoQ=i=>i.id%10,eoNama=i=>eoAsas(i)[0]+(eoQ(i)?' ('+EOQN[eoQ(i)]+')':'')+(i.p?' +'+i.p:''),eoIkon=id=>'e:'+((EOQ[Math.floor(id/10)*10]||[])[7]??EOI[id]?.[7]??0);
 // stat satu barang, sudah termasuk bonus +N, dalam unit EO: [atk min, maks, def, matk, mdef, elak, tepat, hp, mp]
 function eoStat(i){const b=eoAsas(i)[5][eoQ(i)].slice(),a=i.p&&EOA[Math.floor(i.id/10)*10]?.[i.p-1];if(a)a.forEach((v,k)=>b[k]+=v);return b}
+// Peralatan Thousand Faces: klien hanya ada 5 peringkat, jadi barang Lv 1 sekuat senjata Lv 40 class lain. Peraturan kita: kesannya bermula setara class lain pada level barang itu dan penuh sebelum peringkat seterusnya.
+const TF_MULA=[.12,.62,.76,1,1];
+function tfKuasa(i,lv=P.lv){const b=Math.floor(i.id/10)*10,q=EOQ[b];if(q?.[2]!=='thousandfaces')return 1;const a=TF_MULA[b%1000/10]??1,n=EOF[b/1e3|0].map(j=>EOQ[j][3]).find(l=>l>q[3]),m=n?a+(1-a)*Math.max(0,Math.min(1,(lv-q[3])/Math.max(1,n-1-q[3]))):1;return 1-(1-m)*bal('gear.tf')}
 const eoSerang=i=>{const s=eoStat(i);return EOK_MAGIK[P.cls]?s[3]:(s[0]+s[1])/2};
-function eoJumlah(){const t={atk:0,def:0,mdef:0,elak:0,hp:0,mp:0,g:{atk:0,dmg:0,exp:0,hp:0},wpn:0},e=P?.it?.eo&&eo();if(!e)return t;for(const s in e.eq){const i=e.eq[s];if(!i)continue;const v=eoStat(i);if(s==='weapon')t.wpn=eoSerang(i);else t.atk+=eoSerang(i);t.def+=v[2];t.mdef+=v[4];t.elak+=v[5];t.hp+=v[7];t.mp+=v[8];for(const g of i.g||[])if(EOGEM[g])t.g[EOGEM[g][0]]+=EOGEM[g][1]}return t}
+function eoJumlah(){const t={atk:0,def:0,mdef:0,elak:0,hp:0,mp:0,g:{atk:0,dmg:0,exp:0,hp:0},wpn:0},e=P?.it?.eo&&eo();if(!e)return t;for(const s in e.eq){const i=e.eq[s];if(!i)continue;const f=tfKuasa(i),v=eoStat(i).map(x=>x*f);if(s==='weapon')t.wpn=eoSerang(i)*f;else t.atk+=eoSerang(i)*f;t.def+=v[2];t.mdef+=v[4];t.elak+=v[5];t.hp+=v[7];t.mp+=v[8];for(const g of i.g||[])if(EOGEM[g])t.g[EOGEM[g][0]]+=EOGEM[g][1]}return t}
 // Dipanggil dari stats() sebelum gabung, skill dan mount.
 function eoTambah(s){const t=eoJumlah(),k=EO_CFG.skala;s.atk+=t.atk*k+t.wpn*k;s.def+=t.def*k;s.hp+=t.hp*k;s.mp+=t.mp*k;s.eoM=(t.mdef-t.def)*k;s.atk*=1+t.g.atk;s.hp*=1+t.g.hp;s.eoD=1-Math.min(bal('stat.dmgMax'),t.g.dmg);s.eoE=EO_CFG.elak(t.elak)}
 const eoAktif=k=>(P?.it?.eo?.buff?.[k]||0)>Date.now();
@@ -128,7 +131,7 @@ function eoPergiBuru(id){const b=BURU.find(b=>b.id===id);if(!b||P.dead)return;sh
 function eoMati(m){if(!playing)return;const e=eo(),raja=m.k==='raja',boss=raja||m.ketua,j=boss?2:m.el?1:0;for(const id in e.hunt){const b=BURU.find(b=>b.id===id),q=e.hunt[id];if(b&&b.z===z&&b.k===m.k&&(m.slot>=0||b.n===m.n)&&q.n<EO_CFG.buru.n&&++q.n===EO_CFG.buru.n)toast('Hunt complete: '+b.n+'. Claim the reward in the Quest log.')}
  if(raja){e.ep+=EO_CFG.epRaja;num(P,'+'+EO_CFG.epRaja+' EP','#8fe3ff',1)}
  if(eoRawak()<bal('drop.scrap.'+(j+1))){const n=boss?bal('drop.scrap.n'):1;eoBeri(e,SCRAP,n);num(P,'+'+n+' '+EOI[SCRAP][0],'#ff8a7a')}
- if(eoRawak()<bal('drop.gear.'+(j+1))&&e.bag.length<EO_CFG.beg){const L=Object.keys(EOQ).map(Number).filter(i=>EOQ[i][2]===P.cls&&EOQ[i][5].length>1&&EOQ[i][3]<=Math.max(8,m.lv)&&EOQ[i][3]>m.lv-15);if(L.length){const r=eoRawak(),d=k=>bal('drop.q.'+k),q=boss?(r<d('3e')?3:2):m.el?(r<d('2e')?3:r<d('2e')+d('2u')?2:1):r<d('1u')?2:r<d('1u')+d('1r')?1:0,i=eoBuat(L[Math.floor(eoRawak()*L.length)]+q);e.bag.push(i);num(P,eoNama(i),EOQC[q],1);beep(700,.2,'sine',.05,1100)}}
+ if(eoRawak()<bal('drop.gear.'+(j+1))&&e.bag.length<EO_CFG.beg){const L=Object.keys(EOQ).map(Number).filter(i=>EOQ[i][2]===P.cls&&EOQ[i][5].length>1&&EOQ[i][3]<=Math.max(8,m.lv)&&(EOQ[i][3]>m.lv-15||EOQ[i][2]==='thousandfaces'&&!EOF[i/1e3|0].some(j=>EOQ[j][3]>EOQ[i][3]&&EOQ[j][3]<=m.lv)));if(L.length){const r=eoRawak(),d=k=>bal('drop.q.'+k),q=boss?(r<d('3e')?3:2):m.el?(r<d('2e')?3:r<d('2e')+d('2u')?2:1):r<d('1u')?2:r<d('1u')+d('1r')?1:0,i=eoBuat(L[Math.floor(eoRawak()*L.length)]+q);e.bag.push(i);num(P,eoNama(i),EOQC[q],1);beep(700,.2,'sine',.05,1100)}}
  if(Object.keys(e.hunt).length)drawQuest()}
 {const asal=drawQuest;drawQuest=function(){asal();const e=P?.it?.eo;if(!e)return;for(const id in e.hunt){const b=BURU.find(b=>b.id===id);if(b)uiEl('small','buru',$('quest'),'Hunt: '+b.n+' '+Math.min(e.hunt[id].n,EO_CFG.buru.n)+'/'+EO_CFG.buru.n)}}}
 // Kotak kesan

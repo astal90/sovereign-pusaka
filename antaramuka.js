@@ -86,26 +86,9 @@ function tetapanUI(){open='tetapan';const p=$('panel');p.className='';p.hidden=f
  baris('Mantle','Show the mantle on every character on this screen',EO_MANTEL?'On':'Off',()=>{setMantel(!EO_MANTEL);tetapanUI()});
  baris('Bahasa / Language',BHS.kod==='ms'?'Tekan untuk tukar ke English':'Tap to switch to Bahasa Melayu',BHS.kod==='ms'?'Bahasa Melayu':'English',()=>{BHS.set(BHS.kod==='ms'?'en':'ms');tetapanUI()});
  baris('Auto pickup','Pick up gold and items that drop around you',P.kutip?'On':'Off',()=>{P.kutip=P.kutip?0:1;save();tetapanUI()});
- baris('Bahasa / Language',BHS.kod==='ms'?'Tekan untuk tukar ke English':'Tap to switch to Bahasa Melayu',BHS.kod==='ms'?'Bahasa Melayu':'English',()=>{BHS.set(BHS.kod==='ms'?'en':'ms');tetapanUI()});
- baris('Auto pickup','Pick up gold and items that drop around you',P.kutip?'On':'Off',()=>{P.kutip=P.kutip?0:1;save();tetapanUI()});
- baris('Bahasa / Language',BHS.kod==='ms'?'Tekan untuk tukar ke English':'Tap to switch to Bahasa Melayu',BHS.kod==='ms'?'Bahasa Melayu':'English',()=>{BHS.set(BHS.kod==='ms'?'en':'ms');tetapanUI()});
- baris('Auto pickup','Pick up gold and items that drop around you',P.kutip?'On':'Off',()=>{P.kutip=P.kutip?0:1;save();tetapanUI()});
- baris('Bahasa / Language',BHS.kod==='ms'?'Tekan untuk tukar ke English':'Tap to switch to Bahasa Melayu',BHS.kod==='ms'?'Bahasa Melayu':'English',()=>{BHS.set(BHS.kod==='ms'?'en':'ms');tetapanUI()});
- baris('Auto pickup','Pick up gold and items that drop around you',P.kutip?'On':'Off',()=>{P.kutip=P.kutip?0:1;save();tetapanUI()});
- baris('Bahasa / Language',BHS.kod==='ms'?'Tekan untuk tukar ke English':'Tap to switch to Bahasa Melayu',BHS.kod==='ms'?'Bahasa Melayu':'English',()=>{BHS.set(BHS.kod==='ms'?'en':'ms');tetapanUI()});
- baris('Auto pickup','Pick up gold and items that drop around you',P.kutip?'On':'Off',()=>{P.kutip=P.kutip?0:1;save();tetapanUI()});
- baris('Bahasa / Language',BHS.kod==='ms'?'Tekan untuk tukar ke English':'Tap to switch to Bahasa Melayu',BHS.kod==='ms'?'Bahasa Melayu':'English',()=>{BHS.set(BHS.kod==='ms'?'en':'ms');tetapanUI()});
- baris('Auto pickup','Pick up gold and items that drop around you',P.kutip?'On':'Off',()=>{P.kutip=P.kutip?0:1;save();tetapanUI()});
- baris('Bahasa / Language',BHS.kod==='ms'?'Tekan untuk tukar ke English':'Tap to switch to Bahasa Melayu',BHS.kod==='ms'?'Bahasa Melayu':'English',()=>{BHS.set(BHS.kod==='ms'?'en':'ms');tetapanUI()});
- baris('Auto pickup','Pick up gold and items that drop around you',P.kutip?'On':'Off',()=>{P.kutip=P.kutip?0:1;save();tetapanUI()});
- baris('Bahasa / Language',BHS.kod==='ms'?'Tekan untuk tukar ke English':'Tap to switch to Bahasa Melayu',BHS.kod==='ms'?'Bahasa Melayu':'English',()=>{BHS.set(BHS.kod==='ms'?'en':'ms');tetapanUI()});
- baris('Auto pickup','Pick up gold and items that drop around you',P.kutip?'On':'Off',()=>{P.kutip=P.kutip?0:1;save();tetapanUI()});
- baris('Bahasa / Language',BHS.kod==='ms'?'Tekan untuk tukar ke English':'Tap to switch to Bahasa Melayu',BHS.kod==='ms'?'Bahasa Melayu':'English',()=>{BHS.set(BHS.kod==='ms'?'en':'ms');tetapanUI()});
- baris('Auto pickup','Pick up gold and items that drop around you',P.kutip?'On':'Off',()=>{P.kutip=P.kutip?0:1;save();tetapanUI()});
- baris('Bahasa / Language',BHS.kod==='ms'?'Tekan untuk tukar ke English':'Tap to switch to Bahasa Melayu',BHS.kod==='ms'?'Bahasa Melayu':'English',()=>{BHS.set(BHS.kod==='ms'?'en':'ms');tetapanUI()});
  baris('Battery saver','On: 30 frames per second, cooler phone. Off: smoother but warmer',JIMAT?'On':'Off',()=>{setJimat(!JIMAT);tetapanUI()});
  baris('Account','Save the game, then return to character selection','Change character',()=>tukarWatak());
- const v=uiEl('small','versi',p,'Sovereign: Pusaka, version 0.13.1');semakVersi().then(()=>{if(0)v.textContent='Version '+versiTeks(VERSI.kini)+(VERSI.baru?' (new version available: '+versiTeks(VERSI.baru)+')':VERSI.web?' (latest)':' (could not check for a new version)')})}
+ const v=uiEl('small','versi',p,'Sovereign: Pusaka, content version '+(window.VERSI_GAME||''));semakVersi().then(()=>{if(0)v.textContent='Version '+versiTeks(VERSI.kini)+(VERSI.baru?' (new version available: '+versiTeks(VERSI.baru)+')':VERSI.web?' (latest)':' (could not check for a new version)')})}
 // ---------- Versi: app hanya mengambil versi baru semasa dibuka, jadi beritahu pemain yang sedang main bila ada yang baru ----------
 const VERSI={kini:0,baru:0,web:0,url:'https://astal90.github.io/semangat-rimba/version.json',tutup:0},versiTeks=v=>v?String(v).replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3.$4$5'):'?';
 const bacaVersi=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():0).then(j=>j&&j.v||0).catch(()=>0);

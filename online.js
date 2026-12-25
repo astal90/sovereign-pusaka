@@ -211,7 +211,7 @@
     namaEr.textContent = 'Creating character...';
     if (ONL.cipta) return; ONL.cipta = 1;
     const { d, e } = await cuRpc('cu_watak_cipta', { p_nama: nama, p_kelas: s.cls, p_jantina: s.sex || 'l' }); ONL.cipta = 0;
-    if (e) { namaEr.textContent = e; return; }
+    if (e) { namaEr.textContent = /Unknown class/i.test(e) ? 'This class opens after the server update.' : e; return; }
     mainWatak(d);
   }
 

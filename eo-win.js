@@ -15,7 +15,7 @@ function eoKad(ikon,nama,warna,baris,aksi,lain){$('eok')?.remove();const k=uiEl(
 const eoBuatKini=(r,semula)=>{if(r?.then){const w=open;return r.then(v=>eoBuatKini(v,open===w?semula:0))}if(!r.ok&&!r.m)return r;const m=Array.isArray(r.m)?r.m[1]:r.m,baik=r.ok&&(!Array.isArray(r.m)||r.m[0]);$('eok')?.remove();if(m)toast(m);if(!muted&&r.ok)beep(baik?900:180,.18,baik?'sine':'square',.05,baik?1400:90);semula?.();return r};
 const eoTk=()=>eo().n;
 // Baris stat sebuah barang
-function eoBaris(i){const s=eoStat(i),r=v=>enNo(v),o=[];if(s[1])o.push('Attack '+r(s[0])+' - '+r(s[1]));if(s[3])o.push('M-Attack '+r(s[3]));if(s[2])o.push('Defense '+r(s[2]));if(s[4])o.push('M-Defense '+r(s[4]));if(s[5])o.push('Dodge '+r(s[5]));if(s[7])o.push('HP '+r(s[7]));if(s[8])o.push('MP '+r(s[8]));
+function eoBaris(i){const s=eoStat(i),r=v=>enNo(v),o=[];{const f=tfKuasa(i);if(f<.995)o.push('Grows with your level: works at '+Math.round(f*100)+'% now')}if(s[1])o.push('Attack '+r(s[0])+' - '+r(s[1]));if(s[3])o.push('M-Attack '+r(s[3]));if(s[2])o.push('Defense '+r(s[2]));if(s[4])o.push('M-Defense '+r(s[4]));if(s[5])o.push('Dodge '+r(s[5]));if(s[7])o.push('HP '+r(s[7]));if(s[8])o.push('MP '+r(s[8]));
  (i.g||[]).forEach((g,n)=>o.push('Socket '+(n+1)+': '+(g?EOI[g][0]:'empty')));return o}
 const eoAsal=i=>EOSN[eoAsas(i)[1]]+', '+EOQN[eoQ(i)]+' quality, level '+eoAsas(i)[3];
 // Bandingkan sumbangan sebenar kepada watak

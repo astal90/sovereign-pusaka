@@ -31,11 +31,12 @@ function eoTanpaRambut(o,m){const q=EOBD[EO_BADAN.peta[o.sex==='p'?'F':'M'][o.bd
 // ---------- Coat, mantle dan busur berkulit ----------
 const eoMantelK=r=>{const c=r.ct&&EO_PAKAI.coat[r.ct];if(c)return'kot/'+c;if(r.gm)return'';const m=EO_PAKAI.mantel[r.bd];return m?'mantel/'+((r.hero.sx==='p'?2e6:1e6)+m):''};
 const EOPA={};
-function eoPakAks(r,k){const bs=k==='busur',X=k[0]==='k'?r.hero.X||'M':r.hero.sx==='p'?'F':'M',f=bs?'senjata/'+r.sjm:k;if(bs&&(EO_SJ.m[r.sjm]||!r.sjm))return null;const K=X+f;if(EOPA[K])return EOPA[K];const q=eoPakMuat(f);if(!q)return null;
+function eoPakAks(r,k){const bs=k==='busur',X=k[0]==='k'?r.hero.X||'M':r.hero.sx==='p'?'F':'M',f=bs?'senjata/'+r.sjm:k;if(bs&&(EO_SJ.m[r.sjm]||!r.sjm))return null;const K=X+f;if(EOPA[K])return EOPA[K];const q=eoPakMuat(f);if(!q)return null;const G=q.gk&&eoPakMuat('mantel/g'+X+q.gk);if(q.gk&&!G)return null;
  const H=bs?q[X]:q.g,asas=EO_AKS[r.hero.sx==='p'?'F':'M'][bs?'busur':'mantel'],raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,fl=(a,v)=>Float32Array.from(a,x=>x/v),g=new T3.BufferGeometry(),at=(n,a,c)=>g.setAttribute(n,new T3.BufferAttribute(a,c));
  at('position',fl(new Int16Array(raw(H.pos)),32000/H.sc),3);at('normal',fl(new Int8Array(raw(H.nor)),127),3);at('uv',fl(new Uint16Array(raw(H.uv)),65535/(H.us||1)),2);at('skinIndex',new Uint16Array(new Uint8Array(raw(H.j))),4);at('skinWeight',fl(new Uint8Array(raw(H.w)),255),4);g.setIndex(new T3.BufferAttribute(new Uint16Array(raw(H.i)),1));
- const c={},C=q.c||asas.c,sk=EO_PAKAI.soket;for(const n in C){let m=new Int16Array(raw(C[n].m));if(q.kr)m=Float32Array.from(m,(v,i)=>v*(i%4===3?q.kr[1]*1e4:q.kr[0]*16000));c[n]={n:C[n].n,b:C[n].b,m}}
- return EOPA[K]={g,c,B:c['100'].b,sd:!!q.c,s:q.c?sk[X].S/sk.M.S:0,q:new T3.Quaternion(...q.c?sk[X].v_mantle:asas.r),m:new T3.MeshStandardMaterial({map:eoTeks(f),roughness:.8,alphaTest:.35,side:q.c||bs?T3.DoubleSide:T3.FrontSide,color:new T3.Color(.85,.8,.76)})}}
+ const c={},C=q.c||G?.c||asas.c,sk=EO_PAKAI.soket;for(const n in C){let m=new Int16Array(raw(C[n].m));if(q.kr)m=Float32Array.from(m,(v,i)=>v*(i%4===3?q.kr[1]*1e4:q.kr[0]*16000));c[n]={n:C[n].n,b:C[n].b,m}}
+ if(G)c['351']||=c['350'];
+ return EOPA[K]={g,c,B:c['100'].b,sd:!!q.c,s:q.c?sk[X].S/sk.M.S:0,q:new T3.Quaternion(...q.c?sk[X].v_mantle:asas.r),m:new T3.MeshStandardMaterial({map:eoTeks(f),roughness:.8,alphaTest:.35,side:q.c||G||bs?T3.DoubleSide:T3.FrontSide,color:new T3.Color(.85,.8,.76)})}}
 const eoHantu=(a,b)=>{a.transparent=b.transparent;a.opacity=b.opacity;a.depthWrite=b.depthWrite;a.emissive.copy(b.emissive);a.color.copy(b.color)};
 // Rig yang dibuat semasa fail masih dimuat (pemain lain dan pratonton): benar apabila semuanya sudah tiba dan rig patut dibuat semula
 const eoRupaTiba=m=>(m.bdTunggu||m.tunggu?.size)&&(!m.bdTunggu||EOBD[m.bdTunggu]?.siap)&&[...m.tunggu||[]].every(k=>EOPM[k]?.siap);
