@@ -47,7 +47,8 @@
 #onl .atas{display:flex;gap:6px;align-items:center;pointer-events:auto}
 #onl .atas button{white-space:nowrap;background:#2d1a33e6;color:var(--ink);font-size:14px;padding:4px 10px;min-height:36px}
 #onl .atas button.on{background:var(--red);color:#2d0b10}
-#onl .bil{white-space:nowrap;font-size:13px;color:var(--dim);text-shadow:0 1px 3px #000}
+#ramai{position:fixed;left:6px;top:3px;width:calc(var(--hudw)*.44);z-index:5;text-align:center;white-space:nowrap;font-size:12.5px;line-height:15px;font-weight:700;color:#bff5c4;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}.adaramai :is(#me,#bawah){margin-top:16px}
+@media(max-height:520px),(max-width:760px){#ramai{left:3px;top:1px;font-size:10.5px;line-height:13px}.adaramai :is(#me,#bawah){margin-top:12px}}@media(max-width:760px) and (min-height:521px){.adaramai #pets{margin-top:12px}}
 #log{margin-bottom:6px;font-size:14px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 2px #000;max-height:5.5em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:#170c1a66;border-radius:10px;padding:4px 8px}#log:empty{display:none}#onl.buka #log{max-height:160px;overflow:auto;justify-content:flex-start;pointer-events:auto}
 #log p{margin:0;transition:opacity .6s}#log p.lama{opacity:0}#onl.buka #log p.lama{opacity:.85}#log b{color:var(--gold)}#log .sis{color:#9fe8ff}
 #sembang{display:none;margin-bottom:6px;pointer-events:auto}#onl.buka #sembang{display:flex;gap:6px}#onl.buka #log{background:#170c1acc;border-radius:10px;padding:6px 8px}
@@ -327,7 +328,7 @@
     _hud();
     if (!ONL.w) return;
     $('mname').textContent = ONL.w.nama;
-    for (const q of ONL.rem.values()) petaTitik(q.x, q.y, q.pv && ONL.pvp ? '#ff5a48' : '#6fc7ff', 6.5);
+    for (const q of ONL.rem.values()) petaTitik(q.x, q.y, window.ttAhli?.(q.rp) ? '#7dff7a' : q.pv && ONL.pvp ? '#ff5a48' : '#6fc7ff', 6.5);
   };
 
   const _enter = enter;
@@ -352,7 +353,7 @@
       // Kunci lama (pt, mg, kp) dihantar kosong supaya versi lama yang masih terbuka tak cuba melukis model yang ia tak kenal.
       pt: [], mg: '', kp: '',
       pr: pets.filter(q => P.merge?.d !== q.d).map(q => [q.d.k, stage(q.d), q.d.u, namaPet(q.d), bintang(q.d)]),
-      gb: P.merge ? P.merge.d.u : '', pk: ''
+      gb: P.merge ? P.merge.d.u : '', pk: '', kt: P.kutip ? kutipNo(P.it.kp) : 0
     };
   }
 
@@ -369,7 +370,7 @@
         const m = st[k][st[k].length - 1]; if (!m) continue;
         ada.add(k); let q = ONL.rem.get(k);
         if (!q) { q = { rp: k, k: 'pemain', x: m.x || 23.5, y: m.y || 24.5, path: [], spd: 3.5, h: 100, hp: 100, max: 100, an: 0, t: Math.random() * 9, ride: '', dead: 0 }; ONL.rem.set(k, q); }
-        q.n = m.n; q.lv = m.lv; q.c = m.c; q.o = m.o; q.pv = m.pv; q.pt = (m.pr || []).filter(v => PET[v[0]]); q.mg = m.gb || ''; q.kp = '';
+        q.n = m.n; q.lv = m.lv; q.c = m.c; q.o = m.o; q.pv = m.pv; q.pt = (m.pr || []).filter(v => PET[v[0]]); q.mg = m.gb || ''; q.kp = ''; q.kt = m.kt | 0;
       }
       for (const [k, q] of ONL.rem) if (!ada.has(k)) { buang(q); ONL.rem.delete(k); }
       bilangan();
@@ -383,6 +384,7 @@
     ch.on('broadcast', { event: 'sk' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) skillJauh(q, p, q.skv || (q.skv = [])); });
     ch.on('broadcast', { event: 'j' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) { q.jmp = { x0: q.x, y0: q.y, x1: p.x1, y1: p.y1, t: 0, l: p.l, h: p.h }; q.path = []; } });
     ch.on('broadcast', { event: 'h' }, ({ payload: p }) => terimaPukul(p));
+    ch.on('broadcast', { event: 'tt' }, ({ payload: p }) => window.ttTiba?.(p)); // Team dan Trade: hanya suruhan membaca semula daripada server
     ch.on('broadcast', { event: 'k' }, ({ payload: p }) => logMsg(null, String(p.k).slice(0, 14) + (BHS.kod === 'ms' ? ' menewaskan ' : ' defeated ') + String(p.v).slice(0, 14) + '!'));
     ch.on('broadcast', { event: 'c' }, ({ payload: p }) => logMsg(String(p.n).slice(0, 14), String(p.t).slice(0, 120)));
     ch.subscribe(st => {
@@ -390,7 +392,6 @@
         ONL.joined = true; S.meta = JSON.stringify(meta());
         if (ONL.aktif) ch.track({ ...meta(), x: +P.x.toFixed(1), y: +P.y.toFixed(1) });
         S.want = now() + 0.3;
-        logMsg(null, 'You entered ' + Z[id].n + '.', 'sis');
       }
     });
   }
@@ -407,7 +408,7 @@
   }
 
   function pvpOk(q) {
-    if (!q || !ONL.pvp || !q.pv || q.dead || P.dead) return false;
+    if (!q || !ONL.pvp || !q.pv || q.dead || P.dead || window.ttAhli?.(q.rp)) return false;
     if (Z[z].aman) return false;
     return true;
   }
@@ -519,7 +520,7 @@
   window.lukisJauh = function (dt) {
     if (!ONL.w) return;
     const keep = RIDE_LEG;
-    for (const q of ONL.rem.values()) { lukis(q, dt); lukisPet(q, dt); }
+    for (const q of ONL.rem.values()) { lukis(q, dt); lukisPet(q, dt); kutipLain(q, dt); }
     RIDE_LEG = keep;
   };
   window.fxJauh = function (dt, put) {
@@ -565,10 +566,9 @@
     const face = q.an > 0 && q.aim ? q.aim : 0, J = q.jmp, up = J ? Math.sin(Math.PI * Math.min(1, J.t / J.l)) * J.h / 52 : 0;
     if (q.ride && Object.hasOwn(MT, q.ride)) {
       if (!q.m || q.mk !== q.ride) { if (q.m) SC.remove(q.m.o); q.m = animal(q.ride, 1); q.mk = q.ride; q.m.px = q.x; q.m.py = q.y; q.m.yaw = 0.785; SC.add(q.m.o); }
-      RIDE_LEG = [.46, -.78, .3, .1];
-      const mt = MT[q.ride], m = q.m; m.o.visible = true; m.o.scale.setScalar(TG * BW / 1.8);
+      const mt = MT[q.ride], m = q.m; m.o.visible = true; m.o.scale.setScalar(TG * BW / 1.8); RIDE_LEG = tungKaki(m, q.ride);
       place(m, q.x, q.y, 0, 0, dt, 10); aAnimal(m, q.t, q.mv);
-      place(r, q.x, q.y, (mt[4] / 100 + (m.fly ? (m.body.position.y - m.y0) : 0)) * BW, 0, dt, 10); r.yaw = m.yaw; r.o.rotation.y = m.yaw; tungAnjak(r, m, q.ride);
+      place(r, q.x, q.y, (mt[4] / 100 + (m.fly ? (m.body.position.y - m.y0) : 0)) * BW, 0, dt, 10); r.yaw = m.yaw; r.o.rotation.y = m.yaw;
     } else {
       if (q.m) q.m.o.visible = false;
       place(r, q.x, q.y, up, face, dt, 18);
@@ -579,6 +579,7 @@
     const k = q.dead && !(r.hero && r.hero.FA) ? Math.min(1, (q.deadT || 0) / .6) : 0;
     r.o.rotation.x = -1.5 * k * k; r.o.position.y += k * .16;
     r.o.scale.setScalar(saizWatak(q.o, q.mg));
+    if (q.ride && q.m && q.mk === q.ride) tungDuduk(r, q.m, q.ride);
     sayap(r, q.dead ? '' : q.mg);
   }
 
@@ -615,10 +616,10 @@
     for (const q of ONL.rem.values()) {
       if (!q.r || !q.r.o.visible) continue;
       for (const f of q.pf || []) tagPet(f.x, f.y, f.k, f.st, f.u, f.n, f.s);
-      const a = pr(q.x, floorY(q.x, q.y) + (q.ride ? 2.6 : TG + .2) * BW * (q.mg ? 1.1 : 1), q.y);
+      const a = pr(q.x, floorY(q.x, q.y) + (q.ride ? q.r.duduk || 2.6 * BW : (TG + .2) * BW * (q.mg ? 1.1 : 1)), q.y);
       if (!a[2]) continue;
       const lawan = pvpOk(q);
-      tag(a[0], a[1], q.n + ' Lv' + q.lv + (q.pv ? ' ⚔' : ''), q.dead ? '#b9a8c0' : lawan ? '#ff8a7a' : '#9fe0ff', 14);
+      tag(a[0], a[1], q.n + ' Lv' + q.lv + (q.pv ? ' ⚔' : ''), q.dead ? '#b9a8c0' : lawan ? '#ff8a7a' : window.ttAhli?.(q.rp) ? '#a5f59a' : '#9fe0ff', 14);
       if (q.h < 100 && !q.dead) { G.fillStyle = '#170c1a'; G.fillRect(a[0] - 26, a[1] + 4, 52, 7); G.fillStyle = '#ee5a55'; G.fillRect(a[0] - 25, a[1] + 5, 50 * Math.max(0, q.h / 100), 5); }
     }
   };
@@ -633,7 +634,8 @@
     if (!ONL.w || !playing || !P || P.dead || e.target !== cv) return;
     const c = at(e), q = pilih(c); if (!q) return;
     if (!pvpOk(q)) {
-      if (e.button === 0) toast(q.n + ' · ' + (CLS[q.c] ? CLS[q.c].n : '') + ' Lv' + q.lv + (Z[z].aman ? ' (safe area)' : !ONL.pvp ? ' (switch to PK Mode to fight)' : !q.pv ? ' (this player is in Peace Mode)' : ''));
+      if (e.button === 0 && window.pemainUI && CUS.on) window.pemainUI(q);
+      else if (e.button === 0) toast(q.n + ' · ' + (CLS[q.c] ? CLS[q.c].n : '') + ' Lv' + q.lv + (Z[z].aman ? ' (safe area)' : !ONL.pvp ? ' (switch to PK Mode to fight)' : !q.pv ? ' (this player is in Peace Mode)' : ''));
       return;
     }
     e.stopImmediatePropagation(); e.preventDefault();
@@ -688,7 +690,7 @@
     // Mod serangan dipilih dalam tetingkap PK Mode (ui-eo.js)
     ONL.setPvp = v => { ONL.pvp = !!v; toast(v ? 'PK Mode. Cronus and Market stay safe areas.' : 'Peace Mode.'); if (!v && P.target && P.target.rp) P.target = null; S.metaT = 0; modIkon(); };
     window.tukarWatak = async () => { if (ONL.aktif) await Promise.race([cuSimpan(true), new Promise(r => setTimeout(r, 4000))]); location.reload(); };
-    bilEl = mk('span', 'bil', atas);
+    bilEl = mk('div', '', $('hud')); bilEl.id = 'ramai'; bilEl.setAttribute('role', 'status'); document.body.classList.add('adaramai');
     sem.onsubmit = e => {
       e.preventDefault(); const t = inp.value.trim().slice(0, 120); if (!t) { bukaSembang(false); return; }
       inp.value = ''; send('c', { n: ONL.w.nama, t }); logMsg(ONL.w.nama, t); bukaSembang(false);
@@ -704,9 +706,10 @@
   let siarAkhir = 0, banner = null; const siarQ = [];
   function sertaiDunia() {
     if (ONL.dunia) return;
-    const ch = ONL.dunia = sb.channel('cronus:dunia', { config: { broadcast: { self: false } } });
+    const ch = ONL.dunia = sb.channel('cronus:dunia', { config: { broadcast: { self: false }, presence: { key: ONL.w.id } } });
+    ch.on('presence', { event: 'sync' }, bilangan);
     ch.on('broadcast', { event: 'siar' }, ({ payload: p }) => tunjukSiar(String(p.n).slice(0, 14), String(p.t).slice(0, 100)));
-    ch.subscribe();
+    ch.subscribe(s => { if (s === 'SUBSCRIBED') ch.track({ n: ONL.w.nama }); });
   }
   function siar(t) {
     if (!ONL.dunia) return false;
@@ -732,7 +735,12 @@
   }
 
   function bukaSembang(on) { onl.classList.toggle('buka', on); if (on) { for (const k in keys) delete keys[k]; inp.focus(); logEl.scrollTop = logEl.scrollHeight; } else inp.blur(); }
-  function bilangan() { if (bilEl) bilEl.textContent = (ONL.rem.size + 1) + ' players here'; }
+  // Semua pemain yang sedang online di mana-mana map (kehadiran saluran dunia), dicampur pemain di map ini yang masih memakai versi lama
+  function bilangan() {
+    if (!bilEl) return;
+    const n = new Set([ONL.w.id, ...ONL.rem.keys(), ...Object.keys(ONL.dunia?.presenceState?.() || {})]).size;
+    bilEl.textContent = n === 1 ? '1 player online' : n + ' players online';
+  }
   function logMsg(n, t, cls) {
     if (!logEl) return;
     const p = mk('p', cls || '', logEl);

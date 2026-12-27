@@ -112,6 +112,10 @@ let eoBesarGudang=tok=>eoTx('Warehouse expanded',tok,e=>{eoJika(e.wh.slots<EO_CF
 // ---------- Tunggangan dan avatar Wardrobe ----------
 let tungBeli=(k,tok)=>eoTx('Bought a mount',tok,e=>{eoJika(MT[k],'Unknown item');eoJika(!P.mounts.includes(k),'You already own this mount');const h=bal('price.mount');eoJika(e.ep>=h,'Not enough EP');e.ep-=h;P.mounts.push(k);P.mount=k;return MT[k][0]+' bought'});
 const TUNG_HADIAH='t1072880';let tungHadiah=tok=>eoTx('',tok,e=>{eoJika(!P.mounts.includes(TUNG_HADIAH),'You already own this mount');P.mounts.push(TUNG_HADIAH);P.mount=TUNG_HADIAH;return MT[TUNG_HADIAH][0]+' received'});
+// Avatar yang gambarnya ada dalam pakej ialah wajah asas klien: percuma, tukar bila-bila masa
+// Gambar avatar ikut jantina watak: [2] lelaki, [4] perempuan jika berbeza
+const avGbr=v=>P.sex==='p'&&v[4]>=0?v[4]:v[2];
+const avAda=id=>EO_ALM.avatar.some(v=>v[0]===id&&v[2]>=0);
 let avatarBeli=(id,tok)=>eoTx('Bought an avatar',tok,e=>{eoJika(EO_ALM.avatar.some(v=>v[0]===id&&v[2]>=0),'Unknown item');e.av=Array.isArray(e.av)?e.av:[];eoJika(!e.av.includes(id),'You already own this avatar');const h=bal('price.avatar');eoJika(e.ep>=h,'Not enough EP');e.ep-=h;e.av.push(id);return'Avatar '+id+' bought'});
 // Garment, Soul, Hair dan Coat: hak milik disimpan dalam e.alm sebagai kod kategori dan nombor kumpulan (contoh gm395400)
 const almSah=(j,i)=>EO_PKJ[j]&&Object.hasOwn(EO_PAKAI[j],i);

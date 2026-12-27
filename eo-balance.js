@@ -57,6 +57,10 @@ const BAL_SKEMA={
   ['mon.egg.1','Eudemon Egg from normal monsters',.002,0,1,'%'],['mon.egg.2','Eudemon Egg from strong variants',.05,0,1,'%'],['mon.egg.3','Eudemon Egg from the leader',1,0,1,'%'],
   ['mon.re.1','Seconds until a normal monster returns',12,1,86400,'i'],['mon.re.2','Seconds until a strong variant returns',120,1,86400,'i'],['mon.re.3','Seconds until the leader returns',1800,1,86400,'i'],
   ['mon.agro','Monsters attack first from this level',9,1,200,'i'],['mon.see','Distance at which they notice a player',3.6,0,20,'n'],['mon.leash','Distance from home before they give up',11,3,18,'n'],['mon.walk','Walking speed',.9,.1,10,'n'],['mon.run','Running speed',2.6,.1,10,'n'],['mon.speed','Seconds between attacks',1.5,.3,10,'n']],
+ 'Team & Trade':[
+  ['team.max','Most players in one team',5,2,10,'i','Everything in this group is ours, the client has no such data'],['team.bonus','Extra EXP for each other member nearby',.1,0,1,'%'],['team.near','Distance at which members share EXP',30,1,200,'n'],['team.gap','Level gap to the highest member before a low member stops sharing',20,1,200,'i'],
+  ['team.invite','Seconds an invitation stays open',60,10,600,'i'],['team.away','Minutes offline before a member leaves the team',10,1,120,'i'],
+  ['trade.slots','Most different items on one side of a trade',8,1,20,'i'],['trade.invite','Seconds a trade request stays open',30,10,300,'i'],['trade.sec','Seconds without connection before a trade is cancelled',30,10,120,'i']],
  Server:[['srv.killMin','Kills counted per minute, at most',40,1,300,'i','Server limit against false reports'],['srv.eliteMin','Elites counted per minute, at most',4,1,60,'i','Server limit against false reports'],['srv.bossSec','Seconds between Root King rewards',60,10,86400,'i','Server limit against false reports'],['srv.epDay','Most EP from play in one day',2000,0,1e5,'i','EP comes from playing only'],['srv.txMin','Actions per minute, at most',120,10,600,'i','Server limit']]};
 const BAL_MED={};
 // Harga setiap barang Mall dan kedai: nilai asal = harga dalam klien. 0 bermaksud tidak dijual dengan cara itu.

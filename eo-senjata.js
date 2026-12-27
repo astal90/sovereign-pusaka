@@ -17,7 +17,7 @@ function eoKilau(m,k){if(!/^[12]401/.test(k)||typeof eoPakMuat!=='function')retu
  for(const{g,q,m:b}of L){const x=new T3.Mesh(g,b);x.name='eo-kilau';x.renderOrder=2;if(q.s[0]||q.s[1])x.onBeforeRender=()=>{const t=performance.now()/1e3*30;b.map.offset.set(t*q.s[0]%1,t*q.s[1]%1);b.map.updateMatrix()};m.add(x)}}
 // D: data gerakan (EOG), o.pole: tongkat. Titik (0,0,0) mesh ialah genggaman asal EO.
 function eoPegang(r,M,D,m,o,gq){const by=r.hero.by,s=EO_SJ.S[r.hero.sx==='p'?'F':'M'];r.hand.visible=false;m.visible=gq<.5;
- if(r.wpn2)r.wpn2.visible=false;if(M.ride>.5){const tk=m.userData.t===44,p=tk?by.Spine2:by.Hips;if(m.parent!==p)p.add(m);m.scale.setScalar(s);if(tk){m.position.set(.03,-.12,-.17);m.rotation.set(0,0,.55)}else{m.position.set(-.2,.06,-.02);m.rotation.set(-2.45,0,.18)}return}
+ if(r.wpn2)r.wpn2.visible=false;if(M.ride>.5&&M.tk!=='410'&&M.tk!=='440'){const tk=m.userData.t===44,p=tk?by.Spine2:by.Hips;if(m.parent!==p)p.add(m);m.scale.setScalar(s);if(tk){m.position.set(.03,-.12,-.17);m.rotation.set(0,0,.55)}else{m.position.set(-.2,.06,-.02);m.rotation.set(-2.45,0,.18)}return}
  if(m.parent!==by.v_r_weapon)by.v_r_weapon.add(m);m.position.set(0,0,0);m.scale.setScalar(s);m.quaternion.copy(D.pedang)
  // cakar Vampire dipakai pada kedua-dua tangan: salinan mesh yang sama pada titik v_l_weapon
  if(m.userData.t===45){let k=r.wpn2;if(!k){k=r.wpn2=new T3.Mesh(m.geometry,m.material);k.castShadow=true;by.v_l_weapon.add(k);k.scale.set(s,s,s);k.quaternion.copy(D.busur).multiply(EO_KIRI)}k.visible=m.visible}}
