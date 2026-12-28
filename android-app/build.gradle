@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.astal90.sovereignpusaka.test'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.astal90.sovereignpusaka.test'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0-test'
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main.assets.srcDirs = ["$buildDir/generated/web-assets"]
+    }
+}
+
+tasks.register('syncWebAssets', Sync) {
+    from(rootProject.projectDir) {
+        include '*.html', '*.js', '*.css', '*.json', '*.png', '*.jpg', '*.jpeg', '*.webp', '*.wav', '*.ogg', '*.mp3', '*.woff2', '*.svg'
+        include 'map/**', 'fonts/**'
+        exclude '**/*.md', '**/*.sql', '**/*.cjs', '**/*.yml', '**/*.yaml'
+        exclude '.git/**', '.github/**', 'android-app/**', 'docs/**', 'tests/**', 'alat/**'
+    }
+    into("$buildDir/generated/web-assets/www")
+}
+tasks.named('preBuild').configure { dependsOn('syncWebAssets') }
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

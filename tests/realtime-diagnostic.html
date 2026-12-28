@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sovereign: Pusaka — Realtime Diagnostics</title>
+<style>
+body{background:#161924;color:#eee;font:16px system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px}
+input,button{font:inherit;padding:10px;border-radius:6px}input{background:#292e40;color:#fff;border:1px solid #778;width:190px}
+button{background:#e9bb62;color:#211;cursor:pointer;border:0;margin:3px}button:disabled{opacity:.45}
+#log{background:#07090f;padding:15px;min-height:120px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{color:#b9c4db}strong{color:#a9e6b8}
+</style></head>
+<body>
+<h1>Realtime Diagnostics</h1>
+<p class="note">Development-only test. It creates no accounts, changes no characters, and does not touch game zones. Run on a trusted local server. Both browser tabs must use the same room code.</p>
+<label>Test room code <input id="room" maxlength="40" value="test-001" autocomplete="off"></label>
+<button id="join">Join test room</button>
+<button id="ping" disabled>Send ping</button>
+<button id="leave" disabled>Leave</button>
+<p>Connection: <strong id="state">Not connected</strong> | Participants: <strong id="count">0</strong></p>
+<pre id="log" aria-live="polite"></pre>
+<script src="../supabase.js"></script>
+<script src="../online-config.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const log = s => { $('log').textContent += '[' + new Date().toLocaleTimeString() + '] ' + s + '\n'; };
+const cfg = window.RIMBA_ONLINE || {};
+const valid = cfg.url && /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(cfg.url) && cfg.key && window.supabase?.createClient;
+if (!valid) { log('Missing/invalid Supabase client configuration.'); $('join').disabled=true; return; }
+const sb = window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}, realtime:{params:{eventsPerSecond:2}}});
+const uid = (self.crypto?.randomUUID?.() || String(Math.random()).slice(2));
+let channel = null;
+function state(s){$('state').textContent=s;log('State: '+s);}
+function clear(){if(channel){const previous=channel;channel=null;sb.removeChannel(previous);} $('join').disabled=false;$('ping').disabled=true;$('leave').disabled=true;$('count').textContent='0';}
+$('join').onclick=()=>{
+ const room=$('room').value.trim();
+ if(!/^[a-zA-Z0-9_-]{4,40}$/.test(room)){log('Use 4-40 letters, digits, _ or - for room code.');return;}
+ clear();$('join').disabled=true;$('leave').disabled=false;
+ const ch=channel=sb.channel('diagnostic:sovereign:'+room,{config:{broadcast:{self:false},presence:{key:uid}}});
+ ch.on('presence',{event:'sync'},()=>{
+  if(channel!==ch)return;
+  const entries=Object.values(ch.presenceState());
+  $('count').textContent=String(entries.reduce((n,v)=>n+v.length,0));
+ });
+ ch.on('broadcast',{event:'ping'},({payload})=>{
+  if(channel===ch)log('PING RECEIVED from another tab. Sent at '+String(payload?.time||'unknown'));
+ });
+ ch.subscribe(async status=>{
+  if(channel!==ch)return;
+  state(status);
+  if(status==='SUBSCRIBED') {
+   $('ping').disabled=false;
+   const reply=await ch.track({online_at:new Date().toISOString()});
+   log('Presence track: '+(reply||'requested'));
+  } else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)) {
+   $('ping').disabled=true;log('Channel not ready. Check Realtime settings and browser Network/Console.');
+  }
+ });
+};
+$('ping').onclick=async()=>{if(!channel)return;const result=await channel.send({type:'broadcast',event:'ping',payload:{time:new Date().toISOString()}});log('PING SEND: '+JSON.stringify(result));};
+$('leave').onclick=()=>{clear();state('Disconnected');};
+window.addEventListener('pagehide',()=>{if(channel)sb.removeChannel(channel)});
+})();
+</script>
+</body></html>

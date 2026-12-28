@@ -1,0 +1,79 @@
+name: Consolidate older project files safely
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/semangat-rimba-apk-exe-20261223
+    paths:
+      - .github/workflows/consolidate-legacy.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import-missing-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/semangat-rimba-apk-exe-20261223
+          persist-credentials: true
+          fetch-depth: 1
+      - name: Clone older public project
+        run: git clone --depth 1 --quiet https://github.com/astal90/semangat-rimba.git "$RUNNER_TEMP/old-game"
+      - name: Preserve old assets while keeping newest APK game intact
+        shell: bash
+        env:
+          SOURCE_ROOT: ${{ runner.temp }}/old-game
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+          source=Path(os.environ['SOURCE_ROOT'])
+          dest=Path.cwd()
+          devfiles=0
+          preserved=0
+          for path in source.rglob('*'):
+              if not path.is_file() or '.git' in path.parts: continue
+              relative=path.relative_to(source)
+              rel=str(relative).replace('\\','/')
+              if rel in ('app/SovereignPusaka.apk','app/apk.json','README.md'): continue
+              if rel.startswith('alat/') or rel in ('.gitignore','.nojekyll'):
+                  target=dest/relative
+                  if not target.exists():
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      shutil.copy2(path,target)
+                      devfiles+=1
+              elif not (dest/relative).exists():
+                  # Older game visuals / maps are retained for comparison, never
+                  # installed into the current runtime or placed in active map/.
+                  target=dest/'legacy'/'semangat-rimba'/relative
+                  if not target.exists():
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      shutil.copy2(path,target)
+                      preserved+=1
+          print('Developer/helper files restored:',devfiles)
+          print('Legacy-only game assets archived:',preserved)
+          PY
+      - name: Verify imported game runtime was not modified
+        shell: bash
+        run: |
+          git diff --exit-code HEAD -- index.html online.js online-config.js map/map.js anim-eo.js version.json
+          test -f alat/manifest.py
+          test -f .nojekyll
+          test -f legacy/semangat-rimba/map/kota_5_0.webp
+          echo 'Active gameplay files remain unchanged'
+      - name: Commit only newly recovered files on integration branch
+        shell: bash
+        run: |
+          git add -- .gitignore .nojekyll alat legacy
+          if git diff --cached --quiet; then
+            echo 'No missing files to import'
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "import: recover missing build tools and preserve older map assets"
+          git push origin HEAD:integration/semangat-rimba-apk-exe-20261223
