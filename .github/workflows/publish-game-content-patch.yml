@@ -37,11 +37,11 @@ jobs:
       - name: Checkout AutoPatch release candidate source
         uses: actions/checkout@v4
         with:
-          ref: publisher/202612251304
+          ref: a90fe5c38412e628b5cab3fe008059b44766b2a2
       - name: Verify version and stage only public game assets
         shell: bash
         env:
-          RELEASE_VERSION: ${{ github.event_name == 'push' && '202612251304' || inputs.release_version }}
+          RELEASE_VERSION: ${{ github.event_name == 'push' && '202612271245' || inputs.release_version }}
         run: |
           python3 - <<'PY'
           import os
@@ -83,6 +83,11 @@ jobs:
           import json,hashlib
           root=Path('_public_game_patch')
           manifest=json.loads((root/'autopatch/latest.json').read_text())
+          manifest['files'].sort(key=lambda e: e['p'])
+          raw=(json.dumps(manifest,separators=(',',':'),ensure_ascii=True)+'\n').encode()
+          if manifest['v']!=202612271245 or manifest['minAppVersionCode']!=5 or len(manifest['files'])!=6322 or hashlib.sha256(raw).hexdigest()!='60e0f45ad292e2be09c9c9aa69499a62a41a7954061b80e90920b1fb0d1660f2':
+              raise SystemExit('Reviewed manifest mismatch; deployment stopped')
+          (root/'autopatch/latest.json').write_bytes(raw)
           for e in manifest['files']:
               data=(root/e['p']).read_bytes()
               if len(data)!=e['s'] or hashlib.sha256(data).hexdigest()!=e['h']:
