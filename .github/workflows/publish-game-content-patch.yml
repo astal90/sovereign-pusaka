@@ -37,11 +37,11 @@ jobs:
       - name: Checkout AutoPatch release candidate source
         uses: actions/checkout@v4
         with:
-          ref: a0464575126dc6737a08e36f243f2b3c7f903561
+          ref: daf2f9c73e335cdf52bdf0c87d3f5d757673eee4
       - name: Verify version and stage only public game assets
         shell: bash
         env:
-          RELEASE_VERSION: ${{ github.event_name == 'push' && '202612281600' || inputs.release_version }}
+          RELEASE_VERSION: ${{ github.event_name == 'push' && '202612290300' || inputs.release_version }}
         run: |
           python3 - <<'PY'
           import os
@@ -85,7 +85,7 @@ jobs:
           manifest=json.loads((root/'autopatch/latest.json').read_text())
           manifest['files'].sort(key=lambda e: e['p'])
           raw=(json.dumps(manifest,separators=(',',':'),ensure_ascii=True)+'\n').encode()
-          if manifest['v']!=202612281600 or manifest['minAppVersionCode']!=5 or len(manifest['files'])!=8972 or hashlib.sha256(raw).hexdigest()!='1f00d82915cd195b7b557805eb64c4bbeb6f8062120c3b128352a4320e31529f':
+          if manifest['v']!=202612290300 or manifest['minAppVersionCode']!=5 or len(manifest['files'])!=9126 or hashlib.sha256(raw).hexdigest()!='aefd44e154ec41a5484ca0e7c1aa028e59fb60dcbf8545c17c423af790c1afc0':
               raise SystemExit('Reviewed manifest mismatch; deployment stopped')
           (root/'autopatch/latest.json').write_bytes(raw)
           for e in manifest['files']:
