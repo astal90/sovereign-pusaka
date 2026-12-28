@@ -98,6 +98,12 @@ jobs:
         uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: _public_game_patch
+      - name: Wait for artifact metadata to settle
+        shell: bash
+        run: sleep 45
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
