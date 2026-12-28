@@ -27,4 +27,7 @@ function tungDuduk(r,m,k){const U=tungUkur(m,k),H=r.hero?.by?.Hips;if(!U||!H)ret
 // ---------- Tempat muncul monster Cronus: satu objek bagi setiap tempat (nombor tempat sama dengan server) ----------
 const MON_L=6; // jejari merayau dari tempat asal, unit game
 function monBaru(i){const[k,x,y]=EO_MONS[i],[n,L,zm,lv,hp,fam,kl,h]=EO_MON[k],m=Math.max(1,Math.round(hp*bal('mon.hp'))),t=h*zm;return{slot:i,jenis:k,k:fam,n,rupa:L,zm,lv,el:kl===2,ketua:kl===3,tg:t,hh:Math.max(45,t*52),hw:Math.max(28,t*17),rd:Math.min(1.2,t*.22),x,y,hx:x,hy:y,hp:m,max:m,agg:lv>=bal('mon.agro')?1:0,agg0:lv>=bal('mon.agro')?1:0,cd:rand(0,1),t:rand(0,9),an:0,mv:0,hit:0,stun:0,face:1,kl:'i',kt:0,gen:0}}
-const eoMonMuncul=()=>typeof BAL_MED==='undefined'?[]:EO_MONS.map((_,i)=>monBaru(i));
+const eoMonMuncul=()=>typeof BAL_MED==='undefined'?[]:monNo().map(monBaru);
+// Nombor tempat bagi zon semasa. EO_MONS menyimpan semua map; tempat tanpa nama zon ialah Cronus.
+const MONI={};EO_MONS.forEach((m,i)=>(MONI[m[3]||'cronus']||=[]).push(i));
+const monNo=()=>MONI[z]||[];

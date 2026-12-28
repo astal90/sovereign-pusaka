@@ -1,0 +1,18 @@
+// Kad Eudemon dalam Mall, ikut screenshot klien (Forest Walker, 2026-12-28). Nilai: eo-eudkad-data.js daripada EudGrade.ini dan ShopPetTip.ini klien.
+// Nilai itu untuk paparan sahaja. Growth Rate, Star dan Compose game ini tidak membacanya dan tidak berubah.
+{const NG=['HP','P-Def','M-Def','Max P-Atk','Min P-Atk','Max M-Atk','Min M-Atk'],KE=[0,3,6,2,1,5,4],AT=[0,2,4,1,1,3,3]; // susunan kad klien, tempatnya dalam data, dan kumpulan atribut utama EOE
+ window.eudKad=(o,id)=>{const k=EO_EKAD[id],d=uiEl('div','ekw',o),t=(x,y,w,s,c='')=>{const e=uiEl('div','ekt '+c,d,s);e.style.cssText=`left:${x}px;top:${y}px;width:${w}px`;return e},B=(x,y,w,a,b)=>{const e=t(x,y,w,'');uiEl('i','',e,a+':');uiEl('span','',e,b);return e};
+  // model 3D sebenar di kiri, seperti klien
+  {const c=uiEl('canvas','ekm',d),L=euRupa(id,1),h=EOR[L][0],S=2/Math.max(h,1.2);c.width=c.height=160;ikon3d(c,'e3:'+id,()=>{const r=animal(id,1);aAnimal(r,.4,0);return{r,o:{s:S,y:h*S*.52,d:5.6,yaw:.5},tex:EUM[L]?.t||{}}})}
+  const nm=t(146,10,232,EN.pet[id],'nm');if(k?.v)uiEl('span','',nm,'(Convergable)');let y=34;if(k?.t){B(146,y,232,'Type',k.t);y+=21}else{B(146,y,232,'Type',EU_KUMP[EOE[id][1]]+', '+euJenis(id));y+=21}if(k?.c){B(146,y,232,'Class',k.c).classList.add('lp');y+=k.c.length>26?36:21}if(k?.m){B(146,y,232,'Mount',k.m).classList.add('lp');y+=k.m.length>26?36:21}
+  t(146,y,228,'Open to receive a Eudemon Egg that contains '+EN.pet[id]+'.','lp');if(!k){d.style.height='170px';t(24,150,340,'The client files hold no attribute values for this eudemon.','lp');return d}
+  t(24,166,334,'Attributes','jdb');const G=n=>(k.g[KE[n]]/(n?1000:100)).toFixed(2),u=NG.map((v,n)=>n).filter(n=>EOE[id][6][AT[n]]==='1'),r=NG.map((v,n)=>n).filter(n=>!u.includes(n)&&k.g[KE[n]]>0);
+  let a=186,b=186;t(24,a,190,'Main Attribute Ceiling','tj');a+=17;for(const n of u){t(24,a,196,NG[n]+' Growth Limit: '+G(n));a+=17}if(!u.length){t(24,a,196,'No Main Attribute');a+=17}
+  a+=10;t(24,a,190,'Minor Attribute Ceiling','tj');a+=17;for(const n of r){t(24,a,196,NG[n]+' Growth Limit: '+G(n));a+=17}if(!r.length){t(24,a,196,'No Minor Attribute');a+=17}
+  t(227,b,150,'Init Attribute Ceiling','tj');b+=17;for(let n=0;n<7;n++){t(227,b,150,'Init '+NG[n]+': '+k.i[KE[n]]);b+=17}b+=10;t(227,b,150,'Other Attribute','tj');b+=17;t(227,b,150,k.r?'Rarity: '+k.r:'-');b+=17;y=Math.max(a,b)+4;
+  if(k.s?.length){t(24,y,334,'Exclusive Skill','jde');y+=22;for(const[,n,s]of k.s){if(n){t(82,y,290,n,'sk');y+=20}t(82,y,290,s);y+=20}}
+  t(14,y+4,354,'Client values. In this game growth follows its own rules. Riding at 10 stars and exclusive skills are not in the game yet.','nt lp');d.style.height=y+40+'px';return d};
+ // Tuding pada komputer: kad sahaja, seperti klien. Tekan: kad yang sama dengan harga dan butang beli.
+ const tutup=()=>$('ekh')?.remove();window.eudTuding=(b,id)=>{b.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||$('eok'))return;tutup();const o=uiEl('div','eos',document.body);o.id='ekh';eudKad(o,id);const r=b.getBoundingClientRect(),w=o.offsetWidth,h=o.offsetHeight;o.style.left=(r.right+w+8<innerWidth?r.right+6:Math.max(4,r.left-w-6))+'px';o.style.top=Math.max(4,Math.min(innerHeight-h-4,r.top))+'px'});for(const n of['pointerleave','pointerdown'])b.addEventListener(n,tutup)};
+ const asal=kadHaiwan;kadHaiwan=function(v,semula){tutup();if(v.k[0]!=='t'||v.k[1]!==':')return asal(v,semula);const id=v.k.slice(2),baki=v.cara==='ep'?eo().ep:P.gold,q=eoKad(v.k,v.n,'',[],[['Buy for '+enNo(v.c)+(v.cara==='ep'?' EP':' gold'),()=>eoBuatKini(v.beli(),semula),!!v.henti||v.c>baki]],d=>{const s=uiEl('div','eks',d);eudKad(s,id);if(v.henti)uiEl('small','mrh',s,v.henti)});q.classList.add('eud');return q};
+ const tutupAsal=shut;shut=function(...a){tutup();return tutupAsal(...a)}}

@@ -377,7 +377,7 @@
     });
     ch.on('presence', { event: 'join' }, ({ key }) => { if (key !== ONL.w.id) { S.want = now() + 0.6; setTimeout(() => { for (const d of drops) if (d.own === ONL.w.id && !d.off) send('d', dropMsg(d)); }, 900); } });
     ch.on('broadcast', { event: 'g' }, ({ payload: p }) => terimaGerak(p));
-    ch.on('broadcast', { event: 'mh' }, ({ payload: p }) => { if (id === 'cronus') monKhabar(p); });
+    ch.on('broadcast', { event: 'mh' }, ({ payload: p }) => { if (id === z) monKhabar(p); });
     ch.on('broadcast', { event: 'd' }, ({ payload: p }) => terimaDrop(p));
     ch.on('broadcast', { event: 'ambil' }, ({ payload: p }) => { for (const d of drops) if (d.id === p.id) { d.off = 1; if (P.loot === d) { P.loot = null; toast(p.n + ' already picked up that item'); } } });
     ch.on('broadcast', { event: 'a' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) pukulJauh(q, p); });
@@ -409,12 +409,12 @@
 
   function pvpOk(q) {
     if (!q || !ONL.pvp || !q.pv || q.dead || P.dead || window.ttAhli?.(q.rp)) return false;
-    if (Z[z].aman) return false;
+    if (zonAman()) return false;
     return true;
   }
 
   function terimaPukul(p) {
-    if (p.to !== ONL.w.id || P.dead || !ONL.pvp || Z[z].aman) return;
+    if (p.to !== ONL.w.id || P.dead || !ONL.pvp || zonAman()) return;
     harm(p.d);
     const q = ONL.rem.get(p.i); if (q && !P.target && !auto) P.target = q; // balas serangan
     S.want = now();
@@ -573,7 +573,7 @@
       if (q.m) q.m.o.visible = false;
       place(r, q.x, q.y, up, face, dt, 18);
     }
-    aHuman(r, q.t, { mov: q.mv && !J, atk: q.an, w: q.o.w, air: !!J && !q.ride, aq: J ? Math.min(1, J.t / J.l) : 0, ride: !!q.ride, dead: q.dead ? Math.max(.001, q.deadT || 0) : 0, hurt: q.hitT > 0 });
+    aHuman(r, q.t, { mov: q.mv && !J, atk: q.an, gs: q.gs, w: q.o.w, air: !!J && !q.ride, aq: J ? Math.min(1, J.t / J.l) : 0, ride: !!q.ride, dead: q.dead ? Math.max(.001, q.deadT || 0) : 0, hurt: q.hitT > 0 });
     q.hitT = (q.hitT || 0) - dt;
     r.o.rotation.order = 'YXZ';
     const k = q.dead && !(r.hero && r.hero.FA) ? Math.min(1, (q.deadT || 0) / .6) : 0;
@@ -587,8 +587,7 @@
   function pukulJauh(q, p) {
     q.an = 1; q.aim = { x: p.x, y: p.y };
     if (dist(q, P) > 27) return;
-    if (CLS[p.c]?.mel) fx.push({ ef: 'sabet', x: p.x, y: p.y, r: .8, c: p.k || '#ffe0a0', t: 0, l: .28, fl: iso(p.x - q.x, p.y - q.y)[0] >= 0 ? 1 : -1, yw: Math.atan2(p.x - q.x, p.y - q.y) });
-    else if (p.c) shots.push({ x: q.x, y: q.y, m: { x: p.x, y: p.y }, tg: EO_LEPAS[p.c], c: p.c === 'rimbawan' ? '#e9d79a' : CLS[p.c]?.col || '#e9d79a', f: () => {} });
+    if (p.c && !CLS[p.c]?.mel) shots.push({ x: q.x, y: q.y, m: { x: p.x, y: p.y }, tg: EO_LEPAS[p.c], c: p.c === 'rimbawan' ? '#e9d79a' : CLS[p.c]?.col || '#e9d79a', f: () => {} });
   }
 
   // Ulang rupa skill pemain lain (atau peranti lain bagi watak sendiri): bulatan rune, aura, kesan di sasaran.
@@ -597,16 +596,16 @@
     const o = s[5], j = s[4], tx = p.tx ?? A.x, ty = p.ty ?? A.y, col = o.col, diri = ['kuat', 'suis', 'sorok', 'totem', 'taunt', 'jiwa'].includes(j);
     A.an = 1; A.aim = { x: tx, y: ty }; A.castT = .35;
     if (dist(A, P) > 27) return;
-    if (A === P) skv(o.e); else if (SKFX[o.e]) V.push({ e: o.e, t: 0, d: SKFX[o.e].d, L: skBuild(o.e) });
-    const ef = (x, y, r, l = .7) => fx.push({ ef: o.e, x, y, r, c: col, t: 0, l });
-    const ring = (x, y, r) => fx.push({ ring: 1, x, y, r, c: col, t: 0, l: .5 });
+    if (A !== P) { bySkil(o.id, A, { x: tx, y: ty }); gerakSkil(A, o.id); }
+    // kesan asal klien (eo-efek.js); gelang hanya bagi kawasan yang klien tiada kesannya
+    const ef = (x, y) => efKena(o.id, { x, y }), ring = (x, y, r) => { if (!efAda(o.id)) fx.push({ ring: 1, x, y, r, c: col, t: 0, l: .5 }); };
     if (diri) { burst(A.x, A.y, col, 24); return; }
-    if (j === 'aoe') { const d = Math.hypot(tx - A.x, ty - A.y) || 1, x = o.di ? tx : A.x + (tx - A.x) / d * (o.f || 0), y = o.di ? ty : A.y + (ty - A.y) / d * (o.f || 0); ef(x, y, o.r, .95); ring(x, y, o.r); }
-    if (j === 'satu') { if (o.kilat) fx.push({ bolt: 1, x: tx, y: ty, c: col, t: 0, l: .35 }); ef(tx, ty, 1.2); }
-    if (j === 'kombo') for (let k = 0; k < o.n; k++) fx.push({ l: .05 + k * .1, t: 0, done: () => fx.push({ ef: 'sabet', x: tx, y: ty, r: .8, c: col, t: 0, l: .22, fl: k % 2 ? 1 : -1, yw: Math.atan2(tx - A.x, ty - A.y) }) });
-    if (['proj', 'rantai', 'pedang'].includes(j)) for (let k = 0; k < (j === 'proj' && o.n || 1); k++) shots.push({ x: A.x, y: A.y, m: { x: tx, y: ty }, tg: k * .07, c: col, big: 1, f: () => ef(tx, ty, (o.r || .8) + .5) });
-    if (j === 'hujan') for (let k = 0; k < o.n; k++) fx.push({ l: .15 + k * .22, t: 0, done: () => { const x = tx + rand(-.5, .5) * o.r, y = ty + rand(-.5, .5) * o.r; ef(x, y, o.r * .8, .8); } });
-    if (j === 'zon') { const c = o.fol || o.alam ? A : { x: tx, y: ty }; for (let k = 0; k < Math.min(8, o.t); k++) fx.push({ l: .1 + k, t: 0, done: () => { ring(c.x, c.y, o.r); ef(c.x, c.y, o.r, .9); } }); }
+    if (j === 'aoe') { const d = Math.hypot(tx - A.x, ty - A.y) || 1, x = o.di ? tx : A.x + (tx - A.x) / d * (o.f || 0), y = o.di ? ty : A.y + (ty - A.y) / d * (o.f || 0); for (const m of skDalam(x, y, o.r)) efKena(o.id, m); }
+    if (j === 'satu') { ef(tx, ty); }
+    if (j === 'kombo') ef(tx, ty);
+    if (['proj', 'rantai', 'pedang'].includes(j)) for (let k = 0; k < (j === 'proj' && o.n || 1); k++) shots.push({ x: A.x, y: A.y, m: { x: tx, y: ty }, tg: k * .07, sid: o.id, c: col, big: 1, f: () => { if (!k) ef(tx, ty); } });
+    if (j === 'hujan') for (let k = 0; k < o.n; k++) fx.push({ l: .15 + k * .22, t: 0, done: () => { const x = tx + rand(-.5, .5) * o.r, y = ty + rand(-.5, .5) * o.r; if (!k) ef(x, y); } });
+    if (j === 'zon') { const c = o.fol || o.alam ? A : { x: tx, y: ty }, hb = performance.now() + o.t * 1e3; efTapak(o.id, c, () => performance.now() < hb); for (let k = 0; k < Math.min(8, o.t); k++) fx.push({ l: .1 + k, t: 0, done: () => { ring(c.x, c.y, o.r); if (o.pc) for (const m of skDalam(c.x, c.y, o.r)) efKena(o.id, m); } }); }
   }
 
   const _label = label;
@@ -619,8 +618,8 @@
       const a = pr(q.x, floorY(q.x, q.y) + (q.ride ? q.r.duduk || 2.6 * BW : (TG + .2) * BW * (q.mg ? 1.1 : 1)), q.y);
       if (!a[2]) continue;
       const lawan = pvpOk(q);
-      tag(a[0], a[1], q.n + ' Lv' + q.lv + (q.pv ? ' ⚔' : ''), q.dead ? '#b9a8c0' : lawan ? '#ff8a7a' : window.ttAhli?.(q.rp) ? '#a5f59a' : '#9fe0ff', 14);
-      if (q.h < 100 && !q.dead) { G.fillStyle = '#170c1a'; G.fillRect(a[0] - 26, a[1] + 4, 52, 7); G.fillStyle = '#ee5a55'; G.fillRect(a[0] - 25, a[1] + 5, 50 * Math.max(0, q.h / 100), 5); }
+      tag(a[0], a[1], q.n + (q.pv ? ' ⚔' : ''), q.dead ? '#b9a8c0' : lawan ? '#ff8a7a' : window.ttAhli?.(q.rp) ? '#a5f59a' : '#ffffff', 14);
+      if (q.h < 100 && !q.dead) palangHP(a[0], a[1], q.h / 100);
     }
   };
 
@@ -635,7 +634,7 @@
     const c = at(e), q = pilih(c); if (!q) return;
     if (!pvpOk(q)) {
       if (e.button === 0 && window.pemainUI && CUS.on) window.pemainUI(q);
-      else if (e.button === 0) toast(q.n + ' · ' + (CLS[q.c] ? CLS[q.c].n : '') + ' Lv' + q.lv + (Z[z].aman ? ' (safe area)' : !ONL.pvp ? ' (switch to PK Mode to fight)' : !q.pv ? ' (this player is in Peace Mode)' : ''));
+      else if (e.button === 0) toast(q.n + ' · ' + (CLS[q.c] ? CLS[q.c].n : '') + ' Lv' + q.lv + (zonAman() ? ' (safe area)' : !ONL.pvp ? ' (switch to PK Mode to fight)' : !q.pv ? ' (this player is in Peace Mode)' : ''));
       return;
     }
     e.stopImmediatePropagation(); e.preventDefault();
@@ -652,7 +651,7 @@
     const cr = Math.random() < .12;
     d = Math.max(1, Math.round(d * rand(.88, 1.12) * (cr ? 1.8 : 1) * PVPK));
     send('h', { to: m.rp, d, i: ONL.w.id, n: ONL.w.nama });
-    m.hitT = .15; num(m, d, cr ? '#ffd54f' : '#ffc0b0', cr); beep(cr ? 260 : 190, .07, 'square', .025, 80);
+    m.hitT = .15; num(m, d, ANGKA, cr); beep(cr ? 260 : 190, .07, 'square', .025, 80);
   };
 
   const _skill = skill;
@@ -680,19 +679,25 @@
     if (onl) return;
     onl = mk('div'); onl.id = 'onl'; document.body.append(onl);
     logEl = mk('div', '', onl); logEl.id = 'log';
+    // Baris ikon dan baris tulis seperti klien: Pub untuk map ini, World untuk siaran kepada semua pemain
+    const ik = mk('div', 'ikc', onl), ikon = (k, l, f) => { const b = mk('button', 'c-' + k, ik); b.type = 'button'; b.title = l; b.setAttribute('aria-label', l); b.onclick = f; };
+    ikon('emosi', 'Emoji', () => { const a = onl.querySelector('.emo'); if (a) return a.remove(); const e = mk('div', 'emo'); ik.after(e); for (const c of ['😀', '😂', '😍', '😎', '😭', '😡', '👍', '👋', '❤️', '🔥', '⚔️', '🎉']) { const b = mk('button', '', e, c); b.type = 'button'; b.onclick = () => { inp.value += c; e.remove(); bukaSembang(true); }; } });
+    ikon('bersih', 'Clear chat', () => logEl.replaceChildren());
+    ikon('sekitar', 'Players nearby', () => $('bTeam').click());
     const sem = mk('form', '', onl); sem.id = 'sembang';
-    inp = mk('input', '', sem); inp.maxLength = 120; inp.placeholder = 'Type a message, press Enter';
+    const sal = mk('button', 'sal', sem, 'Pub'); sal.type = 'button'; let dunia = false;
+    const salur = () => { sal.textContent = dunia ? 'World' : 'Pub'; sal.classList.toggle('on', dunia); sal.title = dunia ? 'World: every player sees it' + (percuma() ? '' : ' (' + bal('price.siar') + ' gold)') : 'Public: players on this map'; }; salur();
+    sal.onclick = () => { dunia = !dunia; salur(); bukaSembang(true); };
+    inp = mk('input', '', sem); inp.maxLength = 120; inp.placeholder = 'Press Enter to chat'; inp.onfocus = () => onl.classList.add('buka');
     mk('button', '', sem, 'Send').type = 'submit';
-    const siarB = mk('button', 'siar', sem, 'Broadcast ' + bal('price.siar')); siarB.type = 'button'; siarB.title = 'Broadcast to every player in the world (' + bal('price.siar') + ' gold)';
-    siarB.onclick = () => { const t = inp.value.trim().slice(0, 100); if (!t) { toast('Type a message first'); inp.focus(); return; } if (siar(t)) { inp.value = ''; bukaSembang(false); } };
-    const atas = mk('div', 'atas', onl);
     $('bChat').onclick = () => bukaSembang(!onl.classList.contains('buka'));
     // Mod serangan dipilih dalam tetingkap PK Mode (ui-eo.js)
     ONL.setPvp = v => { ONL.pvp = !!v; toast(v ? 'PK Mode. Cronus and Market stay safe areas.' : 'Peace Mode.'); if (!v && P.target && P.target.rp) P.target = null; S.metaT = 0; modIkon(); };
     window.tukarWatak = async () => { if (ONL.aktif) await Promise.race([cuSimpan(true), new Promise(r => setTimeout(r, 4000))]); location.reload(); };
-    bilEl = mk('div', '', $('hud')); bilEl.id = 'ramai'; bilEl.setAttribute('role', 'status'); document.body.classList.add('adaramai');
+    bilEl = mk('div', '', $('hud')); bilEl.id = 'ramai'; document.body.classList.add('adaakaun'); bilEl.setAttribute('role', 'status'); 
     sem.onsubmit = e => {
       e.preventDefault(); const t = inp.value.trim().slice(0, 120); if (!t) { bukaSembang(false); return; }
+      if (dunia) { if (siar(t.slice(0, 100))) { inp.value = ''; bukaSembang(false); } return; }
       inp.value = ''; send('c', { n: ONL.w.nama, t }); logMsg(ONL.w.nama, t); bukaSembang(false);
     };
     for (const ev of ['keydown', 'keyup']) inp.addEventListener(ev, e => { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Escape') bukaSembang(false); });
@@ -723,16 +728,19 @@
     return true;
   }
   function tunjukSiar(n, t) {
-    logMsg(null, '[Broadcast] ' + n + ': ' + t, 'siar');
-    siarQ.push(n + ': ' + t); if (!banner) mainBanner();
+    logMsg(n, t, 'siar');
+    siarQ.push([n, t]); if (!banner) mainBanner();
   }
+  // Pengumuman seperti klien: tanda Sys dan satu baris tulisan kuning tanpa kotak merentas skrin. Baris yang lebih panjang daripada skrin bergerak ke kiri.
   function mainBanner() {
-    const t = siarQ.shift(); if (!t) { banner = null; return; }
+    const q = siarQ.shift(); if (!q) { banner = null; return; }
     banner = mk('div', '', document.body); banner.id = 'siaran';
-    const sp = mk('span', '', banner, '📢 ' + t);
-    const w = banner.clientWidth, d = sp.offsetWidth, dur = Math.max(8, (w + d) / 90);
-    sp.animate([{ transform: 'translateX(' + w + 'px)' }, { transform: 'translateX(' + (-d) + 'px)' }], { duration: dur * 1000, easing: 'linear' }).onfinish = () => { banner.remove(); mainBanner(); };
+    const sp = mk('span', '', banner); mk('i', 'tag', sp, 'Sys'); if (q[0]) { const b = mk('b', '', sp, q[0]); b.dataset.asli = 1; sp.append(': '); } warnai(sp, q[1]);
+    const lebih = sp.offsetWidth - banner.clientWidth, dur = 7 + Math.max(0, lebih) / 60;
+    sp.animate(lebih > 0 ? [{ transform: 'none' }, { transform: 'none', offset: .2 }, { transform: `translateX(${-lebih}px)`, offset: .85 }, { transform: `translateX(${-lebih}px)` }] : [{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .92 }, { opacity: 0 }], { duration: dur * 1000 }).onfinish = () => { banner.remove(); mainBanner(); };
   }
+  // [Nama barang] dalam kurungan siku ditulis ungu muda bergaris, seperti pautan barang dalam klien
+  function warnai(e, t) { for (const k of String(t).split(/(\[[^\[\]]{1,40}\])/)) if (/^\[.*\]$/.test(k)) mk('u', '', e, k); else if (k) e.append(k); }
 
   function bukaSembang(on) { onl.classList.toggle('buka', on); if (on) { for (const k in keys) delete keys[k]; inp.focus(); logEl.scrollTop = logEl.scrollHeight; } else inp.blur(); }
   // Semua pemain yang sedang online di mana-mana map (kehadiran saluran dunia), dicampur pemain di map ini yang masih memakai versi lama
@@ -743,11 +751,15 @@
   }
   function logMsg(n, t, cls) {
     if (!logEl) return;
-    const p = mk('p', cls || '', logEl);
-    if (n) { mk('b', '', p, n + ': '); p.append(t); } else p.textContent = cls === 'sis' ? BHS.t(t) : t;
-    while (logEl.children.length > 30) logEl.firstChild.remove();
+    const p = mk('p', cls || (n ? 'pub' : 'sis'), logEl); mk('i', 'tag', p, cls === 'siar' ? 'World' : n ? 'Pub' : 'Sys');
+    if (n) { const b = mk('b', '', p, n); b.dataset.asli = 1; p.append(': '); }
+    warnai(p, n ? t : BHS.t(t));
+    while (logEl.children.length > 60) logEl.firstChild.remove();
     logEl.scrollTop = logEl.scrollHeight;
   }
+  // Kata-kata boss dalam baris Pub: "Ogre Lvl 31 speaks to All: ..."
+  ONL.cakapMon = (n, t) => { if (!logEl) return; const p = mk('p', 'pub', logEl); mk('i', 'tag', p, 'Pub'); mk('b', '', p, n).dataset.asli = 1; mk('span', 'cm', p, ' speaks to All: '); mk('span', 'cma', p, t); while (logEl.children.length > 60) logEl.firstChild.remove(); logEl.scrollTop = logEl.scrollHeight; };
+  ONL.sis = t => logMsg(null, t, 'sis');
 
   // ---------- Mula ----------
   addEventListener('beforeunload', () => { if (ONL.w) save(); });

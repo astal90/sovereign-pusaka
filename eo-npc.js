@@ -3,7 +3,7 @@
 // Baris dalam Z.<zon>.npcs: [kunci, nama, x, y, 1, tugas, data]. NPC pemilik game tiada tugas (n[5]) dan kekal seperti asal.
 const npcKlien=zon=>(EO_NPC[zon]||[]).map(q=>[q[0],q[1],q[2]-.5,q[3]-.5,1,q[7],q]);
 const NPC_KATA={
- pintu:{t:'I can point you to every place we know. Where would you like to go?',o:[['Open the world map',()=>panel('dunia')],['Goodbye']]},
+ pintu:{t:'I can send you to every city we know. Where would you like to go?',o:[['Teleport',()=>{duniaTp=1;panel('dunia')}],['Goodbye']]},
  gudang:{t:'Your belongings are safe with me.',o:[['Open my warehouse',()=>gudangUI()],['Goodbye']]},
  eud:{t:'Eudemons rest well under my care. Would you like to see yours?',o:[['Show my eudemons',()=>panel('pet')],['Goodbye']]},
  latih:{t:'A well trained eudemon can evolve and grow much stronger. Shall we look at yours?',o:[['Show my eudemons',()=>panel('pet')],['Goodbye']]},

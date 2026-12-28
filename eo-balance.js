@@ -10,9 +10,10 @@ const BAL_SKEMA={
   ['forge.level.1','Violet Stone success, item below level 50',.8,0,1,'%'],['forge.level.2','Violet Stone success, item level 50 to 79',.6,0,1,'%'],['forge.level.3','Violet Stone success, item level 80 to 109',.4,0,1,'%'],['forge.level.4','Violet Stone success, item level 110 and above',.25,0,1,'%'],
   ['forge.gem','Gold to socket or remove a gem',1e5,0,1e8,'i','Client value 100,000'],['forge.scrap','Red Stone Scraps for 1 Red Stone',10,1,99,'i','Client value 10']],
  Drops:[
-  ['drop.gear.1','EO equipment from normal monsters',.03,0,1,'%'],['drop.gear.2','EO equipment from Elites',.3,0,1,'%'],['drop.gear.3','EO equipment from the Root King',1,0,1,'%'],
-  ['drop.scrap.1','Red Stone Scrap from normal monsters',.004,0,1,'%'],['drop.scrap.2','Red Stone Scrap from Elites',.06,0,1,'%'],['drop.scrap.3','Red Stone Scrap from the Root King',1,0,1,'%'],['drop.scrap.n','Red Stone Scraps from the Root King',5,1,99,'i'],
+  ['drop.gear.1','EO equipment from normal monsters',.03,0,1,'%'],['drop.gear.2','EO equipment from Elites without original data',.3,0,1,'%'],['drop.gear.3','EO equipment from the Root King',1,0,1,'%'],
+  ['drop.scrap.1','Red Stone Scrap from normal monsters',.004,0,1,'%'],['drop.scrap.2','Red Stone Scrap from Elites without original data',.06,0,1,'%'],['drop.scrap.3','Red Stone Scrap from the Root King',1,0,1,'%'],['drop.scrap.n','Red Stone Scraps from the Root King',5,1,99,'i'],
   ['drop.q.1r','Normal monster gear: Refined',.18,0,1,'%'],['drop.q.1u','Normal monster gear: Unique',.02,0,1,'%'],['drop.q.2u','Elite gear: Unique',.3,0,1,'%','The rest is Refined'],['drop.q.2e','Elite gear: Elite quality',.1,0,1,'%'],['drop.q.3e','Root King gear: Elite quality',.3,0,1,'%','The rest is Unique'],
+  ['boss.item','Each of the 6 item draws from a boss',.01,0,1,'%','Original table: 1% each, equipment and stones'],['boss.exp','EXP Ball from a boss',1,0,1,'%','Original: always'],['boss.pack','Universal O Pack from a boss',1,0,1,'%','Original: always'],
   ['drop.game','Gold bundle from normal monsters',.15,0,1,'%'],['drop.potion','HP Potion from any monster',.16,0,1,'%']],
  Rewards:[
   ['ep.quest','EP for a story quest',20,0,1e4,'i'],['ep.king','EP for the Root King',30,0,1e4,'i'],['ep.daily','EP for the daily sign-in',10,0,1e4,'i'],
@@ -21,6 +22,7 @@ const BAL_SKEMA={
   ['rate.exp','Combat EXP multiplier',1,.1,20,'n'],['rate.gold','Monster gold multiplier',1,.1,20,'n'],
   ['start.gold','Gold of a new character',100,0,1e6,'i'],['start.potion','HP potions of a new character',5,0,99,'i']],
  Prices:[
+  ['price.free','Test mode: everything is free',1,0,1,'b','On while testing. The prices below stay saved and return when this is off'],
   ['price.equip','Equipment price multiplier',1,.1,20,'n','1 = client price'],['price.sell','Sell price, share of the shop price',1/3,0,.9,'%'],
   ['store.slots','Warehouse slots at the start',40,10,200,'i'],['store.add','Slots in one expansion',20,1,100,'i'],['store.max','Largest warehouse',120,10,500,'i'],['store.ep','EP for one expansion',50,0,1e5,'i'],
   ['price.egg','Warrior and Mage Eudemon Egg, gold',800,0,1e8,'i'],['price.eggSp','Special Eudemon Egg, EP',60,0,1e6,'i','EP comes from playing only'],['price.mount','Mount, EP',300,0,1e6,'i','EP comes from playing only'],['price.avatar','Wardrobe avatar, EP',30,0,1e6,'i','EP comes from playing only'],['price.garment','Wardrobe garment, EP',200,0,1e6,'i','EP comes from playing only'],['price.soul','Wardrobe soul, EP',150,0,1e6,'i','EP comes from playing only'],['price.hair','Wardrobe hair, EP',50,0,1e6,'i','EP comes from playing only'],['price.coat','Wardrobe coat, EP',200,0,1e6,'i','EP comes from playing only'],['price.siar','World broadcast, gold',50,0,1e8,'i']],
@@ -55,12 +57,12 @@ const BAL_SKEMA={
   ['mon.hp','Cronus monster HP multiplier',1,.01,20,'n','1 = client HP. Everything else in this group is ours, the client has no such data'],['mon.atk','Attack, base',5,0,1e4,'n'],['mon.atkLv','Attack per monster level',3,0,1e3,'n'],['mon.def','Damage removed per monster level',.6,0,100,'n'],
   ['mon.exp','EXP, base',10,0,1e5,'n'],['mon.expLv','EXP per monster level',8,0,1e4,'n'],['mon.expHp','EXP per monster HP',.05,0,10,'n'],['mon.gold','Gold, base',4,0,1e5,'n'],['mon.goldLv','Gold per monster level',3,0,1e4,'n'],['mon.goldHp','Gold per monster HP',.02,0,10,'n'],
   ['mon.egg.1','Eudemon Egg from normal monsters',.002,0,1,'%'],['mon.egg.2','Eudemon Egg from strong variants',.05,0,1,'%'],['mon.egg.3','Eudemon Egg from the leader',1,0,1,'%'],
-  ['mon.re.1','Seconds until a normal monster returns',12,1,86400,'i'],['mon.re.2','Seconds until a strong variant returns',120,1,86400,'i'],['mon.re.3','Seconds until the leader returns',1800,1,86400,'i'],
-  ['mon.agro','Monsters attack first from this level',9,1,200,'i'],['mon.see','Distance at which they notice a player',3.6,0,20,'n'],['mon.leash','Distance from home before they give up',11,3,18,'n'],['mon.walk','Walking speed',.9,.1,10,'n'],['mon.run','Running speed',2.6,.1,10,'n'],['mon.speed','Seconds between attacks',1.5,.3,10,'n']],
+  ['mon.re.1','Seconds until a normal monster returns',12,1,86400,'i'],['mon.re.2','Seconds until a boss (names that start with L) returns',0,0,86400,'i','0 = original times of each boss: 15, 20 or 30 minutes, shorter in Dark Marsh and Volcano'],['mon.re.3','Seconds until the leader returns',1800,1,86400,'i'],
+  ['tp.sec','Seconds of channeling for Town Portal and Return',30,0,60,'i','About 30 as the owner remembers; the client has no value. 0 = at once'],['mon.agro','Monsters attack first from this level',9,1,200,'i'],['mon.see','Distance at which they notice a player',3.6,0,20,'n'],['mon.leash','Distance from home before they give up',11,3,18,'n'],['mon.walk','Walking speed',.9,.1,10,'n'],['mon.run','Running speed',2.6,.1,10,'n'],['mon.speed','Seconds between attacks',1.5,.3,10,'n']],
  'Team & Trade':[
   ['team.max','Most players in one team',5,2,10,'i','Everything in this group is ours, the client has no such data'],['team.bonus','Extra EXP for each other member nearby',.1,0,1,'%'],['team.near','Distance at which members share EXP',30,1,200,'n'],['team.gap','Level gap to the highest member before a low member stops sharing',20,1,200,'i'],
   ['team.invite','Seconds an invitation stays open',60,10,600,'i'],['team.away','Minutes offline before a member leaves the team',10,1,120,'i'],
-  ['trade.slots','Most different items on one side of a trade',8,1,20,'i'],['trade.invite','Seconds a trade request stays open',30,10,300,'i'],['trade.sec','Seconds without connection before a trade is cancelled',30,10,120,'i']],
+  ['trade.slots','Most different items and eudemons on one side of a trade',48,1,48,'i','48 as shown in the client Trade window'],['trade.invite','Seconds a trade request stays open',30,10,300,'i'],['trade.sec','Seconds without connection before a trade is cancelled',30,10,120,'i']],
  Server:[['srv.killMin','Kills counted per minute, at most',40,1,300,'i','Server limit against false reports'],['srv.eliteMin','Elites counted per minute, at most',4,1,60,'i','Server limit against false reports'],['srv.bossSec','Seconds between Root King rewards',60,10,86400,'i','Server limit against false reports'],['srv.epDay','Most EP from play in one day',2000,0,1e5,'i','EP comes from playing only'],['srv.txMin','Actions per minute, at most',120,10,600,'i','Server limit']]};
 const BAL_MED={};
 // Harga setiap barang Mall dan kedai: nilai asal = harga dalam klien. 0 bermaksud tidak dijual dengan cara itu.
@@ -69,7 +71,11 @@ const balIndeks=()=>{for(const g in BAL_SKEMA)for(const m of BAL_SKEMA[g])BAL_ME
 balIndeks();
 // ---------- Nilai yang sedang digunakan ----------
 let BAL={},BAL_V=0,BAL_OWNER=false,BAL_DRAF=false;
-const bal=k=>k in BAL?BAL[k]:BAL_MED[k][2];
+const balAsal=k=>k in BAL?BAL[k]:BAL_MED[k][2];
+// Mod ujian (pemilik, 2026-12-28): semua harga dan bayaran 0. Bagi akaun, server yang menentukan (watak.kos, SQL V7.4); server lama kekal memakai harga biasa.
+const BAL_KOS=k=>/^price\.(?!(sell|free|equip)$)/.test(k)||['store.ep','forge.gem','pet.feed','pet.feedLv','cmp.gold','cmp.rbEP'].includes(k);
+const percuma=()=>typeof CUS!=='undefined'&&CUS.on?!!CUS.w?.kos:balAsal('price.free')>0;
+const bal=k=>BAL_KOS(k)&&percuma()?0:balAsal(k),belian=(n,c)=>n>0?'Buy for '+enNo(n)+(c==='ep'?' EP':' gold'):'Get for free';
 // Satu nilai yang sah, atau undefined. Kunci yang tidak dikenali dan nilai yang rosak diabaikan supaya game sentiasa boleh berjalan.
 function balSah(k,v){const m=BAL_MED[k];if(!m||typeof v!=='number'||!Number.isFinite(v))return;if('ib'.includes(m[5]))v=Math.round(v);return Math.min(m[4],Math.max(m[3],v))}
 function balBersih(o){const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k in BAL_MED)if(Object.hasOwn(o,k)){const v=balSah(k,o[k]);if(v!==undefined&&Math.abs(v-BAL_MED[k][2])>1e-9)r[k]=v}return r}

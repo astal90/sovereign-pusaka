@@ -43,3 +43,9 @@ function eoAnimTiba(set,D){for(const[k,s]of[['M','l'],['F','p'],['S','S'],['T','
 function eoAnimMuat(set,n=0){if(EOAN[set]&&!n||set==='000')return;EOAN[set]=1;const s=document.createElement('script');s.src='anim/'+set+'.js';s.onload=()=>s.remove();s.onerror=()=>{s.remove();if(n<4)setTimeout(()=>eoAnimMuat(set,n+1),3e3*(n+1))};document.head.append(s)}
 // klip set senjata; semasa ia masih dimuat, atau jika klien tiada klip itu, klip tangan kosong dipakai
 function eoKlip(D,S,k){const c=D.c[S+'.'+k];if(c)return c;eoAnimMuat(S);return D.c['000.'+k]}
+// ---------- Gerakan skill asal (gerak/<class>.js, alat/gerak_skil.py): satu klip 's<id>' bagi setiap skill, dimuat apabila class itu mula dipakai atau dilihat ----------
+const EOGK={};let eoGn=0;
+function eoGerakTiba(c,D){eoAnimTiba('gerak-'+c,D);EOGK[c]=2}
+function eoGerakMuat(c,n=0){if(!c||EOGK[c]&&!n)return;EOGK[c]=1;const s=document.createElement('script');s.src='gerak/'+c+'.js';s.onload=()=>s.remove();s.onerror=()=>{s.remove();if(n<4)setTimeout(()=>eoGerakMuat(c,n+1),3e3*(n+1))};document.head.append(s)}
+// A: P atau pemain lain. Rantai panjang dimainkan paling lama dua saat; skill biasa 1.3 saat.
+function gerakSkil(A,id){const q=EOK[id];if(!q||!A)return;eoGerakMuat(q[1]);A.gs={k:'s'+id,n:++eoGn,p:EOKS[id]?.[2]?.n>3?2:1.3}}

@@ -11,7 +11,7 @@ const EOSLOT=['weapon','helmet','necklace','armor','bracelet','boots'],EOSN={wea
 // Gem: [jenis, nilai, slot yang dibenarkan] ikut keterangan item dalam klien
 const EOGEM={1038190:['atk',.1],1038200:['atk',.2],1038220:['dmg',.1],1038230:['dmg',.15],1038280:['exp',.15],1038290:['exp',.25],1038310:['hp',.1],1038320:['hp',.15]},
  EOGS={atk:['weapon','necklace','boots'],dmg:['helmet','armor'],exp:['weapon','bracelet','boots'],hp:['bracelet']};
-const YS=1037150,SYS=1037159,RS=1037160,SRS=1037169,VS=1037170,SVS=1037179,SCRAP=1020126,DEXP=810008,BLESS=810010,KRIS=500002,CLOVER=810007,HPP=729215,MPP=729216,TP=1020010,RTP=1020040;
+const YS=1037150,SYS=1037159,RS=1037160,SRS=1037169,VS=1037170,SVS=1037179,SCRAP=1020126,DEXP=810008,BLESS=810010,KRIS=500002,CLOVER=810007,HPP=729215,MPP=729216,TP=1020010,RTP=1020040,BOLA=723003,BOLAP=500001,PEKO=815011,TELO='1071990';
 const eoUb=id=>id>=1010000&&id<1012000;
 // ---------- Keadaan ----------
 const eoBaru=()=>({v:1,n:0,ep:0,eq:{},bag:[],it:{},wh:{items:[],it:{},gold:0,slots:EO_CFG.gudang},hunt:{},hari:{},buff:{},log:[],rec:[],kn:{}});
@@ -50,7 +50,7 @@ const eoBuat=(id,p=0)=>({k:Date.now().toString(36)+Math.random().toString(36).sl
 const eoBolehPakai=i=>{const a=eoAsas(i);return a[2]!==P.cls?'This item is for another class':a[3]>P.lv?'Requires level '+a[3]:''};
 let eoPakai=(k,tok)=>eoTx('',tok,e=>{const i=e.bag.find(i=>i.k===k);eoJika(i,'That item is no longer here');const b=eoBolehPakai(i);eoJika(!b,b);const s=eoAsas(i)[1],lama=e.eq[s];e.bag.splice(e.bag.indexOf(i),1);if(lama)e.bag.push(lama);e.eq[s]=i;return eoNama(i)+' equipped'});
 let eoTanggal=(s,tok)=>eoTx('',tok,e=>{const i=e.eq[s];eoJika(i,'That slot is empty');delete e.eq[s];e.bag.push(i);return eoNama(i)+' removed'});
-const eoHargaJual=i=>Math.floor(eoHargaKedai(Math.floor(i.id/10)*10)*EO_CFG.jual);
+const eoHargaJual=i=>Math.floor(eoHargaPenuh(Math.floor(i.id/10)*10)*EO_CFG.jual);
 let eoJual=(k,tok)=>eoTx('Sold an item',tok,e=>{const i=e.bag.find(i=>i.k===k);eoJika(i,'That item is no longer here');e.bag.splice(e.bag.indexOf(i),1);const h=eoHargaJual(i);P.gold+=h;return eoNama(i)+' sold for '+enNo(h)+' gold'});
 // ---------- Tempa ----------
 const eoPeluangP=(i,sup)=>sup?(i.p<9?1:0):i.p<12?bal('forge.bonus.'+(i.p+1)):0,eoPeluangQ=(i,sup)=>sup?1:eoQ(i)<4?bal('forge.quality.'+(eoQ(i)+1)):0,eoPeluangL=(i,sup)=>sup?1:bal('forge.level.'+(l=>l<50?1:l<80?2:l<110?3:4)(eoAsas(i)[3]));
@@ -66,15 +66,15 @@ let eoGemBuang=(k,n,tok)=>eoTx('Gem removed',tok,e=>{const i=eoCari(e,k);eoJika(
 let eoGabungSerpih=tok=>eoTx('Red Stone combined',tok,e=>{const n=bal('forge.scrap');eoGuna(e,SCRAP,n);eoBeri(e,RS);return[1,n+' Red Stone Scraps became 1 Red Stone']});
 // ---------- Kedai NPC (emas) dan Mall (EP atau emas), harga asal klien ----------
 const eoKedai=k=>k==='medicine'?Object.keys(EOI).map(Number).filter(eoAdaKedai):k==='goods'?[TP,RTP]:Object.keys(EOQ).map(Number).filter(i=>{const q=EOQ[i];return q[6]&&q[2]===P.cls&&({weapon:['weapon'],armor:['helmet','armor','boots'],jewelry:['necklace','bracelet']})[k].includes(q[1])}).sort((a,b)=>EOQ[a][3]-EOQ[b][3]||a-b);
-const eoHargaKedai=id=>EOQ[id]?Math.round(EOQ[id][4]*bal('price.equip')):bal('price.gold.'+id);
+const eoHargaPenuh=id=>EOQ[id]?Math.round(EOQ[id][4]*bal('price.equip')):balAsal('price.gold.'+id),eoHargaKedai=id=>percuma()?0:eoHargaPenuh(id);
 const MALL={Stones:[YS,SYS,RS,SRS,VS,SVS,SCRAP],Gems:[1038190,1038200,1038220,1038230,1038280,1038290,1038310,1038320],Boosts:[DEXP,BLESS,HPP,MPP],Eudemon:[KRIS,CLOVER]};
 const eoAdaKedai=id=>EOQ[id]?EOQ[id][6]:eoUb(id)&&id!==1010050&&id!==1011050||id===TP||id===RTP;
-function eoBeli(id,n,tok){return eoTx('Bought '+(EOQ[id]||EOI[id]||['?'])[0]+(n>1?' x'+n:''),tok,e=>{eoJika(Number.isInteger(n)&&n>0&&n<=99,'Invalid quantity');eoJika(eoAdaKedai(id),'This item is not sold here');const q=EOQ[id],h=eoHargaKedai(id)*n;eoJika(q||h>0,'This item is not sold here');eoJika(P.gold>=h,'Not enough gold');P.gold-=h;if(q){eoJika(n===1,'Invalid quantity');e.bag.push(eoBuat(id))}else eoBeri(e,id,n);return(q||EOI[id])[0]+(n>1?' x'+n:'')+' bought'})}
-const eoHargaMall=(id,c)=>BAL_MED['price.'+c+'.'+id]?bal('price.'+c+'.'+id):0;
+function eoBeli(id,n,tok){return eoTx('Bought '+(EOQ[id]||EOI[id]||['?'])[0]+(n>1?' x'+n:''),tok,e=>{eoJika(Number.isInteger(n)&&n>0&&n<=99,'Invalid quantity');eoJika(eoAdaKedai(id),'This item is not sold here');const q=EOQ[id],h=eoHargaKedai(id)*n;eoJika(q||eoHargaPenuh(id)>0,'This item is not sold here');eoJika(P.gold>=h,'Not enough gold');P.gold-=h;if(q){eoJika(n===1,'Invalid quantity');e.bag.push(eoBuat(id))}else eoBeri(e,id,n);return(q||EOI[id])[0]+(n>1?' x'+n:'')+' bought'})}
+const eoHargaMall=(id,c)=>BAL_MED['price.'+c+'.'+id]?bal('price.'+c+'.'+id):0,eoMallAda=(id,c)=>!!BAL_MED['price.'+c+'.'+id]&&balAsal('price.'+c+'.'+id)>0;
 balHarga([...new Set([...Object.values(MALL).flat(),...eoKedai('medicine'),...eoKedai('goods')])]);
 // Super Red Stone: harga emas klien hanya 10,000 (kelihatan seperti nilai kosong, harga EP 2,000), jadi emas dimatikan (0) sehingga pemilik menetapkannya.
 BAL_MED['price.gold.'+SRS][2]=0;
-function eoMallBeli(id,n,cara,tok){return eoTx('Mall: '+(EOI[id]||['?'])[0]+' x'+n,tok,e=>{eoJika(Number.isInteger(n)&&n>0&&n<=99,'Invalid quantity');eoJika(Object.values(MALL).some(l=>l.includes(id)),'This item is not sold here');const h=eoHargaMall(id,cara)*n;eoJika(h>0,'This item cannot be bought that way');if(cara==='ep'){eoJika(e.ep>=h,'Not enough EP');e.ep-=h}else{eoJika(P.gold>=h,'Not enough gold');P.gold-=h}eoBeri(e,id,n);e.rec=[id,...(Array.isArray(e.rec)?e.rec:[]).filter(i=>i!==id)].slice(0,5);return EOI[id][0]+' x'+n+' bought'})}
+function eoMallBeli(id,n,cara,tok){return eoTx('Mall: '+(EOI[id]||['?'])[0]+' x'+n,tok,e=>{eoJika(Number.isInteger(n)&&n>0&&n<=99,'Invalid quantity');eoJika(Object.values(MALL).some(l=>l.includes(id)),'This item is not sold here');const h=eoHargaMall(id,cara)*n;eoJika(eoMallAda(id,cara),'This item cannot be bought that way');if(cara==='ep'){eoJika(e.ep>=h,'Not enough EP');e.ep-=h}else{eoJika(P.gold>=h,'Not enough gold');P.gold-=h}eoBeri(e,id,n);e.rec=[id,...(Array.isArray(e.rec)?e.rec:[]).filter(i=>i!==id)].slice(0,5);return EOI[id][0]+' x'+n+' bought'})}
 // ---------- Guna barang ----------
 let eoCd=0;
 const eoUbat=()=>{const s=stats(),e=eo(),hp=P.hp<s.hp*.999;return Object.keys(e.it).filter(i=>eoUb(i)&&EOI[i][5]<=P.lv&&EOI[i][hp?3:4]>0).sort((a,b)=>EOI[b][hp?3:4]-EOI[a][hp?3:4])[0]};
@@ -85,7 +85,10 @@ function eoPakaiBarang(id,tok){id=+id;const v=EOI[id];if(!v)return{ok:0,m:'Unkno
   if(id===DEXP){t('dexp',bal('buff.dexpH'));return'Double EXP for '+bal('buff.dexpH')+' hour(s)'}
   if(id===BLESS){t('bless',bal('buff.blessH'));t('dexp',bal('buff.dexpH'));return"God's Blessing for "+Math.round(bal('buff.blessH')/24*10)/10+' days'}
   if(id===HPP||id===MPP){eoBeri(e,id===HPP?1010050:1011050,6);return'You received 6 super potions'}
-  if(id===TP){lepas=()=>{shut();home()};return'Back to town'}
+  if(id===BOLA){eoBeri(e,BOLAP);return'You received '+EOI[BOLAP][0]}
+  if(id===BOLAP){const x=eoBolaExp(P.lv,P.xp);lepas=()=>gain(x);return'You gained '+enNo(x)+' EXP'}
+  if(id===PEKO){eoJika(P.telur.length<TELUR_MAX,'Your egg inventory is full.');P.telur.push({id:idBaru(),k:TELO});return'You received '+PET[TELO].telur}
+  if(id===TP){lepas=()=>{shut();pulangTerus()};return'Back to town'}
   if(id===RTP){lepas=()=>{shut();eoRawakTempat()};return'Teleported to a random spot'}
   eoJika(id!==CLOVER,'The Eudemon Clover is used when composing at Granny Kebayan');
   if(id===KRIS){const q=P.pets.find(q=>q.id===eoPetKris)||pets[0]?.d;eoJika(q,'Summon a eudemon first');eoJika(q.lv<P.lv+2,'This eudemon is already 2 levels above you');lepas=()=>{petXp(q,need(q.lv)*.7*EO_CFG.kristal+.01);petbar()};return enPet(q)+' ate the Eudemon Crystal'}
@@ -94,7 +97,7 @@ let eoPetKris=null;
 function eoRawakTempat(){goal=null;P.path=[];P.target=null;setAuto(0);for(let i=0;i<400;i++){const x=rand(2,N-2),y=rand(2,N-2);if(!blocked(x,y)&&route({x,y},{x:P.x,y:P.y}).length){P.x=x;P.y=y;P.ride=0;syncPets();for(const q of pets){q.x=x;q.y=y}return}}}
 // Butang Q: potion terkuat yang boleh dipakai
 potion=function(){const id=eoUbat();if(!id){if(!auto)toast('No potions left. Buy more from Mother Suri.');return}{const s=stats();if(P.pcd>0||P.dead||P.hp>=s.hp&&P.mp>=s.mp)return;const r=eoPakaiBarang(id);if(!r.ok&&!auto)toast(r.m)}};
-const HP_ASAS=1010000,eoUbatJatuh=()=>{if(Math.random()<bal('drop.potion')){eoBeri(eo(),HP_ASAS);num(P,'+1 '+EOI[HP_ASAS][0],'#ff9d9d')}};
+const HP_ASAS=1010000,eoUbatJatuh=()=>{if(Math.random()<bal('drop.potion')){eoBeri(eo(),HP_ASAS);dapat(1,EOI[HP_ASAS][0])}};
 // ---------- Barang lama game ini (Root Wood, Blessing, Red Potion, Three Spirits Amulet, rakun, harimau buatan sendiri) ----------
 // Ditukar sekali sahaja: emas dipulangkan mengikut harga lama, potion menjadi potion klien, tunggangan menjadi White Tiger asal. Rekod kekal dalam eo().pindah dan ditunjukkan kepada pemain.
 const EMAS_LAMA={akar:500,restu:150};
@@ -102,8 +105,12 @@ function eoPindah(){const i=P.it,e=eo(),L=[];let g=0;for(const[k,n]of[['akar','R
  const p=i.pot|0;if(p>0&&!i.potBaru){eoBeri(e,HP_ASAS,p);L.push(['Red Potion',p,p+' '+EOI[HP_ASAS][0]])}delete i.pot;delete i.potBaru;P.kutip=P.kutip===''||P.kutip===0?0:1;
  for(const k in TUNG_LAMA)if(P.mounts.includes(k)){P.mounts=[...new Set(P.mounts.map(m=>m===k?TUNG_LAMA[k]:m))];if(P.mount===k)P.mount=TUNG_LAMA[k];L.push(['Divine White Tiger',1,EO_TUNG[TUNG_LAMA[k]][0]])}
  P.gold+=g;if(L.length){e.pindah={t:Date.now(),l:L};setTimeout(()=>eoPindahUI(),3500)}return 0}
-function eoPindahUI(){const q=P?.it?.eo?.pindah;if(!q||!playing)return;if(open||jeda)return setTimeout(eoPindahUI,3e3);const{b,tatal}=eosWin('log','Old items replaced',[['l','Old items']],'l',()=>{});uiEl('p','not',b,'The old items of this game were removed. Nothing was lost: this is what you received for them.');for(const[n,v,d]of q.l){const r=uiEl('div','eqt',b),t=uiEl('div','',r);uiEl('b','',t,n+' x'+v);uiEl('small','ok',t,'You received: '+d)}eoBt(uiEl('div','eak',b),'OK',shut);tatal()}
+function eoPindahUI(){const q=P?.it?.eo?.pindah;if(!q||!playing)return;if(open||jeda)return setTimeout(eoPindahUI,3e3);const{b,tatal}=eosWin('lama','Old items replaced',[['l','Old items']],'l',()=>{});uiEl('p','not',b,'The old items of this game were removed. Nothing was lost: this is what you received for them.');for(const[n,v,d]of q.l){const r=uiEl('div','eqt',b),t=uiEl('div','',r);uiEl('b','',t,n+' x'+v);uiEl('small','ok',t,'You received: '+d)}eoBt(uiEl('div','eak',b),'OK',shut);tatal()}
 for(const[i,h,m]of[[1010050,2500,0],[1011050,0,5000]])EOI[i]??=[h?'Super HP Potion':'Super MP Potion',0,0,h,m,0,h?'It can recover your HP quickly.':'It can recover your MP greatly.',EOI[h?1010020:1011020][7]];
+// Jatuhan boss asal (database server EO1655): EXP Ball memberi bola penuh, Universal O Pack memberi telur Universal O. Ikon EXP Ball dipotong daripada screenshot sehingga fail asalnya diterima.
+for(const[i,n,d,k]of[[BOLA,'EXP Ball','Right click it to get a fully charged EXP Ball.',735],[BOLAP,'Full EXP Ball','Right click it to gain its EXP. The amount depends on your level.',735],[PEKO,'Universal O Pack','Open to receive a Eudemon Egg that contains Universal O.',736]])EOI[i]=[n,0,0,0,0,0,d,k];
+// EXP Ball: isi penuh asal pada level ini dibelanjakan pada jadual EXP asal, kemudian kemajuan level yang sama diberi dengan jadual EXP kita (fungsi yang sama: cu.bola_exp)
+function eoBolaExp(lv,xp){const B=EO_BOLA,q=l=>B[Math.min(l,B.length)-1];let isi=q(lv)[1],x=0;while(lv<200){const n=need(lv),baki=1-xp/n,kos=baki*q(lv)[0];if(isi<kos)return Math.floor(x+isi/q(lv)[0]*n);isi-=kos;x+=baki*n;xp=0;lv++}return Math.floor(x)}
 // ---------- Gudang ----------
 let eoSimpanBarang=(t,k,tok)=>eoTx('Warehouse deposit',tok,e=>{if(t==='e'){const i=e.bag.find(i=>i.k===k);eoJika(i,'That item is no longer here');e.bag.splice(e.bag.indexOf(i),1);e.wh.items.push(['e',i])}else if(t==='w'){const i=P.bag[k];eoJika(i,'That item is no longer here');P.bag.splice(k,1);e.wh.items.push(['w',i])}else{const n=e.it[k]||0;eoJika(n>0,'Not enough items');delete e.it[k];e.wh.it[k]=(e.wh.it[k]||0)+n}return'Stored'});
 let eoAmbilBarang=(t,k,tok)=>eoTx('Warehouse withdrawal',tok,e=>{if(t==='s'){const n=e.wh.it[k]||0;eoJika(n>0,'Not enough items');delete e.wh.it[k];eoBeri(e,k,n)}else{const q=e.wh.items[k];eoJika(q,'That item is no longer here');e.wh.items.splice(k,1);if(q[0]==='e')e.bag.push(q[1]);else{eoJika(P.bag.length<30,'Your bag is full');P.bag.push(q[1])}}return'Taken out'});
@@ -131,11 +138,16 @@ let eoTinggal=(id,tok)=>eoTx('',tok,e=>{eoJika(e.hunt[id],'This hunt is not acti
 function eoTuntut(id,tok){let x=0;const r=eoTx('Hunt reward',tok,e=>{const b=BURU.find(b=>b.id===id),q=e.hunt[id],c=EO_CFG.buru;eoJika(b&&q&&q.n>=c.n,'This hunt is not finished yet');const h=eoHariIni(e);eoJika((h.c[id]||0)<c.sehari,'You finished this hunt '+c.sehari+' times today');h.c[id]=(h.c[id]||0)+1;delete e.hunt[id];P.gold+=c.emas(b.lv);e.ep+=c.ep(b.lv);x=c.exp(b.lv);return'Reward: '+enNo(c.emas(b.lv))+' gold, '+c.ep(b.lv)+' EP, '+enNo(x)+' EXP'});if(r.ok){gain(x);drawQuest();save()}return r}
 let eoMasukHarian=tok=>eoTx('Daily sign-in',tok,e=>{const h=eoHariIni(e);eoJika(!h.s,'You already signed in today');h.s=1;e.ep+=EO_CFG.epHarian;return'+'+EO_CFG.epHarian+' EP'});
 function eoPergiBuru(id){const b=BURU.find(b=>b.id===id);if(!b||P.dead)return;shut();goal={z:b.z,x:b.x+.5,y:b.y+.5,auto:1};setAuto(0);P.target=null;if(P.mount)P.ride=1;travel()}
+// Jatuhan boss ikut database server EO1655: enam cabutan berasingan, EXP Ball dan Universal O Pack
+function eoBosJatuh(m,e){const beri=id=>{eoBeri(e,id);dapat(1,EOI[id][0])};
+ for(const L of EO_BOSJ[EO_BOS[m.k][3]])if(eoRawak()<bal('boss.item')){const id=L[Math.floor(eoRawak()*L.length)];if(EOI[id])beri(id);else if(e.bag.length<EO_CFG.beg){const i=eoBuat(id);e.bag.push(i);dapat(1,eoNama(i));beep(700,.2,'sine',.05,1100)}}
+ if(eoRawak()<bal('boss.exp'))beri(BOLA);if(eoRawak()<bal('boss.pack'))beri(PEKO);return 1}
 // Kematian monster: kemajuan buruan dan jatuhan. Dipanggil oleh die() selepas ganjaran biasa.
 function eoMati(m){if(!playing)return;const e=eo(),raja=m.k==='raja',boss=raja||m.ketua,j=boss?2:m.el?1:0;for(const id in e.hunt){const b=BURU.find(b=>b.id===id),q=e.hunt[id];if(b&&b.z===z&&b.k===m.k&&(m.slot>=0||b.n===m.n)&&q.n<EO_CFG.buru.n&&++q.n===EO_CFG.buru.n)toast('Hunt complete: '+b.n+'. Claim the reward in the Quest log.')}
- if(raja){e.ep+=EO_CFG.epRaja;num(P,'+'+EO_CFG.epRaja+' EP','#8fe3ff',1)}
- if(eoRawak()<bal('drop.scrap.'+(j+1))){const n=boss?bal('drop.scrap.n'):1;eoBeri(e,SCRAP,n);num(P,'+'+n+' '+EOI[SCRAP][0],'#ff8a7a')}
- if(eoRawak()<bal('drop.gear.'+(j+1))&&e.bag.length<EO_CFG.beg){const L=Object.keys(EOQ).map(Number).filter(i=>EOQ[i][2]===P.cls&&EOQ[i][5].length>1&&EOQ[i][3]<=Math.max(8,m.lv)&&(EOQ[i][3]>m.lv-15||EOQ[i][2]==='thousandfaces'&&!EOF[i/1e3|0].some(j=>EOQ[j][3]>EOQ[i][3]&&EOQ[j][3]<=m.lv)));if(L.length){const r=eoRawak(),d=k=>bal('drop.q.'+k),q=boss?(r<d('3e')?3:2):m.el?(r<d('2e')?3:r<d('2e')+d('2u')?2:1):r<d('1u')?2:r<d('1u')+d('1r')?1:0,i=eoBuat(L[Math.floor(eoRawak()*L.length)]+q);e.bag.push(i);num(P,eoNama(i),EOQC[q],1);beep(700,.2,'sine',.05,1100)}}
+ if(raja){e.ep+=EO_CFG.epRaja;sysBaris(EO_CFG.epRaja+' EP received.')}
+ if(m.k in EO_BOS&&eoBosJatuh(m,e)){if(Object.keys(e.hunt).length)drawQuest();return}
+ if(eoRawak()<bal('drop.scrap.'+(j+1))){const n=boss?bal('drop.scrap.n'):1;eoBeri(e,SCRAP,n);dapat(n,EOI[SCRAP][0])}
+ if(eoRawak()<bal('drop.gear.'+(j+1))&&e.bag.length<EO_CFG.beg){const L=Object.keys(EOQ).map(Number).filter(i=>EOQ[i][2]===P.cls&&EOQ[i][5].length>1&&EOQ[i][3]<=Math.max(8,m.lv)&&(EOQ[i][3]>m.lv-15||EOQ[i][2]==='thousandfaces'&&!EOF[i/1e3|0].some(j=>EOQ[j][3]>EOQ[i][3]&&EOQ[j][3]<=m.lv)));if(L.length){const r=eoRawak(),d=k=>bal('drop.q.'+k),q=boss?(r<d('3e')?3:2):m.el?(r<d('2e')?3:r<d('2e')+d('2u')?2:1):r<d('1u')?2:r<d('1u')+d('1r')?1:0,i=eoBuat(L[Math.floor(eoRawak()*L.length)]+q);e.bag.push(i);dapat(1,eoNama(i));beep(700,.2,'sine',.05,1100)}}
  if(Object.keys(e.hunt).length)drawQuest()}
 {const asal=drawQuest;drawQuest=function(){asal();const e=P?.it?.eo;if(!e)return;for(const id in e.hunt){const b=BURU.find(b=>b.id===id);if(b)uiEl('small','buru',$('quest'),'Hunt: '+b.n+' '+Math.min(e.hunt[id].n,EO_CFG.buru.n)+'/'+EO_CFG.buru.n)}}}
 // Kotak kesan

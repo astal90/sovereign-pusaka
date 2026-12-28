@@ -15,3 +15,4 @@
 #muatan .b{height:5px;margin-top:5px;border-radius:4px;overflow:hidden;background:#00000080;box-shadow:0 0 0 1px #f4c65455}#muatan i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(#ffeaa6,#f4c654 45%,#b9801f);transition:width .15s linear}
 #muatan .m{margin:0 0 8px}#muatan .a{margin-bottom:10px;min-height:42px}#no3d{z-index:80}
 body:has(#akaun:not([hidden])) #start{visibility:hidden}
+@media(max-height:380px){#start:has(.sepuluh) #logo{width:58px}#start:has(.sepuluh){gap:4px}}

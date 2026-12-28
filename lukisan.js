@@ -48,7 +48,7 @@ function kesanAsal(z,p){const K=p.kesan;if(!K)return null;const G=new T3.Group()
 // ---------- Portal biru ----------
 // Semua pintu zon dan gerbang teleport memakai kesan prisonshop (portal di pintu pagar Cronus), dalam setiap zon.
 // pintu dengan q[5] (jejari) ialah cahaya yang sudah ada pada lukisan: naga emas di Cronus, tiang cahaya di Market
-function pintuBiru(z,d){const K=PETA.cronus.kesan.jenis.prisonshop,k=kesanAsal(z,{s:PETA.cronus.s,kesan:{jenis:{prisonshop:{...K,off:[45,-254,0]}},letak:d.ports.filter(q=>!q[5]).map(q=>['prisonshop',q[0]+.5,q[1]+.5,.3,0,1,1,1])}}),lama=z.kemas;z.kemas=()=>{lama?.();k()};return z}
+function pintuBiru(z,d){if(!d.ports.some(q=>!q[5]))return z;const K=PETA.cronus.kesan.jenis.prisonshop,k=kesanAsal(z,{s:PETA.cronus.s,kesan:{jenis:{prisonshop:{...K,off:[45,-254,0]}},letak:d.ports.filter(q=>!q[5]).map(q=>['prisonshop',q[0]+.5,q[1]+.5,.3,0,1,1,1])}}),lama=z.kemas;z.kemas=()=>{lama?.();k()};return z}
 // ---------- Tugu di bulatan Cronus ----------
 // Gambarnya dilukis dalam map (alat/tugu.py). Di sini hanya gerakannya: air jatuh (merah pada topeng), kolam (hijau), kristal dan bilah (biru).
 const TGF=`varying vec2 u;uniform sampler2D m;uniform float t;uniform vec2 px;

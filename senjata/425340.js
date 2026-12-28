@@ -1,0 +1,1 @@
+eoSjTiba(425340,{"pos":"AAAAAAAAAAAAAAAAAAAAAAAA","sc":1.0,"nor":"AAAAAAAAAAAA","uv":"AAAAAAAAAAAAAAAA","us":1.0,"i":"AAABAAIA","b":[[0,0,0],[0,0,0]]});

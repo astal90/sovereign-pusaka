@@ -9,7 +9,7 @@ const NAMA_PET=12;                                                   // panjang 
 const PET_KELUAR=2;                                                  // had panggil biasa; menjadi 3 pada level pet.slot3Lv
 const UNSUR={api:{n:'Fire',c:'#ff6a3a'},air:{n:'Water',c:'#4aa8ff'},angin:{n:'Wind',c:'#4fe0b8'},tanah:{n:'Earth',c:'#d09a5a'},petir:{n:'Thunder',c:'#b884ff'}};
 let PETIR=.05,UNSUR_KUAT=1.15;                                     // peluang unsur Petir; kuasa tambahan di map yang sepadan
-const MAP_UNSUR={cronus:'angin',market:'tanah',kota:'angin',rimba:'angin',gurun:'tanah',paya:'air',ais:'air',api:'api'};
+const MAP_UNSUR={...Object.fromEntries(['treecity','wetland01','gob-decis','fenland01','island','iceland','volcano'].map(k=>[k,'angin'])),cronus:'angin',market:'tanah',kota:'angin',rimba:'angin',gurun:'tanah',paya:'air',ais:'air',api:'api'};
 const PET_TUGAS=8;                                                   // level pet untuk tugasan "Ikatan roh"
 // ---------- Kiraan ----------
 const stage=p=>1+(p.ev||0);
@@ -49,7 +49,7 @@ function petModel(k){if(_pg[k]!==undefined)return _pg[k];const M=PMODEL[k],H=M&&
  set('skinIndex',si,4);set('skinWeight',sw,4);
  const t=new T3.TextureLoader().load('pet-'+(M.f||k)+'.jpg');t.flipY=false;t.encoding=T3.sRGBEncoding;t.anisotropy=4;
  // sedikit cahaya sendiri supaya mata dan api hijau tak hilang di kawasan gelap
- return _pg[k]={g,t,m:new T3.MeshStandardMaterial({map:t,roughness:.85,color:new T3.Color(.74,.74,.74),emissive:new T3.Color(.14,.14,.14),emissiveMap:t})}}
+ return _pg[k]={g,t,m:new T3.MeshStandardMaterial({map:t,roughness:.85})}}
 function petRig(k,u){const G=petModel(k);if(!G)return null;const M=PMODEL[k],o=new T3.Group(),body=new T3.Group(),B=M.b.map(()=>new T3.Bone());o.add(body);
  M.b.forEach(([p,x,y,z],i)=>{const q=p<0?[0,0,0,0]:M.b[p];B[i].position.set(x-q[1],y-q[2],z-q[3]);if(p>=0)B[p].add(B[i])});
  const q=new T3.SkinnedMesh(G.g,G.m);q.add(B[0]);q.bind(new T3.Skeleton(B));q.frustumCulled=false;q.castShadow=true;q.scale.setScalar(M.s);body.add(q);
@@ -61,20 +61,20 @@ let aAnimal=()=>{}; // eo-eudemon.js
 // ---------- Tetasan (ikut jam sebenar, jadi terus berjalan walaupun game ditutup) ----------
 function mulaTetas(e){if(P.tetas.length>=TETAS_MAX){toast('All hatching slots are in use');return}P.telur.splice(P.telur.indexOf(e),1);P.tetas.push({...e,siap:Date.now()+TETAS});beep(420,.3,'sine',.06,840);save()}
 function semakTetas(){if(!P.tetas.length||window.ONL?.w&&!ONL.aktif)return;let jadi=0;for(const e of[...P.tetas])if(Date.now()>=e.siap&&P.pets.length<PET_MAX){P.tetas.splice(P.tetas.indexOf(e),1);const q={id:idPet(),k:e.k,u:unsurRawak(),lv:1,xp:0,s:0,ev:0};petLahir(q);P.pets.push(q);jadi=q;quest('hatch',q.k)}
- if(jadi){toast('An egg has hatched! '+namaPet(jadi)+', element '+UNSUR[jadi.u].n+(jadi.u==='petir'?', the rarest of all!':'. It is yours now.'));beep(500,.6,'sine',.09,1500);burst(P.x,P.y,UNSUR[jadi.u].c,36);save();petbar();if(!$('butir')){if(open==='pet')petUI();if(open==='hatch'&&!/INPUT|SELECT/.test(document.activeElement?.tagName))tetasUI()}}}
+ if(jadi){hasil('An egg has hatched! '+namaPet(jadi)+', element '+UNSUR[jadi.u].n+(jadi.u==='petir'?', the rarest of all!':'. It is yours now.'));beep(500,.6,'sine',.09,1500);burst(P.x,P.y,UNSUR[jadi.u].c,36);save();petbar();if(!$('butir')){if(open==='pet')petUI();if(open==='hatch'&&!/INPUT|SELECT/.test(document.activeElement?.tagName))tetasUI()}}}
 const bakiTetas=e=>{const s=Math.max(0,Math.ceil((e.siap-Date.now())/1000));return s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Full'};
 // ---------- Evolve dan kompos ----------
 function evolve(q){if(!bolehEvolve(q))return 0;q.ev=(q.ev||0)+1;const p=pets.find(p=>p.d===q)||P;burst(p.x,p.y,UNSUR[q.u].c,50,50);fx.push({ring:1,x:p.x,y:p.y,r:3,c:UNSUR[q.u].c,t:0,l:.9});beep(330,.8,'sine',.1,1400);quest('evolve',q.k);return 1}
-function evolveSatu(q){if(evolve(q)){toast(namaPet(q)+' evolved to '+STAGE[q.ev]+'!');save();petbar();petUI()}}
-function evolveSemua(){let n=0;for(const q of P.pets)while(evolve(q))n++;toast(n?n+' evolution(s) completed!':'No eudemon can evolve yet. Adult needs level '+EVOLVE[0]+', Legendary needs level '+EVOLVE[1]+'.');if(n){save();petbar();petUI()}}
+function evolveSatu(q){if(evolve(q)){hasil(namaPet(q)+' evolved to '+STAGE[q.ev]+'!');save();petbar();petUI()}}
+function evolveSemua(){let n=0;for(const q of P.pets)while(evolve(q))n++;(n?hasil:toast)(n?n+' evolution(s) completed!':'No eudemon can evolve yet. Adult needs level '+EVOLVE[0]+', Legendary needs level '+EVOLVE[1]+'.');if(n){save();petbar();petUI()}}
 // Compose: eo-kompos.js
 // ---------- Simpanan lama ----------
 // Pet dan tunggangan asal sudah dibuang. Harganya dipulangkan sebagai emas sekali sahaja; senarai asal disimpan dalam petsLama dan mountsLama.
 const MOUNT_LAMA={seladang:250,rusa:1300,kuau:4200,pari:0},PET_LAMA=150,TALI_LAMA=60;
 function buangPetAsal(){euTukarLama();let e=0;const l=P.pets.filter(q=>!PET[q.k]),m=P.mounts.filter(k=>!MT[k]);if(l.length){P.petsLama=[...(P.petsLama||[]),...l];P.pets=P.pets.filter(q=>PET[q.k]);e+=l.length*PET_LAMA}
- if(m.length){P.mountsLama=[...(P.mountsLama||[]),...m];P.mounts=P.mounts.filter(k=>MT[k]);e+=m.reduce((a,k)=>a+(MOUNT_LAMA[k]||0),0)}if(!MT[P.mount])P.mount=P.mounts[0]||null;
+ if(m.length){P.mountsLama=[...(P.mountsLama||[]),...m];P.mounts=P.mounts.filter(k=>MT[k]);e+=m.reduce((a,k)=>a+(MOUNT_LAMA[k]||0),0)}if(P.mount&&!MT[P.mount])P.mount=P.mounts[0]||null;
  if(P.it.net){e+=P.it.net*TALI_LAMA;P.it.net=0}P.on=P.on.filter(i=>P.pets.some(q=>q.id===i));P.gold+=e;return e}
-// ---------- Bingkai kompos di Nenek Kebayan (ui/kompos.webp, 1122 x 1402) ----------
+// ---------- Eudemon Compose ----------
 let kpA=null,kpB=null,kpSusun=0;
 function pergiNenek(){const n=Z[UTAMA].npcs.find(n=>n[0]==='nenek');goal={z:UTAMA,x:n[2]+.5,y:n[3]+1.7,npc:'nenek'};setAuto(0);P.target=null;if(P.mount)P.ride=1;travel()}
 let komposUI=()=>{}; // eo-kompos.js

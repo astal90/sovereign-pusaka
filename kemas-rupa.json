@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "latar": "latar.jpg",
+ "latarLetak": "atas",
+ "gelap": 0.9,
+ "logo": "",
+ "logoLebar": 320,
+ "logoAtas": 6,
+ "bawah": 8,
+ "bar": {
+  "lebar": 472,
+  "tinggi": 16,
+  "sudut": 9,
+  "warna": [
+   "#6cc4ff",
+   "#1f7be0",
+   "#1560ba"
+  ],
+  "latar": "#07101ccc",
+  "tepi": "#2f6fb5"
+ },
+ "teks": {
+  "warna": "#fff4e0",
+  "saiz": 16
+ }
+}
