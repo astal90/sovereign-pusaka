@@ -97,10 +97,10 @@ function lukisKesan(){const b=$('status'),r=kesan(),k=r.map(v=>v[0]+v[1]).join()
 // ---------- Pet di atas skrin: Panggil, Simpan dan Gabung ----------
 let petH=0;
 function petbar(){const b=$('pets'),kad=145,atas=innerWidth>760,had=atas?$('map').offsetLeft-$('me').offsetWidth-52:innerWidth-$('quest').offsetWidth-6,muat=Math.max(1,Math.min(5,Math.floor(had/kad))),ms=Math.max(1,Math.ceil(P.pets.length/muat));petH=Math.min(petH,ms-1);
- const isi=P.pets.slice(petH*muat,petH*muat+muat),kunci=[petH,muat,...isi.map(q=>[q.id,q.n,q.lv,q.s,stage(q),Math.round(q.xp/need(q.lv)*88),P.on.includes(q.id),P.merge?.d===q,P.ride,P.mounts.length])].join();if(b.dataset.k===kunci)return;b.dataset.k=kunci;b.textContent='';
- for(const q of isi){const on=P.on.includes(q.id),gb=P.merge?.d===q,n=namaPet(q),e=uiEl('div','pt'+(on?' on':'')+(gb?' gb':''),b),f=uiEl('button','pg',e);f.title='Manage '+n;f.setAttribute('aria-label','Manage '+n);f.onclick=()=>panel('pet');const c=uiEl('canvas','',f);c.width=c.height=112;ikonKe(c,'p:'+q.k+':'+stage(q));uiEl('span','lp',e,q.lv);
-  const t=uiEl('div','nm',e);uiEl('b','',t,n+tandaBintang(q)).style.color=UNSUR[q.u].c;const x=uiEl('i','',uiEl('div','xp',t));x.style.width=Math.min(100,q.xp/need(q.lv)*100)+'%';t.title='Eudemon EXP';
-  const hp=uiEl('div','dr');t.insertBefore(hp,t.lastChild);hp.title=on?'Summoned':'Resting';hp.style.setProperty('--h',on||gb?1:0);
+ const isi=P.pets.slice(petH*muat,petH*muat+muat),kunci=[petH,muat,...isi.map(q=>[q.id,q.n,q.lv,q.s,stage(q),Math.round(q.xp/need(q.lv)*88),P.on.includes(q.id),P.merge?.d===q,P.ride,P.mounts.length,Math.round(nwBaki(q)*88),nwMati(q)?nwA(q).s:-1])].join();if(b.dataset.k===kunci)return;b.dataset.k=kunci;b.textContent='';
+ for(const q of isi){const on=P.on.includes(q.id),gb=P.merge?.d===q,n=namaPet(q),md=nwMati(q),e=uiEl('div','pt'+(on?' on':'')+(gb?' gb':'')+(md?' mati':''),b),f=uiEl('button','pg',e);f.title='Manage '+n;f.setAttribute('aria-label','Manage '+n);f.onclick=()=>panel('pet');const c=uiEl('canvas','',f);c.width=c.height=112;ikonKe(c,'p:'+q.k+':'+stage(q));uiEl('span','lp',e,q.lv);
+  const t=uiEl('div','nm',e);uiEl('b','',t,md?'Soul '+(nwA(q).s||0)+'/'+bal('pet.souls'):n+tandaBintang(q)).style.color=md?'#9fc8ff':UNSUR[q.u].c;const x=uiEl('i','',uiEl('div','xp',t));x.style.width=Math.min(100,q.xp/need(q.lv)*100)+'%';t.title='Eudemon EXP';
+  const hp=uiEl('div','dr');t.insertBefore(hp,t.lastChild);hp.title=md?'Dead':on?'Summoned':'Resting';hp.style.setProperty('--h',nwBaki(q).toFixed(3));
   // butang di bawah kad seperti klien: nombor petak, Sum atau Dism, sayap (Merge) dan kuda (Ride)
   const bt=(k,l,f,s)=>{const q=uiEl('button',k,e,s);q.title=q.ariaLabel=l;q.onclick=v=>{v.stopPropagation();f();q.blur()};return q};
   uiEl('span','no',e,P.pets.indexOf(q)+1);const a=uiEl('div','ak',e);
@@ -119,21 +119,7 @@ function masa(){const d=new Date(),q=v=>String(v).padStart(2,'0'),s=d.getDate()+
  for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId!==id)return;e.stopPropagation();const ketikan=!joy.on&&n==='pointerup',a=ev;tamat();if(ketikan){ulang=1;const o={pointerId:a.pointerId,pointerType:'touch',clientX:a.clientX,clientY:a.clientY,bubbles:true};$('view').dispatchEvent(new PointerEvent('pointerdown',o));$('view').dispatchEvent(new PointerEvent('pointerup',o));ulang=0}},true);
  // jari kedua: butang sudah ditekan di atas, jadi klik asli (kalau pelayar menghantarnya) diabaikan
  addEventListener('click',e=>{if(e.isTrusted&&performance.now()-ketik<500){e.stopPropagation();e.preventDefault()}},true);addEventListener('blur',tamat)})();
-// ---------- Tetapan ----------
-let tetapT='skrin';
-function tetapanUI(){const F=asalUI('tetapan',['tetap'],tetapT),[A]=F;A.tajuk(150,20,186,26,'Settings');A.tutup(443,20);A.tab('mini',31,62,82,22,84,[['skrin','Screen'],['main','Game']],tetapT,k=>{tetapT=k;tetapanUI()});
- const l=A.sk(31,90,419,318),baris=(n,k)=>{const r=uiEl('div','atb2',l),d=uiEl('div','',r);uiEl('b','',d,n);uiEl('small','',d,k);return r},
-  suis=(n,k,on,f)=>{const b=uiEl('button','atn',baris(n,k));b.setAttribute('role','checkbox');b.setAttribute('aria-checked',!!on);b.setAttribute('aria-label',n);b.onclick=()=>{f();tetapanUI()}},
-  pilih=(n,k,t,f)=>{const b=uiEl('button','ab merah',baris(n,k),t);b.onclick=f};
- if(tetapT==='skrin'){pilih('Graphics quality','Choose Low if the game feels slow',$('bGfx').dataset.l==='Graphics'?'Auto':$('bGfx').dataset.l||'Auto',()=>{$('bGfx').click();tetapanUI()});
-  suis('Battery saver','On: 30 frames per second, cooler phone. Off: smoother but warmer',JIMAT,()=>setJimat(!JIMAT));
-  suis('Mantle','Show the mantle on every character on this screen',EO_MANTEL,()=>setMantel(!EO_MANTEL))}
- else{suis('Sound','Sound effects in the game',!muted,()=>$('bSnd').click());
-  for(const[k,n,d]of[['muzik','Music volume','Music of each map'],['kesan','Effects volume','Skills, weapons, monsters and buttons']])pilih(n,d,byKuat(k)+'%',()=>{byKuat(k,(byKuat(k)+25)%125);tetapanUI()});
-  suis('Pickup pet','The pet picks up gold and items around you. Choose one in Wardrobe, Pet',P.kutip,()=>{P.kutip=P.kutip?0:1;cuSimpan(true);save()});
-  pilih('Bahasa / Language',BHS.kod==='ms'?'Tekan untuk tukar ke English':'Tap to switch to Bahasa Melayu',BHS.kod==='ms'?'Bahasa Melayu':'English',()=>{BHS.set(BHS.kod==='ms'?'en':'ms');tetapanUI()});
-  pilih('Account','Save the game, then return to character selection','Change character',()=>tukarWatak())}
- A.t(38,430,410,24,'Sovereign: Pusaka, content version '+(window.VERSI_GAME||''),'kc tg');F.pulih()}
+// Settings dan Mailbox: eo-tetap.js
 // ---------- Versi: app hanya mengambil versi baru semasa dibuka, jadi beritahu pemain yang sedang main bila ada yang baru ----------
 const VERSI={kini:0,baru:0,web:0,url:'https://astal90.github.io/semangat-rimba/version.json',tutup:0},versiTeks=v=>v?String(v).replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3.$4$5'):'?';
 const bacaVersi=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():0).then(j=>j&&j.v||0).catch(()=>0);
@@ -169,9 +155,23 @@ function kawasanUI(){const baru=open!=='kawasan',A=petaUI('kawasan','kawasan'),d
   if(e.pointerType==='mouse'){const s=sel(...q);kd.hidden=0;kd.textContent='co-ordinates: '+Math.floor(s.x)+','+Math.floor(s.y);kd.style.left=Math.min(q[0]+12,VW2-150)+'px';kd.style.top=Math.max(2,q[1]-20)+'px'}};
  c.onpointerleave=()=>{kd.hidden=1};kd.hidden=1;c.onpointercancel=()=>{tk=null};
  c.onpointerup=e=>{const t=tk;tk=null;if(!t||t.kanan||t.seret&&t.sentuh)return;const s=sel(...tmp(e));if(s.x<1||s.y<1||s.x>=N-1||s.y>=N-1||P.dead)return;shut();pergi(s)}}
-// PathFinding: senarai tempat dalam peta semasa
-function cariUI(){const F=asalUI('cari',['petasenarai']),B=F[0];B.tajuk(12,8,229,20,'PathFinding');const p=B.sk(12,34,229,236),L=tempatPeta();
- for(const[k,t]of[['npc','People'],['raksasa','Monster areas'],['pintu','Gates to other maps']]){const q=L.filter(a=>a.k===k);if(!q.length)continue;uiEl('h5','',p,t);for(const a of q){const b=uiEl('button','pnm '+k,p);uiEl('span','',b,a.n);if(a.lv>1||k==='raksasa')uiEl('small','',b,'Lv'+a.lv);b.onclick=()=>{shut();pergi(a)}}}F.pulih()}
+// Path finding: lajur di tepi kanan, di bawah peta mini dan kotak quest. Kumpulan ikut klien, hanya yang ada tempatnya dalam peta ini. Tekan kumpulan untuk membuka tempatnya.
+const JALAN=[['Quests',a=>/^(ketua|ajar)$/.test(a.f)],['Stores',a=>/^(suri|besi)$/.test(a.f)],['HuntMonsters',a=>a.k==='raksasa'],['Eudemons',a=>/^(nenek|latih)$/.test(a.f)],['Warehouse',a=>/^(gudang|eud)$/.test(a.f)],['Skill Trainer',a=>a.f==='skill'],['City Teleporter',a=>a.f==='pintu'],['Portals',a=>a.k==='pintu'],['Other people',()=>1]];
+let jalanK='';
+function cariUI(){const p=$('panel'),sama=open==='cari'&&p.classList.contains('jln'),tt=sama?p.querySelector('.jls')?.scrollTop:0;if(!sama)jalanK='';open='cari';p.hidden=false;p.className='eos jln';p.textContent='';asalF=null;
+ const u=uiEl('div','jlu',p),h=uiEl('div','jlk',u);uiEl('b','',h,'Path finding');const q=uiEl('button','jlq',h);q.title=q.ariaLabel='Help';const x=uiEl('button','jlx',h);x.title=x.ariaLabel='Close';x.onclick=shut;const nota=uiEl('p','jln-nota',u,'Choose a group, then a place. Your character walks there by itself.');nota.hidden=true;q.onclick=()=>{nota.hidden=!nota.hidden};
+ const s=uiEl('div','jls',u),D=W.d,L=tempatPeta().map(a=>({...a,f:a.k==='npc'?D.npcs.find(n=>n[0]===a.npc)?.[6]?.[8]||a.npc:'',j:Math.hypot(a.x-P.x,a.y-P.y)})),siap=new Set;let anak=null;
+ for(const[n,f]of JALAN){const I=L.filter(a=>!siap.has(a)&&f(a));if(!I.length)continue;I.forEach(a=>siap.add(a));const b=uiEl('button','jlb'+(jalanK===n?' on':''),s,n);b.setAttribute('aria-expanded',jalanK===n);b.onclick=()=>{jalanK=jalanK===n?'':n;cariUI()};if(jalanK===n)anak=[b,I]}
+ // Tempat dalam kumpulan: panel kedua di sebelah kiri, sebaris dengan butangnya. Monster yang sama nama dan level ditulis sekali dan membawa ke tempat yang paling dekat.
+ if(anak){const[b,I]=anak,d=uiEl('div','jla',p),e=uiEl('div','jls',d),nl=a=>a.n+(a.k!=='npc'&&(a.lv>1||a.k==='raksasa')?' Lvl '+a.lv:''),M=new Map;for(const a of I.sort((a,b)=>a.j-b.j)){const k=a.k==='raksasa'?nl(a):nl(a)+a.x+','+a.y;if(!M.has(k))M.set(k,a)}const A=[...M.values()].sort((a,b)=>(a.lv||0)-(b.lv||0));
+  for(const a of A){const c=uiEl('button','jlb',e),k=A.filter(q=>nl(q)===nl(a)).length>1;uiEl('span','',c,a.n);const x=nl(a).slice(a.n.length)+(k?' ('+Math.floor(a.x)+','+Math.floor(a.y)+')':'');if(x)c.append(x);c.onclick=()=>{shut();pergi(a)}}
+  letakJalan();s.scrollTop=tt||0;const t=p.getBoundingClientRect(),y=b.getBoundingClientRect().top-t.top-8,m=t.height-d.offsetHeight;d.style.top=Math.max(0,Math.min(y,m))+'px'}
+ else{letakJalan();s.scrollTop=tt||0}}
+// Bawah kotak quest; naik jika kotak itu dilipat
+function letakJalan(){const p=$('panel');if(open!=='cari'||!p.classList.contains('jln'))return;let y=0;for(const id of['cari','quest','qtab']){const r=$(id)?.getBoundingClientRect();if(r?.width)y=Math.max(y,r.bottom)}p.style.setProperty('--jy',Math.round(y+4)+'px')}
+addEventListener('resize',letakJalan);
+// Kotak quest (PC): anak panah di sisinya melipat dan membukanya. Pilihan diingati pada peranti ini.
+{const b=uiEl('button','',$('hud'));b.id='qtab';const set=v=>{document.body.classList.toggle('qlipat',v);b.title=b.ariaLabel=v?'Show quest':'Hide quest';b.setAttribute('aria-expanded',!v);letakJalan()};let v=false;try{v=localStorage.getItem('rimba-quest')==='0'}catch(e){}set(v);b.onclick=()=>{v=!v;try{localStorage.setItem('rimba-quest',v?'0':'1')}catch(e){}set(v)}}
 // ---------- Peta Dunia: tekan nama kawasan untuk pergi. Di gerbang teleport terus sampai, di tempat lain watak berjalan ikut pintu. ----------
 // Gambar dan namanya ialah peta dunia klien bahasa Inggeris (alat/peta_screenshot.py). [zon, nama, x%, y%, julat level, tulis] - tulis=1: nama itu tiada pada peta klien, jadi ditulis di tempat pilihan kita
 const DUNIA=[['cronus','Cronus',25.3,32,'1-15'],['wetland01','Misty Marsh',19.4,41.5,'15-35'],['gob-decis','Gobi Desert',21.3,59.5,'35-55'],['fenland01','Dark Marsh',27,51.2,'55-73'],['island','Avita Island',33.7,43.6,'70-83'],['iceland','Icyland',27,19.5,'75-93'],['volcano','Volcano',39.8,37.5,'85-98'],['training','Lost Land',49.6,43.2,''],['market','Market',14,29,'',1],['treecity','Elven City',26,78.5,'',1]];
@@ -195,7 +195,8 @@ function tibaBaris(id){$('tiba')?.remove();const s=TIBA[id];if(!s)return;const e
 {const a=enter;enter=function(id,...q){a(id,...q);if(playing){petaPos=null;if(TIBA[id]){$('toast').textContent='';tibaBaris(id)}else $('tiba')?.remove()}}}
 // ---------- Peta mini bulat, berpusat pada pemain ----------
 let petaZ=2.4;const petaK=()=>240/(N*TW),petaS=()=>petaZ*N/(N>400?80:46);
-$('zin').onclick=()=>{petaZ=Math.min(5,petaZ*1.35);if(P)hud()};$('zout').onclick=()=>{petaZ=Math.max(1.1,petaZ/1.35);if(P)hud()};
+// Empat butang bingkai seperti klien: Settings, Mailbox, Zoom in/out (peta mini, tiga jarak bergilir) dan Map (M)
+const PETA_ZUM=[2.4,4.2,1.3];$('zin').onclick=()=>{if(playing)/^(kawasan|dunia)$/.test(open||'')?shut():panel('kawasan')};$('zout').onclick=()=>{petaZ=PETA_ZUM[(PETA_ZUM.indexOf(petaZ)+1)%3];if(P)hud()};
 function petaXY(x,y){const f=(x,y)=>{const[a,b]=iso(x,y);return[(a+W.OX)*petaK(),12+b*petaK()]},[a,b]=f(x,y),[c,d]=f(P.x,P.y);return[(a-c)*petaS()+120,(b-d)*petaS()+120]}
 function petaTitik(x,y,c,r){const[a,b]=petaXY(x,y);if(Math.hypot(a-120,b-120)<124)petaBerlian($('mini').getContext('2d'),a,b,r,c)}
 function peta(){const g=$('mini').getContext('2d'),[a,b]=iso(P.x,P.y);g.clearRect(0,0,240,240);const k=petaK(),s=petaS();g.drawImage(W.mi,120-(a+W.OX)*k*s,120-(12+b*k)*s,240*s,144*s);

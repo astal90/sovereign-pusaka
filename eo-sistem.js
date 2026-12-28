@@ -35,7 +35,7 @@ function eoTambah(s){const t=eoJumlah(),k=EO_CFG.skala;s.atk+=t.atk*k+t.wpn*k;s.
 const eoAktif=k=>(P?.it?.eo?.buff?.[k]||0)>Date.now();
 const eoExp=()=>(1+eoJumlah().g.exp+(eoAktif('bless')?bal('buff.bless'):0)+kstNilai('exp'))*(eoAktif('dexp')?bal('buff.dexp'):1)*bal('rate.exp');
 // BP: level, kualiti, +N, bintang Eudemon yang dipanggil dan Knight (eo-ksatria.js), setiap satu dengan pekali dalam Game Balance
-const eoBP=()=>{const e=P?.it?.eo&&eo();return Math.floor(P.lv*bal('bp.level')+(e?EOSLOT.reduce((a,s)=>a+(e.eq[s]?eoQ(e.eq[s])*bal('bp.quality')+(e.eq[s].p||0)*bal('bp.bonus'):0),0):0)+P.pets.reduce((a,q)=>a+(P.on.includes(q.id)?petBintang(q):0),0)*bal('bp.pet')+kstBP()+(e?eoTempaBP(e):0)+1e-6)};
+const eoBP=()=>{const e=P?.it?.eo&&eo();return Math.floor(P.lv*bal('bp.level')+(e?EOSLOT.reduce((a,s)=>a+(e.eq[s]?eoQ(e.eq[s])*bal('bp.quality')+(e.eq[s].p||0)*bal('bp.bonus'):0),0):0)+P.pets.reduce((a,q)=>a+(P.on.includes(q.id)?petBintang(q):0),0)*bal('bp.pet')+P.pets.reduce((a,q)=>a+(P.on.includes(q.id)?gfN(q,'bp'):0),0)+kstBP()+(e?eoTempaBP(e):0)+1e-6)};
 // ---------- Transaksi ----------
 // Semua perubahan nilai melalui eoTx: semak token (tekan dua kali tidak dikira dua kali), jalankan, semak baki, simpan. Ralat apa pun mengembalikan keadaan asal.
 const eoJika=(ok,m)=>{if(!ok){const e=new Error(m);e.eo=1;throw e}};

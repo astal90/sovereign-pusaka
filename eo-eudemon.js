@@ -16,8 +16,9 @@ function euBeli(k){if(CUS.on)return cuTx('telur_beli',{k});const h=euHarga(k);re
 const euRak=()=>Object.keys(EOE).map(k=>{const h=euHarga(k);return{k:'t:'+k,n:PET[k].telur,d:EU_KUMP[EOE[k][1]]+' eudemon. '+euJenis(k)+' attack. Hatches in '+TETAS/60e3+' minutes with a random element',c:h.c,ep:h.ep,penuh:P.telur.length>=TELUR_MAX&&'Your egg inventory is full. Hatch one first.',tx:()=>euBeli(k)}});
 // ---------- Ikon: potret dan telur asal klien ----------
 const EU_GBR={};function euGbr(f,ok){let g=EU_GBR[f];if(!g){g=EU_GBR[f]=new Image();g.src='ui/'+f+'.webp'}g.complete&&g.naturalWidth?ok(g):g.addEventListener('load',()=>ok(g),{once:true})}
-function euIkon(c,k){const[t,id,st]=k.split(':');if(t!=='t'&&t!=='p'||!Object.hasOwn(EOE,id))return 0;const i=t==='t'?EOE[id][4]:EOE[id][2][Math.min(3,Math.max(1,+st||1))-1],n=t==='t'?32:96;
- if(i<0){if(t==='t')return euIkon(c,'p:'+id+':1');const L=euRupa(id,+st),h=EOR[L][0],S=2/Math.max(h,1.2);ikon3d(c,k,()=>{const r=animal(id,+st);aAnimal(r,.4,0);return{r,o:{s:S,y:h*S*.6,d:4.6,yaw:.5},tex:EUM[L]?.t||{}}});return 1}
+const euRp=(k,s,rp)=>typeof EO_RUPA!=='undefined'&&EO_RUPA[rp]?.[2].includes(k)?EO_RUPA[rp][1]:euRupa(k,s);
+function euIkon(c,k){const[t,id,st,rp]=k.split(':');if(t!=='t'&&t!=='p'||!Object.hasOwn(EOE,id))return 0;const i=t==='t'?EOE[id][4]:EOE[id][2][Math.min(3,Math.max(1,+st||1))-1],n=t==='t'?32:96;
+ if(i<0||+rp){if(t==='t')return euIkon(c,'p:'+id+':1');const L=euRp(id,+st,+rp),h=EOR[L][0],S=2/Math.max(h,1.2);ikon3d(c,k,()=>{const r=animal(id,+st,0,+rp);aAnimal(r,.4,0);return{r,o:{s:S,y:h*S*.6,d:4.6,yaw:.5},tex:EUM[L]?.t||{}}});return 1}
  c.dataset.eu=k;euGbr(t==='t'?'eud-telur':'eud-muka',g=>{if(c.dataset.eu!==k)return;const x=c.getContext('2d'),w=c.width,h=c.height,m=t==='t'?.12*w:0;x.clearRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(g,i%10*n,(i/10|0)*n,n,n,m,m,w-2*m,h-2*m)});return 1}
 // ---------- Bentuk atribut ikut spesies ----------
 // Had kadar tumbuh klien: [HP awal, Min P-Atk, Max P-Atk, Min M-Atk, Max M-Atk, P-Def, M-Def]. Di sini ia hanya memberi BENTUK (fizikal atau sihir, tahan atau tidak), bukan formula asal.
@@ -38,7 +39,7 @@ function eoEudTiba(id,H){const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)
  if(id[0]!=='m')id=+id;EUM[id]={g,t,c,nb:H.nb,m:new T3.MeshStandardMaterial({map:t,roughness:.8,side:T3.DoubleSide,...(H.al?{alphaTest:.1,transparent:true}:{alphaTest:.5})})};euRigTunggu.forEach(r=>r.eud===id&&euPasang(r));for(const r of[...euRigTunggu])if(r.mesh)euRigTunggu.delete(r)}
 const euRigTunggu=new Set();
 function euPasang(r){const G=EUM[r.eud];if(!G?.g||r.mesh)return;const B=Array.from({length:G.nb},()=>new T3.Bone()),q=new T3.SkinnedMesh(G.g,G.m);for(const b of B)q.add(b);q.bind(new T3.Skeleton(B,B.map(()=>new T3.Matrix4())),new T3.Matrix4());q.frustumCulled=false;q.castShadow=true;r.body.add(q);r.mesh=q;r.B=B;r.Q=new Float32Array(G.nb*8);r.Q0=new Float32Array(G.nb*8);r.kl='';euGerak(r,0,'i',0)}
-function euRig(k,s,u){const o=new T3.Group(),body=new T3.Group(),L=euRupa(k,s),r={o,body,eud:L,st:s,pm:k,B:[]},h=Math.min(EOR[L][0],3);o.add(body);if(u&&UNSUR[u]){const c=glowS(UNSUR[u].c,h*1.4,.26);c.position.y=h*.42;c.renderOrder=-1;body.add(c)}
+function euRig(k,s,u,rp){const o=new T3.Group(),body=new T3.Group(),L=euRp(k,s,rp),r={o,body,eud:L,st:s,pm:k,B:[]},h=Math.min(EOR[L][0],3);o.add(body);if(u&&UNSUR[u]){const c=glowS(UNSUR[u].c,h*1.4,.26);c.position.y=h*.42;c.renderOrder=-1;body.add(c)}
  if(EUM[L]?.g)euPasang(r);else{euRigTunggu.add(r);eoEudMuat(L)}r.tex=EUM[L]?.t;return r}
 // Pose pada masa x (saat) klip k; bertukar klip dicampur 0.15 saat. FPS 30 ialah andaian yang sama seperti gerakan watak
 const EU_FPS=30,euT=(id,k)=>(EUM[id].c[k].n-1)/EU_FPS;
@@ -47,7 +48,7 @@ function euGerak(r,t,k,x){const C=EUM[r.eud].c[k],N=C.t.length,Q=r.Q,nb=r.B.leng
  for(let n=0;n<nb;n++){const a=(i*nb+n)*4,c=(j*nb+n)*4,e=(i*nb+n)*3,f=(j*nb+n)*3,o=n*8,q=C.q;let x0=q[a]*(1-v)+q[c]*v,y0=q[a+1]*(1-v)+q[c+1]*v,z0=q[a+2]*(1-v)+q[c+2]*v,w0=q[a+3]*(1-v)+q[c+3]*v,l=1/(Math.hypot(x0,y0,z0,w0)||1),px=(C.p[e]*(1-v)+C.p[f]*v)*C.s,py=(C.p[e+1]*(1-v)+C.p[f+1]*v)*C.s,pz=(C.p[e+2]*(1-v)+C.p[f+2]*v)*C.s,s=C.z?(C.z[i*nb+n]*(1-v)+C.z[j*nb+n]*v)/1e3:1;x0*=l;y0*=l;z0*=l;w0*=l;
   if(b<1){const A=r.Q0,g=x0*A[o]+y0*A[o+1]+z0*A[o+2]+w0*A[o+3]<0?-1:1,m=(p,z)=>A[o+p]*(1-b)+z*b;x0=m(0,x0*g);y0=m(1,y0*g);z0=m(2,z0*g);w0=m(3,w0*g);l=1/(Math.hypot(x0,y0,z0,w0)||1);x0*=l;y0*=l;z0*=l;w0*=l;px=m(4,px);py=m(5,py);pz=m(6,pz);s=m(7,s)}
   Q[o]=x0;Q[o+1]=y0;Q[o+2]=z0;Q[o+3]=w0;Q[o+4]=px;Q[o+5]=py;Q[o+6]=pz;Q[o+7]=s;const B=r.B[n];B.quaternion.set(x0,y0,z0,w0);B.position.set(px,py,pz);B.scale.setScalar(Math.max(s,1e-4))}}
-{const a=animal;animal=function(k,s=1,u){return euAda(k)?euRig(k,s,u):a(k,s,u)}}
+{const a=animal;animal=function(k,s=1,u,rp){return euAda(k)?euRig(k,s,u,rp):a(k,s,u)}}
 {const a=aAnimal;aAnimal=function(r,t,mov,atk=0){if(!r.eud)return a(r,t,mov,atk);if(!r.mesh)return;
  if(atk>.02&&!r.at){r.at=1;r.ta=t}else if(atk<=.02)r.at=0;const T=k=>euT(r.eud,k);if(r.ta!==undefined&&t-r.ta<T('a')&&t>=r.ta&&!(mov&&!r.at))return euGerak(r,t,'a',t-r.ta);r.ta=undefined;const k=mov?'r':'i';euGerak(r,t,k,t%Math.max(.1,T(k)))}}
 {const a=skalaPet;skalaPet=r=>r.eud?TG*BW/1.8*euF(r.eud)*EU_SAIZ[(r.st||1)-1]:a(r)}

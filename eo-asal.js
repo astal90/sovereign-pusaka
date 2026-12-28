@@ -16,7 +16,7 @@ const ASAL={
  kecil:[204,305],     // 394
  butir:[374,495],senarai:[374,495], // 434
 kompos:[510,417],   // 776
- tetap:[486,487],     // 138
+ tetap2:[485,508],peti:[562,508], // Settings (setupnew) dan Mailbox
  peta:[551,403],      // 325, peta dunia 825 di dalamnya
  petdagang:[439,489,'eo-pet-bg'], // tetingkap Eudemon yang terbuka di sebelah Trade
  petasenarai:[253,281],panji:[263,369],neraca:[356,255]};

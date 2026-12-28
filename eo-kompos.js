@@ -23,7 +23,7 @@ const petGR=(q,i)=>euBentuk(q.k)[i]*ATR_L[i]*(1+BINTANG_KUASA*petEo(q).g[i]/100)
 // Kuasa = (atribut permulaan + kadar tumbuh x level) x spesies x evolusi x map
 function petDaya(q,asas,lv,idx,m=z){const e=petEo(q),f=l=>1+BINTANG_KUASA*purata(idx.map(i=>l[i]))/100;return(asas*f(e.i)+q.lv*lv*f(e.g))*purata(idx.map(i=>euBentuk(q.k)[i]))*(1+.35*(q.ev||0))*(petKuat(q,m)?UNSUR_KUAT:1)}
 petPow=q=>{const s=bal('pet.magic'),a=petDaya(q,6,2.6,[1,2]),b=petDaya(q,6,2.6,[4,5]);return Math.max(a,b)+Math.min(a,b)*s};
-const petGabung=q=>({atk:petPow(q)*eoUnsur(q.u)*.8,def:petDaya(q,3,1.3,[3,6]),hp:petDaya(q,30,13,[0])});
+const petGabung=q=>({atk:petPow(q)*eoUnsur(q.u)*.8,def:petDef(q),hp:petDaya(q,30,13,[0])+gfS(q,'hp')});
 function petLahir(q){const r=()=>eoRawak(),m=r()*bal('pet.roll');q.eo={g:sebar(m,r,20),i:sebar(m,r,30),l:luckMula(r),r:0,m:0,p:0,d:{},s:0};q.s=0;_pSah.add(q.eo);petLama(q);return q}
 const petPantas=q=>q.lv<petEo(q).p?bal('cmp.regain'):1;
 const petHari=q=>{const e=petEo(q),h=eoHari();if(e.d.h!==h)e.d={h,s:0,b:0};return e.d};
@@ -70,7 +70,7 @@ function eoKompos(t,aId,bId,aid,sup,tok){let h=null,A=null;sup=t==='main'&&sup;
    if(t==='sub'){x.g=gerak(x.g,y.g,subA(a));msg='The sub-attributes are higher now'}if(t==='init'){x.i=gerak(x.i,y.i,[0,1,2,3,4,5,6]);msg='The initial attributes are higher now'}
    if(t==='luck'){x.l=Math.min(bal('luck.top'),x.l+Math.max(1,Math.round((y.l-x.l)*bal('cmp.move'))));msg='Luck increased to '+x.l}
    buang();lahirSemula(a)}
-  petLama(a);if(!ok&&b&&P.pets.includes(b))petLama(b);h=[dulu,petRingkas(a)];return[ok?1:0,msg]});
+  if(ok&&b){const g=gfCuba(a);if(g)msg+='. New gift: '+EUGF[g][0]}petLama(a);if(!ok&&b&&P.pets.includes(b))petLama(b);h=[dulu,petRingkas(a)];return[ok?1:0,msg]});
  if(r.ok){syncPets();petbar();skillbar();burst(P.x,P.y,UNSUR[A.u].c,40,50);r.h=h}return r}
 function eoSuperRebirth(aId,tok){let h=null;const r=eoTx('Eudemon Super Rebirth',tok,e=>{const a=P.pets.find(q=>q.id===aId);eoJika(a,'Choose the main eudemon first');const x=petEo(a),d=petHari(a),n=bal('cmp.rbTimes'),dulu=petRingkas(a);eoJika(!kiniGabung(a),'Separate from this eudemon first');eoJika(petBintang(a)>=bal('cmp.rbStar'),'Your eudemon needs to reach '+bal('cmp.rbStar')+' stars');eoJika(d.b<bal('cmp.rbDay'),'Super Rebirth was already used today');eoJika(x.r+n<=bal('cmp.maxReborn'),'The available reborn times of your eudemon are less than '+n);eoJika(e.ep>=bal('cmp.rbEP'),'You need '+bal('cmp.rbEP')+' EP');e.ep-=bal('cmp.rbEP');d.b++;const t=Math.min(n*bal('cmp.rbPoint'),bal('cmp.maxStar')*100-petTitik(a));x.g=tumbuh(a,t);lahirSemula(a,n);petLama(a);h=[dulu,petRingkas(a)];return[1,'Reborn '+n+' times. Star points increased by '+Math.round(petTitik(a)-dulu.b)]});if(r.ok){syncPets();petbar();r.h=h}return r}
 // kompos() lama: tab Star, dipanggil oleh kod lain dan ujian

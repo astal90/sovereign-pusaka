@@ -352,7 +352,7 @@
       n: ONL.w.nama, lv: P.lv, c: P.cls, o: look(), pv: ONL.pvp ? 1 : 0,
       // Kunci lama (pt, mg, kp) dihantar kosong supaya versi lama yang masih terbuka tak cuba melukis model yang ia tak kenal.
       pt: [], mg: '', kp: '',
-      pr: pets.filter(q => P.merge?.d !== q.d).map(q => [q.d.k, stage(q.d), q.d.u, namaPet(q.d), bintang(q.d)]),
+      pr: pets.filter(q => P.merge?.d !== q.d && !nwMati(q.d)).map(q => [q.d.k, stage(q.d), q.d.u, namaPet(q.d), bintang(q.d), q.d.rp || 0]),
       gb: P.merge ? P.merge.d.u : '', pk: '', kt: P.kutip ? kutipNo(P.it.kp) : 0
     };
   }
@@ -536,12 +536,12 @@
     const want = q.r && q.r.o.visible && !q.dead ? (q.pt || []) : [];
     q.pf = q.pf || [];
     q.pf.length = Math.min(q.pf.length, want.length);
-    want.forEach(([k, st, u, n, s], i) => {
+    want.forEach(([k, st, u, n, s, rp], i) => {
       let f = q.pf[i];
       if (!f || f.k !== k) f = q.pf[i] = { k, x: q.x - .7, y: q.y + .5, t: Math.random() * 5, mv: 0 };
       Object.assign(f, { st, u, n: bersihNama(n) || PET[k].n, s: s | 0 });
       ikut(f, q, [-.8, .8, 0][i % 3], i > 1 ? 1.4 : .7, dt);
-      const r = rig('j' + k + st + u, f, () => animal(k, st, u));
+      rp = +rp || 0; const r = rig('j' + k + st + u + (rp || ''), f, () => animal(k, st, u, rp));
       place(r, f.x, f.y, 0, 0, dt); r.o.scale.setScalar(skalaPet(r)); aAnimal(r, f.t, f.mv, 0);
     });
   }
@@ -567,7 +567,7 @@
     if (q.ride && Object.hasOwn(MT, q.ride)) {
       if (!q.m || q.mk !== q.ride) { if (q.m) SC.remove(q.m.o); q.m = animal(q.ride, 1); q.mk = q.ride; q.m.px = q.x; q.m.py = q.y; q.m.yaw = 0.785; SC.add(q.m.o); }
       const mt = MT[q.ride], m = q.m; m.o.visible = true; m.o.scale.setScalar(TG * BW / 1.8); RIDE_LEG = tungKaki(m, q.ride);
-      place(m, q.x, q.y, 0, 0, dt, 10); aAnimal(m, q.t, q.mv);
+      place(m, q.x, q.y, 0, face, dt, 10); aAnimal(m, q.t, q.mv);
       place(r, q.x, q.y, (mt[4] / 100 + (m.fly ? (m.body.position.y - m.y0) : 0)) * BW, 0, dt, 10); r.yaw = m.yaw; r.o.rotation.y = m.yaw;
     } else {
       if (q.m) q.m.o.visible = false;
@@ -679,11 +679,17 @@
     if (onl) return;
     onl = mk('div'); onl.id = 'onl'; document.body.append(onl);
     logEl = mk('div', '', onl); logEl.id = 'log';
+    if (typeof salPakai === 'function') setTimeout(salPakai);
     // Baris ikon dan baris tulis seperti klien: Pub untuk map ini, World untuk siaran kepada semua pemain
     const ik = mk('div', 'ikc', onl), ikon = (k, l, f) => { const b = mk('button', 'c-' + k, ik); b.type = 'button'; b.title = l; b.setAttribute('aria-label', l); b.onclick = f; };
     ikon('emosi', 'Emoji', () => { const a = onl.querySelector('.emo'); if (a) return a.remove(); const e = mk('div', 'emo'); ik.after(e); for (const c of ['😀', '😂', '😍', '😎', '😭', '😡', '👍', '👋', '❤️', '🔥', '⚔️', '🎉']) { const b = mk('button', '', e, c); b.type = 'button'; b.onclick = () => { inp.value += c; e.remove(); bukaSembang(true); }; } });
     ikon('bersih', 'Clear chat', () => logEl.replaceChildren());
     ikon('sekitar', 'Players nearby', () => $('bTeam').click());
+    // Telefon: tab saluran dan butang lipat di atas senarai mesej
+    const tb = mk('div', 'stb', onl), tabS = [['', 'All'], ['pub', 'Pub'], ['siar', 'World'], ['sis', 'Sys']].map(([k, l]) => { const b = mk('button', k ? '' : 'on', tb, l); b.type = 'button'; b.onclick = () => { logEl.dataset.s = k; tabS.forEach(q => q.classList.toggle('on', q === b)); logEl.scrollTop = logEl.scrollHeight; }; return b; });
+    const lip = mk('button', 'lip', tb), lipat = v => { onl.classList.toggle('lipat', v); lip.textContent = v ? '▴' : '▾'; lip.title = v ? 'Show chat' : 'Hide chat'; lip.setAttribute('aria-label', lip.title); }; lip.type = 'button';
+    let lp = false; try { lp = localStorage.getItem('rimba-sembang') === '0'; } catch (e) {} lipat(lp);
+    lip.onclick = () => { lp = !lp; try { localStorage.setItem('rimba-sembang', lp ? '0' : '1'); } catch (e) {} lipat(lp); };
     const sem = mk('form', '', onl); sem.id = 'sembang';
     const sal = mk('button', 'sal', sem, 'Pub'); sal.type = 'button'; let dunia = false;
     const salur = () => { sal.textContent = dunia ? 'World' : 'Pub'; sal.classList.toggle('on', dunia); sal.title = dunia ? 'World: every player sees it' + (percuma() ? '' : ' (' + bal('price.siar') + ' gold)') : 'Public: players on this map'; }; salur();

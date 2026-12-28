@@ -4,7 +4,7 @@ const eoMonTiba=(id,H)=>eoEudTiba('m'+id,H);
 function monRig(L){const o=new T3.Group(),body=new T3.Group(),r={o,body,eud:'m'+L,mon:1,B:[]};o.add(body);if(EUM[r.eud]?.g)euPasang(r);else{euRigTunggu.add(r);if(!EUM[r.eud])eoEudMuat(r.eud)}r.tex=EUM[r.eud]?.t||{};return r}
 // ---------- Tunggangan: nama, rupa dan tinggi pelana daripada klien (mounttype.ini, Mount.ini). Laju dan harga ialah nilai ujian kita. ----------
 const TUNG_LAMA={harimau:'t1072880'}; // tunggangan buatan sendiri yang dibuang -> tunggangan asal
-{const a=animal;animal=function(k,s=1,u){return Object.hasOwn(EO_TUNG,k)?Object.assign(monRig(EO_TUNG[k][1]),{pm:k,tung:1}):a(k,s,u)}}
+{const a=animal;animal=function(k,s=1,u,rp){return Object.hasOwn(EO_TUNG,k)?Object.assign(monRig(EO_TUNG[k][1]),{pm:k,tung:1}):a(k,s,u,rp)}}
 // Tempat duduk sebenar: titik v_mount dalam model ialah sendi pinggul penunggang. Permukaan pelana diukur sekali daripada model supaya pinggul tidak tenggelam dan kaki tidak menembusi badan.
 // Badan penunggang guna gerakan menunggang asal klien (anim-tung.js, alat/tung_gerak.py). Pose kaki di bawah hanya untuk Star Guardian, yang tiada klip menunggang dalam klien.
 const TUNG_UKUR=new Map();let TUNG_V,TUNG_W;

@@ -67,15 +67,14 @@ function skillUI(t){open='skill';if(typeof t==='number'){skTab=t;skMuka=0}
 let ptPilih=null,ptH=0,ptT=0;
 const enNilai=q=>'Quality '+perpuluhan(petBintang(q))+' star',enKuat=u=>u==='petir'?'every map':Object.keys(MAP_UNSUR).filter(k=>MAP_UNSUR[k]===u).map(k=>EN.zon[k]).join(', ');
 // Telefon: dua baris kad (dua lajur jika skrin cukup lebar); lajur kedua memakai bahagian gambar yang sama
-function petUI(){open='pet';const nB=4,{d,di,btn,teks,tb,img,kad,kanvas,gbr}=eoWin('eopet','pet-bg',439,489),pk=q=>'p:'+q.k+':'+stage(q),lagi=()=>{save();petbar();petUI()};
+function petUI(){open='pet';const nB=4,{d,di,btn,teks,tb,img,kad,kanvas,gbr}=eoWin('eopet','pet-bg',439,489),pk=q=>'p:'+q.k+':'+stage(q)+(q.rp?':'+q.rp:''),lagi=()=>{save();petbar();petUI()};
  const susun=[...P.pets].sort((a,b)=>P.on.includes(b.id)-P.on.includes(a.id)||(b.ev||0)-(a.ev||0)||b.lv-a.lv),ms=Math.max(1,Math.ceil(susun.length/nB));ptH=Math.min(ptH,ms-1);if(!P.pets.some(q=>q.id===ptPilih))ptPilih=susun[0]?.id??null;
  const pilih=f=>()=>{const q=P.pets.find(q=>q.id===ptPilih);q?f(q):toast('You have no eudemon yet. Hatch an egg first.')};
  const tukarNama=q=>{const b=kad(pk(q),'Rename eudemon',UNSUR[q.u].c,['Up to '+NAMA_PET+' characters. Leave empty for the default name, '+EN.pet[q.k]+'.'],[['Save',simpan]]),i=document.createElement('input');i.className='nmpet';i.maxLength=NAMA_PET;i.value=enPet(q);i.setAttribute('aria-label','Eudemon name');
   function simpan(){const v=bersihNama(i.value);if(CUS.on)return void eoBuatKini(cuTx('pet_nama',{id:q.id,nama:v===PET[q.k].n?'':v}),petUI);if(!v||v===PET[q.k].n)delete q.n;else q.n=v;lagi()}eoInput(i,simpan);b.querySelector('.act').before(i);i.focus();i.select()};
  const kompos=q=>kad(pk(q),'Compose '+enPet(q),UNSUR[q.u].c,['Composing is done with Granny Kebayan in Cronus.','Star composing: two '+EN.pet[q.k]+' at level '+KOMPOS_LV+' or higher. Main Attribute composing: main level '+bal('cmp.main')+', minor level '+bal('cmp.minor')+'.'],[['Go to Granny Kebayan',()=>{shut();pergiNenek()}]]);
- const lihat=pilih(q=>{const h=Math.round(bal('pet.feed')+q.lv*bal('pet.feedLv'));kad(pk(q),enPet(q),UNSUR[q.u].c,[STAGE[stage(q)-1]+', level '+q.lv+', '+enNilai(q)+'. Power '+Math.round(petPow(q))+'.',EN.unsur[q.u]+' element: power +'+Math.round(UNSUR_KUAT*100-100)+'% in '+enKuat(q.u)+'.',(q.ev||0)<EVOLVE.length?'Evolves to '+STAGE[(q.ev||0)+1]+' at level '+EVOLVE[q.ev||0]+'.':'Highest stage.',...petButir(q),'A eudemon can be up to 2 levels above you.','ID: '+q.id],
-  [['Feed: '+enNo(h)+' gold',()=>{if(P.gold<h||q.lv>=P.lv+2)return;if(CUS.on)return eoBuatKini(cuTx('pet_makan',{id:q.id}),petUI);P.gold-=h;petXp(q,need(q.lv)*bal('pet.feedExp'));lagi()},P.gold<h||q.lv>=P.lv+2],['Growth Rate',()=>growthUI(q.id),0,1],['Rename',()=>tukarNama(q),0,1],['Compose',()=>kompos(q),0,1],['Evolve All',evolveSemua,0,1]])});tb('tab',106,30,64,25,'Detail',lihat,'Detail','tab');
- tb('tab',174,30,64,25,'Skill',pilih(q=>kad(pk(q),enPet(q),UNSUR[q.u].c,['This eudemon has no skills. Eudemon skills do not exist in this game yet.'],[])),'Skill','tab');
+ tb('tab',106,30,64,25,'Detail',pilih(q=>petButirUI(q.id)),'Detail','tab');
+ tb('tab',174,30,64,25,'Skill',pilih(q=>petSkilUI(q.id)),'Skill','tab');
  teks(317,33,62,20,'Out '+P.on.length+'/'+hadPet(),'pan');
  tb('tanya',380,14,29,30,'Help',()=>kad('t:'+EU_ASAL,'About eudemons','',['Tap an egg in the inventory to start hatching ('+TETAS/60e3+' min). Hatching eggs are on the left.','Evolve: Adult at level '+EVOLVE[0]+', Legendary at level '+EVOLVE[1]+'.','Compose at Granny Kebayan in Cronus: Star from level '+KOMPOS_LV+', Main Attribute from level '+bal('cmp.main')+' with a level '+bal('cmp.minor')+' minor.','Element bonus: '+Object.keys(UNSUR).map(u=>EN.unsur[u]+' in '+enKuat(u)).join('; ')+'.','You can summon '+hadPet()+' at once, but never two of the same kind.'],[]));
  tb('tutup',408,10,35,36,'Close',shut);
@@ -88,7 +87,7 @@ function petUI(){open='pet';const nB=4,{d,di,btn,teks,tb,img,kad,kanvas,gbr}=eoW
   tb('btn-sum',322,y+9,34,21,(on?'Recall ':'Summon ')+n,()=>{summon(q);petUI()},on?'rest':'sum','kc2');if(on)tb('btn-sum',360,y+9,40,21,(gb?'Separate from ':'Merge with ')+n,()=>{merge(q);petUI()},gb?'split':'merge','kc2');
   const l=(x,w0,a,b)=>{const e=teks(x,y+37,w0,16,a,'lb'+w);uiEl('i','',e,b)};l(197,60,'Level: ',q.lv);l(255,90,'Quality: ',perpuluhan(petBintang(q))+' Star');img('hati',204,y+54,22,19).title='Loyalty';
   if(bolehEvolve(q))tb('oren',330,y+54,62,19,'Evolve '+n,()=>evolveSatu(q),'Evolve','kc2 htm')}
- tb('okt',55,192,38,43,'Round Table Knights',()=>kstUI(-1),'Knight','okt');tb('okt',54,279,38,43,'Look at the chosen eudemon',lihat,'Look','okt');
+ tb('okt',55,192,38,43,'Round Table Knights',()=>kstUI(-1),'Knight','okt');tb('okt',54,279,38,43,'Eudemon Appearance',()=>rupaUI(ptPilih),'Look','okt');
  // bawah: sedang ditetas (kiri) dan telur dalam simpanan (kanan)
  const petak=(x0,j)=>[x0+(j%3)*37.4,398+(j/3|0)*37.5,34,34],mt=Math.max(1,Math.ceil(P.telur.length/6));ptT=Math.min(ptT,mt-1);
  teks(91,397,17,74,'Hatch','tgk');img('pet-petak',108,396,110,74);img('pet-petak',269,396,110,74);
