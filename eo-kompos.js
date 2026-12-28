@@ -23,7 +23,7 @@ const petGR=(q,i)=>euBentuk(q.k)[i]*ATR_L[i]*(1+BINTANG_KUASA*petEo(q).g[i]/100)
 // Kuasa = (atribut permulaan + kadar tumbuh x level) x spesies x evolusi x map
 function petDaya(q,asas,lv,idx,m=z){const e=petEo(q),f=l=>1+BINTANG_KUASA*purata(idx.map(i=>l[i]))/100;return(asas*f(e.i)+q.lv*lv*f(e.g))*purata(idx.map(i=>euBentuk(q.k)[i]))*(1+.35*(q.ev||0))*(petKuat(q,m)?UNSUR_KUAT:1)}
 petPow=q=>{const s=bal('pet.magic'),a=petDaya(q,6,2.6,[1,2]),b=petDaya(q,6,2.6,[4,5]);return Math.max(a,b)+Math.min(a,b)*s};
-const petGabung=q=>({atk:petPow(q)*.8,def:petDaya(q,3,1.3,[3,6]),hp:petDaya(q,30,13,[0])});
+const petGabung=q=>({atk:petPow(q)*eoUnsur(q.u)*.8,def:petDaya(q,3,1.3,[3,6]),hp:petDaya(q,30,13,[0])});
 function petLahir(q){const r=()=>eoRawak(),m=r()*bal('pet.roll');q.eo={g:sebar(m,r,20),i:sebar(m,r,30),l:luckMula(r),r:0,m:0,p:0,d:{},s:0};q.s=0;_pSah.add(q.eo);petLama(q);return q}
 const petPantas=q=>q.lv<petEo(q).p?bal('cmp.regain'):1;
 const petHari=q=>{const e=petEo(q),h=eoHari();if(e.d.h!==h)e.d={h,s:0,b:0};return e.d};

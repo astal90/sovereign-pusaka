@@ -15,7 +15,7 @@ async function cuRpc(nama,arg,ulang=0){for(let i=0;;i++){let r;try{r=await ONL.s
 const cuBaris=f=>{const r=CUS.rantai.then(f);CUS.rantai=r.catch(x=>console.error(x));return r};
 // ---------- Keadaan server ke dalam game ----------
 const cuMs=t=>t?Date.parse(t)-CUS.beza:0;
-function cuEo(e,lama){const d={v:1,n:0,ep:+e.ep,eq:e.eq,bag:e.bag,it:{...e.it},wh:{items:e.wh.items.map(i=>['e',i]),it:e.wh.it,gold:+e.wh.gold,slots:+e.wh.slots},hunt:Object.fromEntries(Object.entries(e.hunt).map(([k,n])=>[k,{n:+n}])),hari:e.hari.d?{d:e.hari.d,s:+e.hari.s,c:e.hari.c||{}}:{},buff:{dexp:cuMs(e.buff.dexp),bless:cuMs(e.buff.bless)},log:[],rec:lama?.rec||[],kn:{...e.kn}};delete d.it.akar;delete d.it.restu;eoSah.add(d);return d}
+function cuEo(e,lama){const d={v:1,n:0,ep:+e.ep,eq:e.eq,bag:e.bag,it:{...e.it},wh:{items:e.wh.items.map(i=>['e',i]),it:e.wh.it,gold:+e.wh.gold,slots:+e.wh.slots},hunt:Object.fromEntries(Object.entries(e.hunt).map(([k,n])=>[k,{n:+n}])),hari:e.hari.d?{d:e.hari.d,s:+e.hari.s,c:e.hari.c||{}}:{},buff:{dexp:cuMs(e.buff.dexp),bless:cuMs(e.buff.bless)},log:[],rec:lama?.rec||[],kn:{...e.kn},tal:{...e.tal}};delete d.it.akar;delete d.it.restu;eoSah.add(d);return d}
 function cuPet(s,q={}){Object.assign(q,{id:s.id,k:euK(s.k),u:s.u,lv:+s.lv,xp:+s.xp,ev:+s.ev});if(s.n)q.n=s.n;else delete q.n;const t=Math.min(BINTANG,Math.floor(Math.max(0,purata(s.g))+s.r*bal('cmp.reborn')+1e-6)/100);q.s=t;q.eo={g:s.g,i:s.i,l:+s.l,r:+s.r,m:+s.m,p:+s.p,d:s.d&&s.d.h?{h:s.d.h,s:+s.d.s,b:+s.d.b}:{},s:t};_pSah.add(q.eo);return q}
 // Emas yang masih di atas tanah sudah dikira oleh server, tetapi hanya ditunjukkan selepas dikutip (atau selepas ia hilang)
 const cuEmas=()=>{if(CUS.on&&CUS.w&&P)P.gold=Math.max(0,CUS.w.e.gold-drops.reduce((a,d)=>a+(d.cu&&!d.off?d.g:0),0))};

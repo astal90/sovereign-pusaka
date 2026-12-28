@@ -2,7 +2,7 @@
 :root{--hudw:213px;--petaw:175px}
 /* bingkai watak: newhud/newmain/playerfacebg 263 x 93. Kedudukan diukur daripada screenshot klien (skala 1.235) */
 #me,#hud #me{left:1px;top:3px;width:263px;height:93px;aspect-ratio:auto;font:11px/1 Arial,'Noto Sans',sans-serif}
-#me .potret{left:18px;top:7px;width:65px;height:65px}#me #mname{left:122px;top:3px;width:102px;height:17px;font:13px/17px Arial,'Noto Sans',sans-serif;color:#fff}
+#me .potret{left:18px;top:7px;width:65px;height:65px;z-index:1}#me #mod,#me .xmb{z-index:2}#me #mname{left:122px;top:3px;width:102px;height:17px;font:13px/17px Arial,'Noto Sans',sans-serif;color:#fff}
 #me .hb{left:85px;width:142px;height:13px;border-radius:0;overflow:visible;background:url(ui/a-palang.webp) 0 0/100% 100% no-repeat}#me .hpb{top:21px}#me .mpb{top:32px}#me .epb{top:43px}
 #me .hb i{margin-left:3px;max-width:136px;position:relative;top:2px}#me .xmb{left:-1px;top:66px;width:29px;height:28px;border-radius:50%;background:#1b0506}#me .xmb i{position:absolute;inset:auto 0 0;margin:0;max-width:none;border-radius:50%;width:100%!important;height:100%!important;top:0;background:radial-gradient(circle at 38% 30%,#ff8a80,#d0121c 45%,#6d0008)!important;clip-path:inset(calc(100% - var(--xm,0%)) 0 0 0)}#me .xmb::after{content:'';position:absolute;inset:0;background:url(ui/a-orb.webp) center/100% 100% no-repeat}
 #me .hb i,#me .mpb i{height:9px;background:url(ui/a-bar-hidup.webp) center/139px 13px repeat-x}#me .mpb i{background-image:url(ui/a-bar-magik.webp)}#me .epb i{background-image:url(ui/a-bar-tenaga.webp)}
